@@ -44,6 +44,9 @@ import time
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
+
+from utils import *
+
 plt.close('all')
 
 '''This script uses the new Pluto TDD engine
@@ -75,8 +78,6 @@ f = "saved_radar_data.npy"
 """ Program the basic hardware settings
 """
 # Instantiate all the Devices
-rpi_ip = "ip:phaser.local"  # IP address of the Raspberry Pi
-sdr_ip = "ip:192.168.2.1"  # "192.168.2.1, or pluto.local"  # IP address of the Transceiver Block
 #sdr_ip = "ip:phaser.local:50901"  # using IIO context port forwarding
 my_sdr = adi.ad9361(uri=sdr_ip)
 my_phaser = adi.CN0566(uri=rpi_ip, sdr=my_sdr)

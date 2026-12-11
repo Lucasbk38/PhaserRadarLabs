@@ -40,6 +40,7 @@ import time
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
+from utils import *
 plt.close('all')
 
 f = "amp_4MSPS_500M_300u_256_m3dB_slow.npy"
