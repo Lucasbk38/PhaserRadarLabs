@@ -606,7 +606,7 @@ def update():
     num_ref_cells = win.cfar_ref.value()
     cfar_method = 'average'
     if (True):
-        threshold, targets = cfar(s_dbfs, num_guard_cells, num_ref_cells, bias, cfar_method)
+        threshold, targets, _ = cfar(s_dbfs, num_guard_cells, num_ref_cells, bias, cfar_method)
         s_dbfs_cfar = targets.filled(-200)  # fill the values below the threshold with -200 dBFS
         s_dbfs_threshold = threshold
 

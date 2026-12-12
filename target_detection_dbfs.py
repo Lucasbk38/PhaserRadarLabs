@@ -6,11 +6,11 @@
 '''
 
 import numpy as np
-from scipy.interpolate import interp1d
 
 def cfar(X_k, num_guard_cells, num_ref_cells, bias=1, cfar_method='average',
     fa_rate=0.2):
     N = X_k.size
+    noise_variance = None  # only computed by the false_alarm method
     cfar_values = np.ma.masked_all(X_k.shape)
     for center_index in range(num_guard_cells + num_ref_cells, N - (num_guard_cells + num_ref_cells)):
         min_index = center_index - (num_guard_cells + num_ref_cells)
@@ -47,7 +47,6 @@ def cfar(X_k, num_guard_cells, num_ref_cells, bias=1, cfar_method='average',
     targets_only = np.ma.masked_array(np.copy(X_k))
     targets_only[np.where(abs(X_k) > abs(cfar_values))] = np.ma.masked
 
-    if (cfar_method == 'false_alarm'):
-        return cfar_values, targets_only, noise_variance
-    else:
-        return cfar_values, targets_only
+    return cfar_values, targets_only, noise_variance
+    
+    
