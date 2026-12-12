@@ -58,6 +58,9 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QTransform
 from utils import rpi_ip, sdr_ip
+from tdd_reset import reset_tdd
+
+reset_tdd(sdr_ip)  # undo the TDD state the ChirpSync / Range_Doppler labs leave behind
 
 # Instantiate all the Devices
 my_sdr = adi.ad9361(uri=sdr_ip)  # pyright: ignore[reportAbstractUsage]  (pyadi-iio typing false positive)
