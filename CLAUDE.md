@@ -1,26 +1,84 @@
 # CLAUDE.md : Phaser CN0566 + PlutoSDR (labs radar)
 
-Ce fichier sert de mémoire aux agents Claude qui travaillent sur ce dépôt. Le README est la version pour les humains.
+Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la version pour les humains). Lire d'abord les sections 1 et 2.
 
-## Règles de travail
+- Journal de **toutes** les demandes de Lucas : [rapports/00-journal-des-demandes.md](rapports/00-journal-des-demandes.md).
+- Autres comptes rendus dans `rapports/` : `01-web-scan-problemes.md` (problèmes de `web_scan` et solutions), `02-essai-exterieur-autocal.md`, `03-verif-angle-centre.md`, `04-diag-page.md`, `05-claude-md.md` (réorganisation de ce fichier). `rapports/figures.py` régénère les figures.
+- Objectifs de la suite : `goals.md` (pipeline fond glissant + suivi Kalman, monopulse plus tard).
+
+## 1. Règles de travail
 
 - **Premier réflexe devant un bug : `python health_check.py`** (environ 11 s, OK/WARN/FAIL avec un indice ; `--no-rf` saute le seul test qui émet). Ne pas enchaîner des commandes bash au hasard avant.
-- **Un seul processus à la fois sur le matériel.** Deux scripts qui écrivent sur la Pluto ou sur le PLL faussent les mesures l'un de l'autre. Vérifier avec `ps aux | grep -i python` avant de lancer un test. Ne jamais arrêter un lab que l'utilisateur a lancé lui-même.
+- **Un seul processus à la fois sur le matériel.** Deux scripts qui écrivent sur la Pluto ou sur le PLL faussent les mesures l'un de l'autre. Vérifier avec `ps aux | grep -i python` avant de lancer un test. **Ne jamais arrêter un processus lancé par Lucas** (un lab, ou `deploy.sh`).
+- **Ne rien laisser tourner** : lancer, tester, arrêter. Un serveur oublié sur le Pi bloque la Pluto (`Device or resource busy`) ; `deploy.sh` l'arrête avant de relancer. Lucas lance `deploy.sh` lui-même.
 - Lancer les labs **depuis ce dossier** : `load_gain_cal()` et `load_phase_cal()` lisent les `.pkl` dans le dossier courant. Sans eux, les labs tournent sans calibration, sans afficher d'erreur.
 - Environnement : `mamba activate phaser` (python 3.11, pyadi-iio 0.0.21, pylibiio 0.26). Utiliser **mamba**, pas conda. `py` est un alias de `python3`.
-- Avant toute modification matérielle : diagnostiquer, expliquer, puis corriger seulement si on est sûr. Lucas veut comprendre ce qui se passe.
+- **Avant toute modification matérielle** : diagnostiquer, expliquer, puis corriger seulement si on est sûr. Lucas veut comprendre ce qui se passe.
+- Le LO du Phaser vaut `my_phaser.frequency × 4`. Dans les labs ChirpSync, il vaut `output_freq + signal_freq + center_freq`. **Ne jamais dépasser 12.55 GHz** sur cette carte.
+- TDD : le canal 1 contrôle le RX, le canal 2 le TX ; les deux doivent être à polarité 1 hors TDD (`reset_tdd()`).
+- **RAM des ADAR1000 active = labs en SPI ignorés sans erreur** (voir section 8.3).
+- Vérifier sans matériel (seulement si Lucas le demande, voir section 2) : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 90, "phi": 20` (axe azimut par défaut).
 - Les erreurs pyright `Import "adi" could not be resolved` viennent de l'interpréteur choisi dans l'IDE. Ce ne sont pas des bugs.
 
-## Banc
+## 2. Décisions et préférences de Lucas
+
+| Sujet | Décision |
+|---|---|
+| Langue | Répondre **en français**. |
+| Tests en simulation | **Aucun** (`--sim`, dry-run) sauf demande explicite. Rapide plutôt qu'exhaustif. |
+| Appli Qt `FMCW_Radar_Scan.py` | **Abandonnée : ne plus y toucher.** Tout se fait dans `web_scan`. |
+| Grille d'angle | Pas de grille en sin θ : **pas constant en degrés**. |
+| Convention d'angle | Repère trigonométrique vu de dessus : **angle > 0 = gauche**, 0 = droit devant (`fmcw_core.Radar.phase_diff`, sim, UI web, pont ZR30). |
+| Config « drone » | **Ne pas la modifier.** On peut en créer d'autres (ex. « drone rapide »). |
+| Monopulse | Plus tard (décidé le 2026-12-12), voir `goals.md`. |
+| Matériel | Un seul processus à la fois. Ne jamais arrêter un processus lancé par Lucas. Ne rien laisser tourner : lancer, tester, arrêter. Lucas lance `deploy.sh` lui-même. |
+| Corrections matérielles | Expliquer avant de corriger. |
+| Environnement | mamba, pas conda. |
+| Git | **Seulement quand Lucas le demande.** Alors : commits partiels, par étape, puis push sur `origin/main`. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
+| Économie de tokens | Le modèle principal orchestre ; déléguer à des sous-agents `haiku` (`sonnet` si la tâche demande de la fiabilité), courts, en parallèle, qui écrivent leur rapport dans `rapports/`. |
+| VM | **Aucune** (Docker, Lima, UTM, Cowork, etc.) sans demande très explicite. |
+
+## 3. Banc et réseau
+
+### 3.1 Matériel
 
 | Élément | Adresse / rôle |
 |---|---|
-| PlutoSDR (Rev C, firmware v0.39, mode 2r2t) | branchée en USB sur le **Mac** : `ip:192.168.2.1` |
-| Raspberry Pi du Phaser (Kuiper) | `ip:phaser.local`, pilote la carte par SPI. Pas de redirection `:50901` |
-| Adresses | centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`) |
-| Accès au Pi | `ssh analog@phaser.local` (clé déjà installée), Raspberry Pi 4, python 3.9, numpy 1.23, pyadi-iio 0.0.21, libiio 0.24, en Wi-Fi |
+| PlutoSDR (Rev C, firmware v0.39, mode 2r2t) | Pour `web_scan` : branchée sur l'**USB du Pi** (interface `eth1` du Pi, CDC-NCM ; Pi `192.168.2.10` ↔ Pluto `192.168.2.1`). Pour les labs : branchée sur le **Mac**, `ip:192.168.2.1`. |
+| Raspberry Pi 4 du Phaser (Kuiper) | `ip:phaser.local`, pilote la carte par SPI. Pas de redirection `:50901`. python 3.9, numpy 1.23, pyadi-iio 0.0.21, libiio 0.24. |
+| Accès au Pi | `ssh analog@phaser.local` (clé déjà installée). `sudo` demande un mot de passe (pas de `sudo -n`) : les commandes `sudo` sont à faire par Lucas. |
+| Réseau du Pi | `dhcpcd` + `wpa_supplicant` (**pas NetworkManager, pas `nmcli`**). |
+| Adresses dans le code | Centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`). |
+| Caméra ZR30 (SIYI) | Ethernet, IP fixe `192.168.144.25` (voir 3.3). |
+| PC caméra | `FOND015` (Windows), reçoit les messages du pont en UDP 5005. |
 
-Chaîne du signal :
+### 3.2 Réseau au 2026-12-13 (adresses DHCP, à revérifier)
+
+| Machine | Wi-Fi « OnePlus 13R B200 » (partage de connexion, ouvert) | Wi-Fi du hackathon (avant) |
+|---|---|---|
+| Pi (`wlan0`) | 10.109.28.80 | 192.168.21.253 |
+| Mac | 10.109.28.131 | 192.168.21.82 |
+| PC caméra FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 |
+
+- `phaser.local` ne marche que si le Mac et le Pi sont sur le **même Wi-Fi**.
+- Le Wi-Fi est irrégulier (ping 40–150 ms ; 21 ms mesuré plus tôt, parfois bien pire).
+- **Économie d'énergie Wi-Fi du Pi activée** (`iw dev wlan0 get power_save` = on, constaté le 2026-12-12) : à couper avec `sudo iw dev wlan0 set power_save off` (Lucas).
+- **Ethernet** : l'`eth0` du Pi (RJ45 intégré) n'a pas de DHCP, donc adresse automatique `169.254.15.234`. Relié au Mac par l'adaptateur Belkin USB-C 6-en-1 (puce ASIX AX88179A, interface `en5`, Mac `169.254.204.218`), **ça marche** : ping 0,3 ms.
+  - `ssh analog@169.254.15.234`
+  - page http://169.254.15.234:8080
+  - `PI=analog@169.254.15.234 ./web_scan/deploy.sh`
+  - `python3 web_scan/zr30_bridge.py --radar http://169.254.15.234:8080`
+- **Hub Dell DA310** branché derrière un hub USB 2.0 Frescologic : le Mac ne voit pas sa carte réseau (aucune interface) même si la LED verte du port est allumée côté Pi. **Le brancher directement en USB-C sur le Mac.**
+
+### 3.3 Caméra ZR30 (SIYI)
+
+- Ethernet, IP fixe `192.168.144.25` (MAC `7c:85:1e:15:da:e8`). Ping 0,3–0,6 ms.
+- Ports TCP ouverts : 23 (telnet), 8554 (RTSP, probablement `rtsp://192.168.144.25:8554/main.264`, non testé), 37260 (SDK SIYI).
+- Pour la joindre, le Mac a besoin d'une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement), ou IPv4 manuel dans Réglages Système.
+- Le pont `zr30_bridge.py` envoie au **PC FOND015** (UDP 5005), pas à la caméra directement.
+
+### 3.4 Chaîne du signal
+
 - **8 patchs** espacés de d = 14 mm (≈ 0.49 λ à 10.4 GHz).
 - **2 × ADAR1000** appliquent le gain (pas de 0.5 dB) et la phase (7 bits, pas de 2.8°) **en RF, par élément**. Chacun additionne 4 éléments.
 - **ADF4159 + VCO** = LO du Phaser (`frequency` = LO/4). Il génère aussi les rampes FMCW.
@@ -28,7 +86,7 @@ Chaîne du signal :
 - La **Pluto** numérise Rx1 et Rx2 (chacune est la somme de 4 éléments).
 - En TX, la sortie de la Pluto (environ 2.1 GHz) est remontée vers 10 GHz par le Phaser, puis émise sur TX_OUT_2 (`gpio_tx_sw = 0`).
 
-## Erreurs courantes (toutes rencontrées et résolues)
+## 4. Erreurs courantes (toutes rencontrées et résolues)
 
 | Symptôme | Cause | Solution |
 |---|---|---|
@@ -40,13 +98,15 @@ Chaîne du signal :
 | Plantage `Fatal Python error: PyEval_RestoreThread` (scripts Tk/matplotlib sur Mac) | Mélange de Tk et du backend matplotlib macosx | `MPLBACKEND=TkAgg python ...` |
 | `scipy.signal.kaiser` introuvable | Supprimé de SciPy récent | `scipy.signal.windows.kaiser` |
 | `rx()` bloque après un test de bouclage | `sdr.loopback = 1` laissé actif | Toujours remettre `loopback = 0` dans un `finally` |
+| `Device or resource busy` sur la Pluto | Un serveur `web_scan` oublié tourne sur le Pi | `deploy.sh` l'arrête avant de relancer |
+| Le serveur `web_scan` s'arrête quand le ssh de `deploy.sh` est coupé | SIGHUP (le Wi-Fi coupe le ssh) | Voir section 10 (tmux ou câble Ethernet) |
 
 Pièges de diagnostic :
 - Un petit pic résiduel au bin DC (512 sur 1024) n'est pas un signal. Pour vérifier, **décaler le LO** : un vrai signal se déplace, le résidu DC reste.
 - Un bouclage Pluto TX → Phaser → RX prouve que la chaîne RX fonctionne, **pas que le LO est verrouillé** (le même LO sert dans les deux sens).
 - Ne pas accuser trop vite l'HB100 : Lucas l'a vérifié, il marche (pic net vers 10.43 GHz, qui disparaît quand on le coupe).
 
-## Vérifier la carte sans source RF
+## 5. Vérifier la carte sans source RF
 
 - Moniteur **AD7291** (côté Pi) : les valeurs brutes sont mesurées derrière des ponts diviseurs (facteurs dans `adi/cn0566.py`). Valeurs nominales de notre carte : 1.8, 3.0, 3.3 et 4.5 V, alimentation des amplis environ 13.8 V, entrée 5.1 V, environ 1.3 A, environ 40 °C.
 - **Verrouillage du PLL** : `voltage7 × 7.98` = Vtune. Verrouillé, Vtune suit la fréquence (10 GHz → 1 V, 12 GHz → 9.2 V, 12.5 GHz → 13.2 V). Décroché, il reste collé au rail (13.8 V).
@@ -54,7 +114,7 @@ Pièges de diagnostic :
 - La **chaîne RX est vivante** si le bruit monte de plus de 6 dB quand on passe le gain des éléments de 0 à 127, la Pluto étant à 70 dB (mesuré : +12 dB). Au gain 30 des labs, le bruit est vers −103 dBFS, sous l'axe −60…0 dB des GUI : une courbe invisible est normale tant que rien n'est émis.
 - Bout en bout, LO 12 GHz sans rampe, TX2 à 0 dB : battement à 100 kHz vers −10 / −15 dBFS. Avec la rampe FMCW : vers −25 dBFS sur 100–110 kHz.
 
-## Ce que Lucas a compris (à réutiliser pour expliquer)
+## 6. Ce que Lucas a compris (à réutiliser pour expliquer)
 
 **L'IQ en TX** ne sert qu'à créer une **raie pure décalée de f0** par rapport au LO de la Pluto, pour éviter la fuite du LO, l'offset DC et le bruit en 1/f.
 - s(t) = A·e^{j2πf0t}, donc f = (1/2π)·dφ/dt.
@@ -87,7 +147,7 @@ Cheminement par lequel il l'a compris, à suivre pour réexpliquer :
 
 **Axe des bins FFT** dans la calibration : N = 1024 à 30 Msps, soit 29.3 kHz par bin. Le bin 512 correspond au DC, donc à SignalFreq. Le LO haut inverse le spectre.
 
-## Calibration (faite, considérée comme bonne)
+## 7. Calibration (faite, considérée comme bonne)
 
 - Faite le 2026-12-12 avec un HB100 à 10.4289 GHz, dans l'axe, via `pyadi-iio/examples/phaser/phaser_examples.py cal` (hors de ce dépôt).
 - Patchs nécessaires là-bas :
@@ -109,56 +169,149 @@ Cheminement par lequel il l'a compris, à suivre pour réexpliquer :
   - répétabilité sur 3 calibrations (±3°).
 - La carte range-Doppler (un seul faisceau, sans axe d'angle) ne montre la calibration qu'indirectement : niveau de la cible dans l'axe et fouillis. Ce n'est pas un bon test de précision.
 
-## Fichiers du dépôt
+## 8. Fichiers du dépôt
 
-- `utils.py` : adresses.
-- `tdd_reset.py` : `reset_tdd(uri)`.
-- `health_check.py` : diagnostic complet.
-- `gain_cal_val.pkl`, `phase_cal_val.pkl` : calibration de **notre** carte.
-- Labs sans TDD : `CW_`, `FMCW_` et `CFAR_RADAR_Waterfall.py`.
-- `FMCW_Radar_CFAR.py` : version propre du FMCW sans TDD (LO 12.0–12.5 GHz, sous la limite de verrouillage), avec CA/SO-CFAR vectorisé en puissance linéaire et distance des cibles (centroïde du paquet de raies). Les fonctions de traitement (`ca_cfar`, `find_targets`) s'importent sans matériel.
-- `fmcw_core.py` : réglages, `setup_hardware(sdr_uri, phaser_uri)`, `Radar`, `spectrum_magnitude`, `ca_cfar`, `find_targets`. **Sans Qt, compatible python 3.9** : il tourne aussi sur le Pi. Importé par `FMCW_Radar_CFAR.py`, `FMCW_Radar_Scan.py` et `web_scan/server.py`. `setup_hardware` désactive la RAM et le séquenceur des ADAR1000 au démarrage, au cas où un serveur web se serait arrêté sans nettoyer. Il contient aussi un alias `numpy._core` : les `.pkl` écrits par numpy 2 (Mac) ne se relisent pas avec numpy 1.23 (Pi) sans lui.
-- `FMCW_Radar_Scan.py` : « radar lidar » en Qt, piloté depuis le Mac. Il balaie le faisceau RX en aller-retour (−60…60°, pas de 2°) et trace la cible la plus proche par angle (vue de dessus et B-scan).
-  - Lenteur : le Pi est joint en Wi-Fi (ping 21 ms, parfois bien pire) et pyadi fait 10 allers-retours par pointage, d'où 0.1 à 0.2 s par angle. `ParallelSteer` écrit les 8 phases en parallèle.
-  - Sur le banc, la fuite TX → RX apparaît vers 0.55–0.7 m : « Min range » vaut 0.8 m par défaut.
-  - Les arcs de lobes secondaires ne sont pas corrigés, seulement expliqués.
-- `web_scan/` : la même chose en **application web servie par le Pi**.
-  - `server.py` : bibliothèque standard seulement. Il fait tourner le balayage dans un thread et envoie chaque angle en SSE (`/api/stream`). Réglages par `POST /api/settings` et `/api/background`.
-  - `static/` : HTML, CSS et JS sans dépendance (le Pi n'a pas Internet).
-  - `sim.py` : sert à `--sim`.
-  - `deploy.sh` : rsync vers `analog@phaser.local:~/aeris_scan`, puis `ssh -t` qui lance le serveur. Ctrl-C ou une coupure ssh (SIGHUP) désactive la RAM.
-  - `bench_steer.py` : chronomètre les trois modes de pointage.
-  - Fenêtre « Spectre · CFAR · gains » (bouton dans la barre latérale, ou `?spectre=1`) : spectre d'un angle avec le seuil CFAR, les pics et la crête ADC (saturation à partir de −1 dBFS) ; gains RX/TX de la Pluto et code max des éléments (`rx_gain`, `tx_gain`, `elem_gain`) ; faisceau fixe (`stare`, `stare_angle`). En ram-seq, sauter à un angle réarme le séquenceur puis envoie i+1 impulsions. Changer un gain RX/TX efface le fond.
-  - Gain RX automatique (`auto_gain`, actif par défaut) : une fois par balayage, ramène la crête ADC vers −9 dBFS si elle sort de −18…−3. La crête vient surtout de la fuite TX → RX (forte vers +60°), pas de la scène.
-  - Bouton « Calibration auto » (`POST /api/autocal`, optionnel `{min, max}`, défaut 2–5 objets) : gains matériels (pour chaque code éléments 127/96/64/40 : TX remis à 0 dB, RX puis TX baissés jusqu'à une crête ADC vers −9 dBFS, puis contraste des 5 meilleures cases sur le bruit CFAR ; le code le plus haut à 1 dB du meilleur gagne), puis 3 balayages, puis pour chaque lissage (0, 5, 9) le nombre d'objets en fonction du biais CFAR (3…40 dB). Les objets sont les groupes connexes de détections sur une grille angle × 0,3 m. Il garde le milieu de la plus longue plage de biais valable sur les 3 balayages. Environ 25 s en simulation.
-  - Configurations nommées (cadre « Configurations » en haut de la barre latérale ; `GET /api/configs`, `POST /api/configs {action: save|load|delete|default, name, default}`) : tous les réglages sauf pause, stockés dans `~/aeris_scan/configs.json` sur le Pi (hors de `web_scan/`, donc conservés par `deploy.sh`). La configuration « par défaut » est chargée au démarrage du serveur. Si le fichier n'existe pas, il est créé à partir de `web_scan/configs.example.json` (« drone » par défaut, « extérieur 12-12 »). `--configs` change le fichier (tests). Défauts du code = réglages de l'essai extérieur du 2026-12-12 (biais 12, garde 26, référence 33, lissage 5, RX 41).
-  - Convention d'angle (2026-12-12) : repère trigonométrique vu de dessus, **angle > 0 = gauche**, 0 = droit devant (`fmcw_core.Radar.phase_diff`, sim, UI web et Qt). Pas fixe en degrés voulu (pas de grille en sin θ, décision de Lucas).
-  - Pipeline : le fil matériel pointe et capture, un fil de traitement fait FFT/CFAR/publication ; le pointage suivant n'attend pas la FFT. Réglages `n_samples` (4096/8192/16384, un tampon long au lieu de plusieurs moyennés ; garde/référence/lissage CFAR restent en cases de 4096), `scan_mode` full/adaptive (passe grossière au pas `coarse_step`, puis passe fine autour des détections), `POST /api/settle_test` (le premier tampon après pointage est-il frais ? décide si `settle_reads = 0` est sûr ; non mesuré sur le matériel au 2026-12-12). Config « drone rapide » dans configs.example.json ; « drone » inchangée.
-  - `zr30_bridge.py` (tourne **sur le Mac**, bibliothèque standard) : lit `/api/stream` du serveur, garde une seule cible (la détection la plus forte du dernier balayage, avec une préférence pour la piste suivie et un angle affiné par moyenne pondérée sur les faisceaux voisins) et l'envoie en UDP JSON au PC Windows qui pilote la caméra ZR30 (`{"r", "theta" depuis le zénith, "unite": "deg", "t"}`, port 5005, 5 msg/s au plus). Il charge la config « drone » au démarrage (`--config`). `--axis azimuth` (défaut : φ = angle, θ = 90 = horizon) ou `elevation` (θ = 90 − angle, pas de φ), `--sign`, `--offset`, `--dry-run`. Radar supposé au même endroit que la caméra. PC cible par défaut : `FOND015.local` (résolu une fois au démarrage puis toutes les 30 s, car il est en DHCP ; le 2026-12-12 au soir il valait 192.168.21.120, Mac en 192.168.21.82). `--pc` accepte un nom ou une IP. Plage caméra θ 0…115°, au-delà rien n'est envoyé.
-  - Mesuré à l'intérieur le 2026-12-12 : personne vers 2,5 m et −52° (angles négatifs = gauche), 9 dB au-dessus du fond local. Un fond enregistré efface une personne immobile.
-  - **Diagnostic (diag.py, 2026-12-12)** : tout ce que le serveur affiche va aussi, horodaté, dans `~/aeris_scan/logs/server-<date>.log` sur le Pi (un fichier par lancement, 30 gardés), lisible aussi sur http://phaser.local:8080/api/log. Un chien de garde écrit une ligne quand un problème commence et quand il finit : [MATERIEL] fil matériel bloqué (dans sdr.rx = Pluto, pointage = Phaser) ou mort, [TRAITEMENT], [PLUTO] iiod injoignable ou lecture > 1 s, [USB] Pluto disparue, [RESEAU] interface eth1/wlan0 qui change, [ALIM] sous-tension (vcgencmd), [WIFI] signal < −75 dBm / changement d'AP / power save, [NOYAU] lignes dmesg utiles, [CLIENT] pages connectées, événements perdus, envoi bloqué > 1 s, [PAGE] ce que le navigateur signale (POST /api/clientlog : flux coupé, plus de données > 3 s, page bloquée > 300 ms, onglet caché, mémoire), [ARRET] signal reçu (SIGHUP = ssh de deploy.sh coupé, ce qui arrête le serveur), [ETAT] résumé toutes les 30 s. Le serveur envoie un événement SSE `ping` par seconde. Constaté le 2026-12-12 : power save Wi-Fi du Pi activé.
-  - Le serveur tourne aussi sur le Mac (Pluto sur le Mac, Phaser par le réseau) : `python web_scan/server.py`, puis http://localhost:8080.
-  - **Pour tourner sur le Pi, la Pluto doit être branchée sur l'USB du Pi.**
-- **RAM de faisceaux des ADAR1000** (mesuré sur notre carte le 2026-12-12, avec le niveau reçu et non la relecture des registres) :
-  - `beam_pos_save` = `"k, atten, gain, phase"` : atten vaut 1 quand l'atténuateur est contourné (gain > 0). **La phase doit avoir 6 décimales**, car le driver lit `%d.%d` en micro-degrés. Il y a 121 positions (0…120).
-  - `beam_mem_enable` = 1 bascule sur la RAM.
-  - `static_rx_beam_pos_load = k` ne s'applique qu'après `rx_load_spi`.
-  - Séquenceur : `sequence_start`/`sequence_end` (canal voltage0 en entrée), puis `sequencer_enable = 1`.
-    - Chaque **front montant** du GPIO `RX_LOAD` (one-bit-adc-dac `out_voltage1`) doit être **suivi d'un `gen_clk_cycles`** (8 coups d'horloge SPI). Sans eux, l'état n'est pas chargé.
-    - Un seul `gen_clk` suffit pour les deux puces.
-    - Après l'armement, la première impulsion charge `start`, puis l'index avance de 1 à chaque impulsion et revient de `end` à `start`.
-    - Réarmer (enable 0 puis 1) remet l'index à `start`.
-  - Les profils sont identiques au pointage SPI (corrélation 0.97–0.99, écart de puissance médian 0.1 dB).
-  - Pointage par angle :
+### 8.1 Labs et outils
 
-    | Mode | Mac en Wi-Fi | Pi en local |
-    |---|---|---|
-    | spi (pyadi) | 184 ms | 3.6 ms |
-    | ram-static | 41 ms | 0.73 ms |
-    | ram-seq | 59 ms | 0.53 ms |
+| Fichier | Rôle |
+|---|---|
+| `utils.py` | Adresses. |
+| `tdd_reset.py` | `reset_tdd(uri)`. |
+| `health_check.py` | Diagnostic complet. |
+| `gain_cal_val.pkl`, `phase_cal_val.pkl` | Calibration de **notre** carte. |
+| `CW_`, `FMCW_`, `CFAR_RADAR_Waterfall.py` | Labs sans TDD. |
+| `*_ChirpSync.py`, `Range_Doppler_Plot.py` | Labs avec TDD. |
+| `Range_Doppler_Processing.py` | Hors ligne. |
+| `target_detection_dbfs.py` | `cfar()` renvoie toujours `(threshold, targets, noise_variance)`. |
+| `FMCW_Radar_CFAR.py` | Version propre du FMCW sans TDD (LO 12.0–12.5 GHz, sous la limite de verrouillage), avec CA/SO-CFAR vectorisé en puissance linéaire et distance des cibles (centroïde du paquet de raies). Les fonctions de traitement (`ca_cfar`, `find_targets`) s'importent sans matériel. |
+| `fmcw_core.py` | Réglages, `setup_hardware(sdr_uri, phaser_uri)`, `Radar`, `spectrum_magnitude`, `ca_cfar`, `find_targets`. **Sans Qt, compatible python 3.9** : tourne aussi sur le Pi. Importé par `FMCW_Radar_CFAR.py`, `FMCW_Radar_Scan.py` et `web_scan/server.py`. `setup_hardware` désactive la RAM et le séquenceur des ADAR1000 au démarrage, au cas où un serveur web se serait arrêté sans nettoyer. Contient un alias `numpy._core` : les `.pkl` écrits par numpy 2 (Mac) ne se relisent pas avec numpy 1.23 (Pi) sans lui. |
+| `FMCW_Radar_Scan.py` | **Appli Qt abandonnée, ne plus y toucher** (section 2). « Radar lidar » piloté depuis le Mac : balaie le faisceau RX en aller-retour (−60…60°, pas de 2°) et trace la cible la plus proche par angle (vue de dessus et B-scan). Lenteur : le Pi est joint en Wi-Fi et pyadi fait 10 allers-retours par pointage, d'où 0.1 à 0.2 s par angle (`ParallelSteer` écrit les 8 phases en parallèle). Sur le banc, la fuite TX → RX apparaît vers 0.55–0.7 m : « Min range » vaut 0.8 m par défaut. Les arcs de lobes secondaires ne sont pas corrigés, seulement expliqués. |
 
-    La table de 61 états s'écrit en 0.08 s sur le Pi et en 2.3 s depuis le Mac.
-  - **Si la RAM reste active, les labs qui pointent en SPI sont ignorés sans aucune erreur.**
-- Labs avec TDD : `*_ChirpSync.py`, `Range_Doppler_Plot.py`.
-- Hors ligne : `Range_Doppler_Processing.py`.
-- `target_detection_dbfs.cfar()` renvoie toujours `(threshold, targets, noise_variance)`.
+### 8.2 `web_scan/` : radar en application web servie par le Pi
+
+Fichiers :
+
+| Fichier | Rôle |
+|---|---|
+| `server.py` | Bibliothèque standard seulement. Le balayage tourne dans un thread, chaque angle part en SSE (`/api/stream`). Réglages par `POST /api/settings` et `/api/background`. Options : `--sim`, `--sim-stale`, `--steer ram-seq\\|ram-static\\|spi`, `--port`, `--sdr`, `--phaser`, `--configs`, `--logs`, `--run-for`. |
+| `static/` | HTML, CSS et JS sans dépendance (le Pi n'a pas Internet). |
+| `sim.py` | Sert à `--sim`. |
+| `deploy.sh` | rsync vers `$PI:~/aeris_scan` (`PI` vaut `analog@phaser.local` par défaut, `DEST` `aeris_scan`), puis `ssh -t` qui lance le serveur ; les options sont transmises à `server.py`. Ctrl-C ou une coupure ssh (SIGHUP) désactive la RAM. `COPY_ONLY=1` copie seulement. |
+| `bench_steer.py` | Chronomètre les trois modes de pointage (tourne sur le Pi, serveur arrêté). |
+| `capture_scene.py` | Capture une scène en `.npz` pour régler hors ligne (tourne sur le Pi, serveur arrêté). |
+| `diag.py` | Journal et chien de garde (voir « Diagnostic »). |
+| `configs.example.json` | Configurations de départ (« drone », « drone rapide », « extérieur 12-12 »). |
+| `zr30_bridge.py` | Pont vers la caméra (voir « Pont ZR30 »). |
+
+Où tourne le serveur :
+- **Pour tourner sur le Pi, la Pluto doit être branchée sur l'USB du Pi.**
+- Il tourne aussi sur le Mac (Pluto sur le Mac, Phaser par le réseau) : `python web_scan/server.py`, puis http://localhost:8080.
+
+**Pipeline** :
+- Le fil matériel pointe et capture ; un fil de traitement fait FFT/CFAR/publication. Le pointage suivant n'attend pas la FFT.
+- `n_samples` (4096/8192/16384) : un tampon long au lieu de plusieurs moyennés ; garde, référence et lissage CFAR restent en cases de 4096.
+- `scan_mode` full/adaptive : passe grossière au pas `coarse_step`, puis passe fine autour des détections.
+- `POST /api/settle_test` : le premier tampon après pointage est-il frais ? Décide si `settle_reads = 0` est sûr (non mesuré sur le matériel, voir section 10).
+
+**Fenêtre « Spectre · CFAR · gains »** (bouton dans la barre latérale, ou `?spectre=1`) :
+- spectre d'un angle avec le seuil CFAR, les pics et la crête ADC (saturation à partir de −1 dBFS) ;
+- gains RX/TX de la Pluto et code max des éléments (`rx_gain`, `tx_gain`, `elem_gain`) ;
+- faisceau fixe (`stare`, `stare_angle`). En ram-seq, sauter à un angle réarme le séquenceur puis envoie i+1 impulsions ;
+- changer un gain RX/TX efface le fond.
+
+**Gain RX automatique** (`auto_gain`, actif par défaut) : une fois par balayage, ramène la crête ADC vers −9 dBFS si elle sort de −18…−3. La crête vient surtout de la fuite TX → RX (forte vers +60°), pas de la scène.
+
+**Bouton « Calibration auto »** (`POST /api/autocal`, optionnel `{min, max}`, défaut 2–5 objets) :
+1. Gains matériels : pour chaque code éléments 127/96/64/40, TX remis à 0 dB, RX puis TX baissés jusqu'à une crête ADC vers −9 dBFS, puis contraste des 5 meilleures cases sur le bruit CFAR. Le code le plus haut à 1 dB du meilleur gagne.
+2. Trois balayages.
+3. Pour chaque lissage (0, 5, 9), nombre d'objets en fonction du biais CFAR (3…40 dB). Les objets sont les groupes connexes de détections sur une grille angle × 0,3 m.
+4. Il garde le milieu de la plus longue plage de biais valable sur les 3 balayages.
+- Environ 25 s en simulation.
+
+**Configurations nommées** (cadre « Configurations » en haut de la barre latérale ; `GET /api/configs`, `POST /api/configs {action: save|load|delete|default, name, default}`) :
+- tous les réglages sauf pause, stockés dans `~/aeris_scan/configs.json` sur le Pi (hors de `web_scan/`, donc conservés par `deploy.sh`) ;
+- la configuration « par défaut » (★) est chargée au démarrage du serveur ;
+- si le fichier n'existe pas, il est créé à partir de `web_scan/configs.example.json` : « drone » par défaut (portée 15 m, CFAR biais 7 dB, lissage 31, 4 lectures moyennées), « drone rapide », « extérieur 12-12 » (portée 6 m, réglée sur des personnes) ;
+- `--configs` change le fichier (tests) ;
+- défauts du code = réglages de l'essai extérieur du 2026-12-12 (biais 12, garde 26, référence 33, lissage 5, RX 41) ;
+- **« drone » ne se modifie pas** (section 2).
+
+**Fond** : « Enregistrer le fond » mémorise la scène vide puis la soustrait (une cible immobile disparaît aussi : un fond enregistré efface une personne immobile).
+
+**Diagnostic** (`diag.py`, 2026-12-12) :
+- Tout ce que le serveur affiche va aussi, horodaté, dans `~/aeris_scan/logs/server-<date>.log` sur le Pi (un fichier par lancement, 30 gardés), lisible aussi sur http://phaser.local:8080/api/log.
+- Un chien de garde écrit une ligne quand un problème commence et quand il finit :
+
+| Étiquette | Signification |
+|---|---|
+| [MATERIEL] | fil matériel bloqué (dans `sdr.rx` = Pluto, pointage = Phaser) ou mort |
+| [TRAITEMENT] | fil de traitement |
+| [PLUTO] | iiod injoignable ou lecture > 1 s |
+| [USB] | Pluto disparue |
+| [RESEAU] | interface `eth1`/`wlan0` qui change |
+| [ALIM] | sous-tension (`vcgencmd`) |
+| [WIFI] | signal < −75 dBm, changement d'AP, power save |
+| [NOYAU] | lignes `dmesg` utiles |
+| [CLIENT] | pages connectées, événements perdus, envoi bloqué > 1 s |
+| [PAGE] | ce que le navigateur signale (`POST /api/clientlog` : flux coupé, plus de données > 3 s, page bloquée > 300 ms, onglet caché, mémoire) |
+| [ARRET] | signal reçu (SIGHUP = ssh de `deploy.sh` coupé, ce qui arrête le serveur) |
+| [ETAT] | résumé toutes les 30 s |
+
+- Le serveur envoie un événement SSE `ping` par seconde.
+- Constaté le 2026-12-12 : power save Wi-Fi du Pi activé (voir 3.2).
+
+**Pont ZR30** (`zr30_bridge.py`, tourne **sur le Mac**, bibliothèque standard) :
+- Lit `/api/stream` du serveur (`--radar`, défaut `http://phaser.local:8080`), garde une seule cible (la détection la plus forte du dernier balayage, avec une préférence pour la piste suivie et un angle affiné par moyenne pondérée sur les faisceaux voisins) et l'envoie en UDP JSON au PC Windows qui pilote la caméra (`{"r", "theta" depuis le zénith, "unite": "deg", "t"}`, port 5005, 5 msg/s au plus).
+- Il charge la config « drone » au démarrage (`--config`).
+- `--axis azimuth` (défaut : φ = angle, θ = 90 = horizon) ou `elevation` (θ = 90 − angle, pas de φ) ; `--sign`, `--offset`, `--elevation`, `--dry-run`, `--run-for`.
+- Radar supposé au même endroit que la caméra. Plage caméra θ 0…115°, au-delà rien n'est envoyé.
+- PC cible par défaut : `FOND015.local` (résolu une fois au démarrage puis toutes les 30 s, car il est en DHCP). `--pc` accepte un nom ou une IP. Adresses actuelles : section 3.2.
+
+**RAM de faisceaux des ADAR1000** (mesuré sur notre carte le 2026-12-12, avec le niveau reçu et non la relecture des registres) :
+- `beam_pos_save` = `"k, atten, gain, phase"` : atten vaut 1 quand l'atténuateur est contourné (gain > 0). **La phase doit avoir 6 décimales**, car le driver lit `%d.%d` en micro-degrés. Il y a 121 positions (0…120).
+- `beam_mem_enable` = 1 bascule sur la RAM.
+- `static_rx_beam_pos_load = k` ne s'applique qu'après `rx_load_spi`.
+- Séquenceur : `sequence_start`/`sequence_end` (canal voltage0 en entrée), puis `sequencer_enable = 1`.
+  - Chaque **front montant** du GPIO `RX_LOAD` (one-bit-adc-dac `out_voltage1`) doit être **suivi d'un `gen_clk_cycles`** (8 coups d'horloge SPI). Sans eux, l'état n'est pas chargé.
+  - Un seul `gen_clk` suffit pour les deux puces.
+  - Après l'armement, la première impulsion charge `start`, puis l'index avance de 1 à chaque impulsion et revient de `end` à `start`.
+  - Réarmer (enable 0 puis 1) remet l'index à `start`.
+- Les profils sont identiques au pointage SPI (corrélation 0.97–0.99, écart de puissance médian 0.1 dB).
+- **Si la RAM reste active, les labs qui pointent en SPI sont ignorés sans aucune erreur.**
+- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`, `ping`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `/api/settle_test`, `/api/clientlog`, `GET /api/log`, `GET|POST /api/configs`.
+
+## 9. Mesures de référence
+
+Pointage d'un angle (RAM de 121 positions) :
+
+| Mode | Mac en Wi-Fi | Pi en local |
+|---|---|---|
+| spi (pyadi) | 184 ms | 3.6 ms |
+| ram-static | 41 ms | 0.73 ms |
+| ram-seq | 59 ms | 0.53 ms |
+
+- La table de 61 états s'écrit en 0.08 s sur le Pi et en 2.3 s depuis le Mac.
+
+Balayage de la config « drone » (61 angles, `avg_reads` 4, settle 1, ram-seq) :
+
+| Mesure | Valeur |
+|---|---|
+| Balayage complet | ≈ 5,0 s |
+| Pointage, par angle | 1,4 ms |
+| Capture, par angle | 73 ms (5 rx ≈ 14,7 ms dont 6,8 ms d'acquisition) |
+| Traitement, par angle | 6,8 ms |
+
+Autres mesures :
+- Intérieur, 2026-12-12 : personne vers 2,5 m, à gauche : −52° dans l'ancienne convention (angles négatifs = gauche), donc **+52° dans la convention actuelle**, 9 dB au-dessus du fond local.
+- Bruit RX, rampe FMCW, tensions : voir section 5.
+
+## 10. À faire / points ouverts
+
+- **`settle_test` jamais lancé sur le matériel** : on ne sait pas si `settle_reads = 0` est sûr.
+- **« drone rapide »** pas encore dans `~/aeris_scan/configs.json` du Pi (à enregistrer via la page).
+- **Logs diag** (`diag.py`) pas encore vus sur le matériel.
+- **SIGHUP** : le ssh de `deploy.sh`, coupé par le Wi-Fi, arrête le serveur. Envisager tmux, ou le câble Ethernet (3.2).
+- **Hub Dell DA310** : à brancher directement en USB-C sur le Mac (3.2).
+- **Power save Wi-Fi du Pi** : à couper par Lucas (`sudo iw dev wlan0 set power_save off`).
+- **Monopulse** : plus tard (`goals.md`).
+- Pipeline final (fond glissant, suivi Kalman) : `goals.md`.
