@@ -42,17 +42,30 @@ from target_detection_dbfs import cfar
 
 import sys
 import time
+from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pyqtgraph as pg
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import *
-from pyqtgraph.Qt import QtCore, QtGui
-from utils import *
+from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QGridLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QSlider,
+    QWidget,
+)
+from PyQt5.QtGui import QTransform
+from utils import rpi_ip, sdr_ip
 
 # Instantiate all the Devices
-my_sdr = adi.ad9361(uri=sdr_ip)
+my_sdr = adi.ad9361(uri=sdr_ip)  # pyright: ignore[reportAbstractUsage]  (pyadi-iio typing false positive)
 my_phaser = adi.CN0566(uri=rpi_ip, sdr=my_sdr)
+# pyadi-iio creates the GPIO attributes at runtime, so the type checker cannot see them
+# (older pyadi-iio versions name this object "gpios" instead of "_gpios")
+gpios: Any = getattr(my_phaser, "_gpios", None) or getattr(my_phaser, "gpios")
 
 # Initialize both ADAR1000s, set gains to max, and all phases to 0
 my_phaser.configure(device_mode="rx")
@@ -66,14 +79,9 @@ for i in range(0, len(gain_list)):
     my_phaser.set_chan_gain(i, gain_list[i], apply_cal=True)
 
 # Setup Raspberry Pi GPIO states
-try:
-    my_phaser._gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
-    my_phaser._gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
-    my_phaser._gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
-except:
-    my_phaser.gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
-    my_phaser.gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
-    my_phaser.gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
+gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
+gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
+gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
 
 sample_rate = 0.6e6
 center_freq = 2.1e9
@@ -161,6 +169,7 @@ q = np.sin(2 * np.pi * t * fc) * 2 ** 14
 iq = 1 * (i + 1j * q)
 
 # Send data
+assert my_sdr._ctx is not None
 my_sdr._ctx.set_timeout(0)
 my_sdr.tx([iq * 0.5, iq])  # only send data to the 2nd channel (that's all we need)
 
@@ -181,9 +190,9 @@ class Window(QMainWindow):
         self.setWindowTitle("Interactive FFT")
         self.setGeometry(0, 0, 400, 400)  # (x,y, width, height)
         #self.setFixedWidth(600)
-        self.setWindowState(QtCore.Qt.WindowMaximized)
+        self.setWindowState(Qt.WindowMaximized)
         self.num_rows = 12
-        self.setWindowFlag(QtCore.Qt.WindowCloseButtonHint, False) #remove the window's close button
+        self.setWindowFlag(Qt.WindowCloseButtonHint, False) #remove the window's close button
         self.UiComponents()
         self.show()
 
@@ -374,12 +383,12 @@ class Window(QMainWindow):
         self.imageitem.setLookupTable(lut)
         self.imageitem.setLevels([0,1])
         # self.imageitem.scale(0.35, sample_rate / (N))  # this is deprecated -- we have to use setTransform instead
-        tr = QtGui.QTransform()
+        tr = QTransform()
         tr.translate(0,-sample_rate/2)
         tr.scale(0.35, sample_rate / (N))
         self.imageitem.setTransform(tr)
         zoom_freq = 35e3
-        self.waterfall.setRange(yRange=(signal_freq, signal_freq + zoom_freq))
+        self.waterfall.getViewBox().setRange(yRange=(signal_freq, signal_freq + zoom_freq))
         self.waterfall.setTitle("Waterfall Spectrum", **title_style)
         self.waterfall.setLabel("left", "Frequency", units="Hz", **label_style)
         self.waterfall.setLabel("bottom", "Time", units="sec", **label_style)
@@ -457,13 +466,13 @@ class Window(QMainWindow):
     def change_thresh(self, state):
         """ Toggles between showing cfar threshold values
 		Args:
-			state (QtCore.Qt.Checked) : State of check box
+			state (Qt.Checked) : State of check box
 		Returns:
 			None
 		"""
         global plot_threshold
         plot_state = win.fft_plot.getViewBox().state
-        if state == QtCore.Qt.Checked:
+        if state == Qt.Checked:
             plot_threshold = True
         else:
             plot_threshold = False
@@ -471,12 +480,12 @@ class Window(QMainWindow):
     def change_cfar(self, state):
         """ Toggles between enabling/disabling CFAR
 		Args:
-			state (QtCore.Qt.Checked) : State of check box
+			state (Qt.Checked) : State of check box
 		Returns:
 			None
 		"""
         global cfar_toggle
-        if state == QtCore.Qt.Checked:
+        if state == Qt.Checked:
             cfar_toggle = True
         else:
             cfar_toggle = False
@@ -539,7 +548,7 @@ def update():
     index = index + 1
 
 
-timer = QtCore.QTimer()
+timer = QTimer()
 timer.timeout.connect(update)
 timer.start(0)
 

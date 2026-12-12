@@ -41,11 +41,13 @@
 # Imports
 import sys
 import time
+from typing import Any
 import matplotlib
 import matplotlib.pyplot as plt
+from matplotlib.image import AxesImage
 import numpy as np
 
-from utils import *
+from utils import rpi_ip, sdr_ip
 
 plt.close('all')
 
@@ -78,9 +80,11 @@ f = "saved_radar_data.npy"
 """ Program the basic hardware settings
 """
 # Instantiate all the Devices
-#sdr_ip = "ip:phaser.local:50901"  # using IIO context port forwarding
-my_sdr = adi.ad9361(uri=sdr_ip)
+my_sdr = adi.ad9361(uri=sdr_ip)  # pyright: ignore[reportAbstractUsage]  (pyadi-iio typing false positive)
 my_phaser = adi.CN0566(uri=rpi_ip, sdr=my_sdr)
+# pyadi-iio creates the GPIO attributes at runtime, so the type checker cannot see them
+# (older pyadi-iio versions name this object "gpios" instead of "_gpios")
+gpios: Any = getattr(my_phaser, "_gpios", None) or getattr(my_phaser, "gpios")
 
 # Initialize both ADAR1000s, set gains to max, and all phases to 0
 my_phaser.configure(device_mode="rx")
@@ -96,9 +100,9 @@ for i in range(0, len(gain_list)):
     my_phaser.set_chan_gain(i, gain_list[i], apply_cal=True)
 
 # Setup Raspberry Pi GPIO states
-my_phaser._gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
-my_phaser._gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
-my_phaser._gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
+gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
+gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
+gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
 
 # Configure SDR Rx
 my_sdr.sample_rate = int(sample_rate)
@@ -139,7 +143,7 @@ my_phaser.enable = 0  # 0 = PLL enable.  Write this last to update all the regis
 """ Synchronize chirps to the start of each Pluto receive buffer
 """
 # Configure TDD controller
-sdr_pins = adi.one_bit_adc_dac(sdr_ip)
+sdr_pins: Any = adi.one_bit_adc_dac(sdr_ip)  # GPIO attributes are created at runtime by pyadi-iio
 sdr_pins.gpio_tdd_ext_sync = True # If set to True, this enables external capture triggering using the L24N GPIO on the Pluto.  When set to false, an internal trigger pulse will be generated every second
 tdd = adi.tddn(sdr_ip)
 sdr_pins.gpio_phaser_enable = True
@@ -191,6 +195,7 @@ total_time = tdd.frame_length_ms * num_chirps   # time in ms
 print("Total Time for all Chirps:  ", total_time, "ms")
 buffer_time = 0
 power=12
+buffer_size = int(2**power)
 while total_time > buffer_time:     
     power=power+1
     buffer_size = int(2**power) 
@@ -250,9 +255,9 @@ cmn = ''
 def get_radar_data():
     global range_doppler
     # Collect data
-    my_phaser._gpios.gpio_burst = 0
-    my_phaser._gpios.gpio_burst = 1
-    my_phaser._gpios.gpio_burst = 0
+    gpios.gpio_burst = 0
+    gpios.gpio_burst = 1
+    gpios.gpio_burst = 0
     data = my_sdr.rx()
     chan1 = data[0]
     chan2 = data[1]
@@ -280,28 +285,22 @@ def freq_process(data):
 rx_bursts = get_radar_data()
 radar_data = freq_process(rx_bursts)
 all_data = []
+range_doppler: AxesImage | None = None
 
 if plot_data == True:
     range_doppler_fig, ax = plt.subplots(figsize=(14, 7))
-    extent = [-max_doppler_vel, max_doppler_vel, dist.min(), dist.max()]
+    extent = (-max_doppler_vel, max_doppler_vel, float(dist.min()), float(dist.max()))
     cmaps = ['inferno', 'plasma']
     cmn = cmaps[0]
-    try:
-        range_doppler = ax.imshow(radar_data, aspect='auto',
-            extent=extent, origin='lower', cmap=matplotlib.colormaps.get_cmap(cmn),
-            )
-    except:
-        print("Using an older version of MatPlotLIB")
-        from matplotlib.cm import get_cmap
-        range_doppler = ax.imshow(radar_data, aspect='auto', vmin=0, vmax=8,
-            extent=extent, origin='lower', cmap=get_cmap(cmn),
-            )
+    range_doppler = ax.imshow(radar_data, aspect='auto',
+        extent=extent, origin='lower', cmap=cmn,  # a colormap name works with every matplotlib version
+        )
     ax.set_title('Range Doppler Spectrum', fontsize=24)
     ax.set_xlabel('Velocity [m/s]', fontsize=22)
     ax.set_ylabel('Range [m]', fontsize=22)
     
-    ax.set_xlim([-10, 10])
-    ax.set_ylim([0, max_range])
+    ax.set_xlim(-10, 10)
+    ax.set_ylim(0, max_range)
     ax.set_yticks(np.arange(0, max_range, max_range/20))
     plt.xticks(fontsize=20)
     plt.yticks(fontsize=20)
@@ -331,6 +330,7 @@ try:
                 rx_bursts = Chirp2P
                 
             radar_data = freq_process(rx_bursts)
+            assert range_doppler is not None  # created above when plot_data is True
             range_doppler.set_data(radar_data)
             plt.show(block=False)
             plt.pause(.1)

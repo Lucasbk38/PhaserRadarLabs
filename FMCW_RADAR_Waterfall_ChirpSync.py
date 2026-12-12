@@ -41,12 +41,22 @@
 # Imports
 import sys
 import time
+from typing import Any
 import numpy as np
 import pyqtgraph as pg
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import *
-from pyqtgraph.Qt import QtCore, QtGui
-from utils import *
+from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QGridLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QSlider,
+    QWidget,
+)
+from PyQt5.QtGui import QTransform
+from utils import rpi_ip, sdr_ip
 
 '''This script uses the new Pluto TDD engine
    As of March 2024, this is in the main branch of https://github.com/analogdevicesinc/pyadi-iio
@@ -70,8 +80,11 @@ plot_freq = 100e3    # x-axis freq range to plot
 """ Program the basic hardware settings
 """
 # Instantiate all the Devices
-my_sdr = adi.ad9361(uri=sdr_ip)
+my_sdr = adi.ad9361(uri=sdr_ip)  # pyright: ignore[reportAbstractUsage]  (pyadi-iio typing false positive)
 my_phaser = adi.CN0566(uri=rpi_ip, sdr=my_sdr)
+# pyadi-iio creates the GPIO attributes at runtime, so the type checker cannot see them
+# (older pyadi-iio versions name this object "gpios" instead of "_gpios")
+gpios: Any = getattr(my_phaser, "_gpios", None) or getattr(my_phaser, "gpios")
 
 # Initialize both ADAR1000s, set gains to max, and all phases to 0
 my_phaser.configure(device_mode="rx")
@@ -86,9 +99,9 @@ for i in range(0, len(gain_list)):
     my_phaser.set_chan_gain(i, gain_list[i], apply_cal=True)
 
 # Setup Raspberry Pi GPIO states
-my_phaser._gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
-my_phaser._gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
-my_phaser._gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
+gpios.gpio_tx_sw = 0  # 0 = TX_OUT_2, 1 = TX_OUT_1
+gpios.gpio_vctrl_1 = 1 # 1=Use onboard PLL/LO source  (0=disable PLL and VCO, and set switch to use external LO input)
+gpios.gpio_vctrl_2 = 1 # 1=Send LO to transmit circuitry  (0=disable Tx path, and send LO to LO_OUT)
 
 # Configure SDR Rx
 my_sdr.sample_rate = int(sample_rate)
@@ -130,7 +143,7 @@ my_phaser.enable = 0  # 0 = PLL enable.  Write this last to update all the regis
 """ Synchronize chirps to the start of each Pluto receive buffer
 """
 # Configure TDD controller
-sdr_pins = adi.one_bit_adc_dac(sdr_ip)
+sdr_pins: Any = adi.one_bit_adc_dac(sdr_ip)  # GPIO attributes are created at runtime by pyadi-iio
 sdr_pins.gpio_tdd_ext_sync = True # If set to True, this enables external capture triggering using the L24N GPIO on the Pluto.  When set to false, an internal trigger pulse will be generated every second
 tdd = adi.tddn(sdr_ip)
 sdr_pins.gpio_phaser_enable = True
@@ -182,6 +195,7 @@ total_time = tdd.frame_length_ms * num_chirps   # time in ms
 print("Total Time for all Chirps:  ", total_time, "ms")
 buffer_time = 0
 power=12
+buffer_size = int(2**power)
 while total_time > buffer_time:     
     power=power+1
     buffer_size = int(2**power) 
@@ -233,6 +247,7 @@ q = np.sin(2 * np.pi * t * fc) * 2 ** 14
 iq = 1 * (i + 1j * q)
 
 # transmit data from Pluto
+assert my_sdr._ctx is not None
 my_sdr._ctx.set_timeout(30000)
 my_sdr._rx_init_channels()
 my_sdr.tx([iq, iq])
@@ -246,9 +261,9 @@ class Window(QMainWindow):
         self.setWindowTitle("Interactive FFT")
         self.setGeometry(0, 0, 400, 400)  # (x,y, width, height)
         #self.setFixedWidth(600)
-        self.setWindowState(QtCore.Qt.WindowMaximized)
+        self.setWindowState(Qt.WindowMaximized)
         self.num_rows = 12
-        self.setWindowFlag(QtCore.Qt.WindowCloseButtonHint, False) #remove the window's close button
+        self.setWindowFlag(Qt.WindowCloseButtonHint, False) #remove the window's close button
         self.UiComponents()
         self.show()
 
@@ -397,12 +412,12 @@ class Window(QMainWindow):
         lut = pg.ColorMap(pos, color).getLookupTable(0.0, 1.0, 256)
         self.imageitem.setLookupTable(lut)
         self.imageitem.setLevels([0,1])
-        tr = QtGui.QTransform()
+        tr = QTransform()
         tr.translate(0,-sample_rate/2)
         tr.scale(0.35, sample_rate / fft_size)
         self.imageitem.setTransform(tr)
         zoom_freq = 35e3
-        self.waterfall.setRange(yRange=(signal_freq, signal_freq + zoom_freq))
+        self.waterfall.getViewBox().setRange(yRange=(signal_freq, signal_freq + zoom_freq))
         self.waterfall.setTitle("Waterfall Spectrum", **title_style)
         self.waterfall.setLabel("left", "Frequency", units="Hz", **label_style)
         self.waterfall.setLabel("bottom", "Time", units="sec", **label_style)
@@ -477,7 +492,7 @@ class Window(QMainWindow):
 		"""
         global plot_dist, slope, signal_freq, plot_freq
         plot_state = win.fft_plot.getViewBox().state
-        if state == QtCore.Qt.Checked:
+        if state == Qt.Checked:
             plot_dist = True
             range_x = (plot_freq) * c / (2 * slope)
             self.fft_plot.setXRange(0, range_x)
@@ -497,9 +512,9 @@ def update():
 	"""
     global index, plot_dist, freq, dist, ramp_time_s, sample_rate
     label_style = {"color": "#FFF", "font-size": "14pt"}
-    my_phaser._gpios.gpio_burst = 0
-    my_phaser._gpios.gpio_burst = 1
-    my_phaser._gpios.gpio_burst = 0
+    gpios.gpio_burst = 0
+    gpios.gpio_burst = 1
+    gpios.gpio_burst = 0
     data = my_sdr.rx()
     chan1 = data[0]
     chan2 = data[1]
@@ -507,6 +522,8 @@ def update():
     
     # select just the linear portion of the last chirp
     rx_bursts = np.zeros((num_chirps, good_ramp_samples), dtype=complex)
+    burst_data = np.ones(fft_size, dtype=complex)*1e-10
+    win_funct = np.ones(good_ramp_samples)
     for burst in range(num_chirps):
         start_index = start_offset_samples + burst*num_samples_frame
         stop_index = start_index + good_ramp_samples
@@ -537,7 +554,7 @@ def update():
         win.fft_plot.enableAutoRange("xy", False)
     index = index + 1
 
-timer = QtCore.QTimer()
+timer = QTimer()
 timer.timeout.connect(update)
 timer.start(0)
 

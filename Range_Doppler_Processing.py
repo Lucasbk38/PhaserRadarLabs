@@ -40,7 +40,6 @@ import time
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from utils import *
 plt.close('all')
 
 f = "amp_4MSPS_500M_300u_256_m3dB_slow.npy"
@@ -140,11 +139,11 @@ i = 0
 raw_data = freq_process(all_data[i])
 i=int((i+1) % len(all_data))
 range_doppler_fig, ax = plt.subplots(1, figsize=(7,7))
-extent = [-max_doppler_vel, max_doppler_vel, dist.min(), dist.max()]
+extent = (-max_doppler_vel, max_doppler_vel, float(dist.min()), float(dist.max()))
 cmaps = ['inferno', 'plasma']
 cmn = cmaps[0]
-ax.set_xlim([-12, 12])
-ax.set_ylim([0, max_range])
+ax.set_xlim(-12, 12)
+ax.set_ylim(0, max_range)
 ax.set_yticks(np.arange(0, max_range, 10))
 ax.set_ylabel('Range [m]')
 ax.set_title('Range Doppler Spectrum')
@@ -179,3 +178,7 @@ try:
             i=int((i+1) % len(all_data))
 except KeyboardInterrupt:  # press ctrl-c to stop the loop
     pass
+
+
+
+
