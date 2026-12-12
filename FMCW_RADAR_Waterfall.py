@@ -90,7 +90,7 @@ center_freq = 2.1e9
 signal_freq = 100e3
 num_slices = 600     # this sets how much time will be displayed on the waterfall plot
 fft_size = 1 << 12
-plot_freq = 10e3    # x-axis freq range to plot
+plot_freq = 50e3    # half-width of the x-axis freq range: shows signal_freq +/- plot_freq (both beat sides of the triangular ramp)
 img_array = np.ones((num_slices, fft_size))*(-100)
 
 # Configure SDR Rx
@@ -180,7 +180,12 @@ default_chirp_bw = 500e6
 N_frame = fft_size
 freq = np.linspace(-fs / 2, fs / 2, int(N_frame))
 slope = BW / ramp_time_s
-dist = (freq - signal_freq) * c / (2 * slope)
+# Range offset from the delay of the RF cable (the cable is crossed once, the air path round trip):
+#   delay = L / (VF * c)  ->  apparent extra range = c * delay / 2 = L / (2 * VF)
+cable_length = 1.5   # m, coax cable length
+cable_vf = 0.69      # velocity factor (RG316 ~ 0.69)
+range_offset = cable_length / (2 * cable_vf)
+dist = (freq - signal_freq) * c / (2 * slope) - range_offset
 
 plot_dist = False
 
@@ -341,7 +346,7 @@ class Window(QMainWindow):
         self.fft_plot.setTitle("Received Signal - Frequency Spectrum", **title_style)
         layout.addWidget(self.fft_plot, 0, 2, self.num_rows, 1)
         self.fft_plot.setYRange(-60, 0)
-        self.fft_plot.setXRange(signal_freq, signal_freq+plot_freq)
+        self.fft_plot.setXRange(signal_freq - plot_freq, signal_freq + plot_freq)
 
         # Waterfall plot
         self.waterfall = pg.PlotWidget()
@@ -358,8 +363,8 @@ class Window(QMainWindow):
         tr.translate(0,-sample_rate/2)
         tr.scale(0.35, sample_rate / (N))
         self.imageitem.setTransform(tr)
-        zoom_freq = 35e3
-        self.waterfall.getViewBox().setRange(yRange=(signal_freq, signal_freq + zoom_freq))
+        zoom_freq = plot_freq
+        self.waterfall.getViewBox().setRange(yRange=(signal_freq - zoom_freq, signal_freq + zoom_freq))
         self.waterfall.setTitle("Waterfall Spectrum", **title_style)
         self.waterfall.setLabel("left", "Frequency", units="Hz", **label_style)
         self.waterfall.setLabel("bottom", "Time", units="sec", **label_style)
@@ -413,17 +418,17 @@ class Window(QMainWindow):
 		Returns:
 			None
 		"""
-        global dist, slope, signal_freq, plot_freq
+        global dist, slope, signal_freq, plot_freq, range_offset
         bw = self.bw_slider.value() * 1e6
         slope = bw / ramp_time_s
-        dist = (freq - signal_freq) * c / (2 * slope)
+        dist = (freq - signal_freq) * c / (2 * slope) - range_offset
         if self.x_axis_check.isChecked() == True:
             plot_dist = True
             range_x = (plot_freq) * c / (2 * slope)
             self.fft_plot.setXRange(0, range_x)
         else:
             plot_dist = False
-            self.fft_plot.setXRange(signal_freq, signal_freq+plot_freq)
+            self.fft_plot.setXRange(signal_freq - plot_freq, signal_freq + plot_freq)
         my_phaser.freq_dev_range = int(bw / 4)  # frequency deviation range in Hz
         my_phaser.enable = 0
 
@@ -466,7 +471,7 @@ class Window(QMainWindow):
             self.fft_plot.setXRange(0, range_x)
         else:
             plot_dist = False
-            self.fft_plot.setXRange(signal_freq, signal_freq+plot_freq)
+            self.fft_plot.setXRange(signal_freq - plot_freq, signal_freq + plot_freq)
 
 
 # create pyqt5 app
