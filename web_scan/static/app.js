@@ -1,0 +1,818 @@
+'use strict';
+// Phaser CN0566 beam-scanning radar: browser front end (vanilla JS + canvas, no dependencies).
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- colour maps ----------
+const VIRIDIS = [[68,1,84],[72,36,117],[65,68,135],[53,95,141],[42,120,142],[33,144,141],
+                 [34,168,132],[68,191,112],[122,209,81],[189,222,38],[253,231,37]];
+function buildLut(kind) {
+  const rgb = new Uint8ClampedArray(256 * 3), css = new Array(256);
+  for (let k = 0; k < 256; k++) {
+    let r, g, b;
+    if (kind === 'grey') { r = g = b = k; }
+    else {
+      const x = k / 255 * (VIRIDIS.length - 1), j = Math.min(VIRIDIS.length - 2, Math.floor(x)), f = x - j;
+      r = VIRIDIS[j][0] + (VIRIDIS[j + 1][0] - VIRIDIS[j][0]) * f;
+      g = VIRIDIS[j][1] + (VIRIDIS[j + 1][1] - VIRIDIS[j][1]) * f;
+      b = VIRIDIS[j][2] + (VIRIDIS[j + 1][2] - VIRIDIS[j][2]) * f;
+    }
+    rgb[k * 3] = r; rgb[k * 3 + 1] = g; rgb[k * 3 + 2] = b;
+    css[k] = 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
+  }
+  return { rgb, css };
+}
+const LUT_V = buildLut('viridis');   // top-view dots always use viridis
+let lutB = LUT_V;                    // B-scan palette
+
+// ---------- state ----------
+let cfg = null, angles = [], ranges = [], NA = 0, NR = 0, maxRange = 5, minRange = 0, aStep = 1;
+let settings = {};
+let steerMode = '--';
+let grid = new Float32Array(0);      // dB, NA x NR
+let curRec = [], prevRec = [];       // per angle: {pass, c:{r,db}|null, d:[{r,db}]}
+let passId = 0, lastAngle = null, sweepS = null;
+let status = { msg: '', background: false, recording_bg: false, paused: false };
+let uiMsg = '', uiMsgErr = false, uiMsgT = 0;
+let ema = { steer: null, rx: null, proc: null };
+let connState = 'wait';
+let stepByAngle = [], lastStep = null, selAngle = null;   // spectrum window: last full step per angle
+const opts = { mirror: false, points: 'raw', keepPrev: true, lo: -75, hi: -25 };
+
+// offscreen B-scan image
+const off = document.createElement('canvas');
+let offCtx = off.getContext('2d'), img = null, imgDirty = true;
+
+// ---------- canvases ----------
+const cvTop = $('cvTop'), cvB = $('cvB');
+const ctxT = cvTop.getContext('2d'), ctxB = cvB.getContext('2d');
+let dpr = window.devicePixelRatio || 1;
+const size = { top: { w: 300, h: 300 }, b: { w: 300, h: 200 } };
+let topHits = [];                    // screen positions of current closest dots
+let topGeom = null;                   // top view geometry for click -> angle
+let bGeom = null;                    // B-scan plot geometry for hover
+
+function fitCanvas(cv, wrap, key) {
+  dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, wrap.clientWidth), h = Math.max(10, wrap.clientHeight);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  size[key].w = w; size[key].h = h;
+}
+function resizeAll() {
+  fitCanvas(cvTop, $('wrapTop'), 'top'); fitCanvas(cvB, $('wrapB'), 'b'); requestRedraw();
+}
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(resizeAll); ro.observe($('wrapTop')); ro.observe($('wrapB'));
+}
+window.addEventListener('resize', resizeAll);
+
+// ---------- redraw scheduling (at most once per frame) ----------
+let rafPending = false;
+function requestRedraw() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    try { frame(); } catch (e) { console.error(e); }
+  });
+}
+function frame() {
+  if (imgDirty && img) { offCtx.putImageData(img, 0, 0); imgDirty = false; }
+  drawTop(); drawB(); drawSpectrum();
+}
+
+// ---------- data handling ----------
+function resetData(c) {
+  cfg = c;
+  angles = c.angles || []; ranges = c.ranges || [];
+  NA = angles.length; NR = ranges.length;
+  maxRange = c.max_range || (NR ? ranges[NR - 1] : 5);
+  if (c.range_limit) {  // slider capped at 50 m (the sampling allows ~136 m at 100 MHz, the link budget far less)
+    const lim = Math.min(c.range_limit, 50);
+    $('sMaxR').max = lim; $('sMax').max = c.range_limit;
+    $('sMaxLim').textContent = '(limite ' + c.range_limit + ' m)';
+  }
+  if (document.activeElement !== $('sMaxR')) { $('sMaxR').value = maxRange; $('sMaxRV').textContent = maxRange; }
+  minRange = c.min_range || 0;
+  aStep = NA > 1 ? (angles[NA - 1] - angles[0]) / (NA - 1) : 1;
+  if (!(aStep > 0)) aStep = 1;
+  steerMode = c.steer_mode || '--';
+  grid = new Float32Array(NA * NR); grid.fill(NaN);
+  curRec = new Array(NA).fill(null); prevRec = new Array(NA).fill(null);
+  passId = 0; lastAngle = null; sweepS = null; topHits = [];
+  stepByAngle = new Array(NA).fill(null); lastStep = null; spHist = [];
+  off.width = Math.max(1, NA); off.height = Math.max(1, NR);
+  offCtx = off.getContext('2d');
+  img = offCtx.createImageData(Math.max(1, NA), Math.max(1, NR));
+  imgDirty = true;
+  if (c.settings) applySettings(c.settings);
+  requestRedraw();
+}
+
+function pointsOf(rec) { return opts.points === 'raw' ? rec.p : opts.points === 'cfar' ? rec.d : []; }
+function colorIndex(db) {
+  const lo = opts.lo, hi = Math.max(opts.hi, lo + 0.1);
+  const v = Math.round((db - lo) / (hi - lo) * 255);
+  return v < 0 ? 0 : v > 255 ? 255 : v;
+}
+function paintPixel(a, k, db) {
+  const o = (((NR - 1 - k) * NA) + a) * 4, d = img.data;
+  if (db !== db) { d[o + 3] = 0; return; }
+  const ci = colorIndex(db) * 3, rgb = lutB.rgb;
+  d[o] = rgb[ci]; d[o + 1] = rgb[ci + 1]; d[o + 2] = rgb[ci + 2]; d[o + 3] = 255;
+}
+function rebuildImage() {
+  if (!img) return;
+  for (let a = 0; a < NA; a++) for (let k = 0; k < NR; k++) paintPixel(a, k, grid[a * NR + k]);
+  imgDirty = true; requestRedraw();
+}
+
+function smooth(prev, v) { return (v == null || !isFinite(v)) ? prev : (prev == null ? v : prev * 0.9 + v * 0.1); }
+
+function onStep(s) {
+  if (!cfg) return;
+  const i = s.i | 0;
+  if (i < 0 || i >= NA) return;
+  const rec = { pass: passId, c: s.closest || null, d: s.detections || [], p: (s.peaks || []).map(([r, db]) => ({ r, db })) };
+  const old = curRec[i];
+  if (old && old.pass !== passId) prevRec[i] = old;
+  curRec[i] = rec;
+  const p = s.profile || [], n = Math.min(p.length, NR), base = i * NR;
+  for (let k = 0; k < n; k++) { const v = p[k]; grid[base + k] = v; paintPixel(i, k, v); }
+  imgDirty = true;
+  lastAngle = (s.angle != null) ? s.angle : angles[i];
+  stepByAngle[i] = s; lastStep = s;
+  if (spOpen && spShown() === s) spPushHist(s);
+  ema.steer = smooth(ema.steer, s.t_steer_ms); ema.rx = smooth(ema.rx, s.t_rx_ms); ema.proc = smooth(ema.proc, s.t_proc_ms);
+  requestRedraw();
+}
+
+// ---------- server-sent events ----------
+let es = null, reconnectTimer = null;
+function setConn(state, text) {
+  connState = state;
+  const b = $('conn'); b.className = 'badge ' + state; b.textContent = text;
+  $('iConn').textContent = text;
+}
+function parse(ev) { try { return JSON.parse(ev.data); } catch (e) { return null; } }
+function dispatch(type, d) {
+  if (!d) return;
+  if (type === 'config') resetData(d);
+  else if (type === 'step') onStep(d);
+  else if (type === 'sweep') { sweepS = d.sweep_s; passId++; }
+  else if (type === 'status') {
+    status = Object.assign(status, d); updatePause();
+    // the auto gain moves rx_gain without a config event: follow it
+    if (d.rx_gain != null && document.activeElement !== $('gRx')) { $('gRx').value = d.rx_gain; settings.rx_gain = d.rx_gain; syncOutputs(); }
+    if (d.auto_gain != null) $('gAuto').checked = !!d.auto_gain;
+  }
+}
+function connect() {
+  clearTimeout(reconnectTimer);
+  if (es) { try { es.close(); } catch (e) {} }
+  setConn('wait', 'connexion...');
+  es = new EventSource('/api/stream');
+  es.onopen = () => setConn('on', 'connecté');
+  es.onerror = () => {
+    setConn('off', 'déconnecté, reconnexion...');
+    if (es.readyState === 2) reconnectTimer = setTimeout(connect, 2000);  // CLOSED: retry by hand
+  };
+  ['config', 'step', 'sweep', 'status'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
+  es.onmessage = (ev) => { const d = parse(ev); if (d && d.type) dispatch(d.type, d); };
+}
+
+// ---------- controls ----------
+function showMsg(text, err) { uiMsg = text; uiMsgErr = !!err; uiMsgT = performance.now(); }
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) showMsg('Erreur : ' + (j.error || 'refusé'), true);
+    return j;
+  } catch (e) { showMsg('Erreur réseau : ' + e, true); return { ok: false }; }
+}
+const MAP = [['sStart', 'scan_start'], ['sStop', 'scan_stop'], ['sStep', 'scan_step'], ['sMax', 'max_range'],
+             ['sMin', 'min_range'], ['sSettle', 'settle_reads'], ['bw', 'bw_mhz'],
+             ['cBias', 'cfar_bias'], ['cGuard', 'cfar_guard'], ['cRef', 'cfar_ref'],
+             ['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain'], ['spStareAng', 'stare_angle'],
+             ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads']];
+function applySettings(s) {
+  settings = Object.assign(settings, s);
+  const act = document.activeElement;
+  for (const [id, key] of MAP) {
+    const el = $(id);
+    if (s[key] != null && el !== act) el.value = s[key];
+  }
+  if (s.tapers) {
+    const sel = $('sTaper');
+    if (sel.options.length !== s.tapers.length || Array.from(sel.options).some((o, k) => o.value !== s.tapers[k])) {
+      sel.innerHTML = '';
+      for (const t of s.tapers) { const o = document.createElement('option'); o.value = o.textContent = t; sel.appendChild(o); }
+    }
+  }
+  if (s.taper != null && $('sTaper') !== act) $('sTaper').value = s.taper;
+  if (s.cfar_smallest != null) $('cSmall').checked = !!s.cfar_smallest;
+  if (s.stare != null) $('spStare').checked = !!s.stare;
+  if (s.auto_gain != null) $('gAuto').checked = !!s.auto_gain;
+  if (s.paused != null) status.paused = !!s.paused;
+  syncOutputs(); updatePause();
+}
+function syncOutputs() {
+  $('bwVal').textContent = $('bw').value; $('cBiasV').textContent = $('cBias').value;
+  $('cGuardV').textContent = $('cGuard').value; $('cRefV').textContent = $('cRef').value;
+  $('gRxV').textContent = $('gRx').value; $('gTxV').textContent = $('gTx').value; $('gElV').textContent = $('gEl').value;
+  $('cSmoothV').textContent = $('cSmooth').value; $('avgReadsV').textContent = $('avgReads').value;
+  $('bLoV').textContent = $('bLo').value; $('bHiV').textContent = $('bHi').value;
+}
+function updatePause() {
+  const b = $('btnPause'); b.textContent = status.paused ? 'Reprendre' : 'Pause';
+  b.classList.toggle('active', !!status.paused);
+}
+function num(id) { return parseFloat($(id).value); }
+
+// ---------- named configurations (stored on the server, ~/aeris_scan/configs.json) ----------
+async function refreshConfigs(select) {
+  try {
+    const d = await (await fetch('/api/configs')).json();
+    const sel = $('cfgSel'), keep = select || sel.value || d.default;
+    sel.innerHTML = '';
+    const names = Object.keys(d.configs).sort((a, b) => a.localeCompare(b));
+    if (!names.length) { const o = document.createElement('option'); o.value = ''; o.textContent = '(aucune)'; sel.appendChild(o); }
+    for (const n of names) {
+      const o = document.createElement('option');
+      o.value = n; o.textContent = (n === d.default ? '★ ' : '') + n;
+      sel.appendChild(o);
+    }
+    if (names.includes(keep)) sel.value = keep;
+  } catch (e) { showMsg('Erreur réseau : ' + e, true); }
+}
+async function cfgDo(action, name, done, mkDefault) {
+  if (!name) { showMsg('Erreur : aucune configuration choisie', true); return; }
+  const j = await post('/api/configs', { action, name, default: !!mkDefault });
+  if (j.ok) { showMsg('Configuration « ' + name + ' » ' + done); refreshConfigs(action === 'delete' ? '' : name); }
+}
+
+function bindControls() {
+  $('btnApply').onclick = () => post('/api/settings', {
+    scan_start: num('sStart'), scan_stop: num('sStop'), scan_step: num('sStep'),
+    max_range: num('sMax'), min_range: num('sMin'), settle_reads: Math.round(num('sSettle')) });
+  $('sTaper').onchange = () => post('/api/settings', { taper: $('sTaper').value });
+  // max range slider: follows while dragging, sent on release (rebuilds the grid and the beam table)
+  $('sMaxR').oninput = () => { $('sMaxRV').textContent = $('sMaxR').value; $('sMax').value = $('sMaxR').value; };
+  $('sMaxR').onchange = () => post('/api/settings', { max_range: num('sMaxR') });
+  $('btnPause').onclick = () => post('/api/settings', { paused: !status.paused });
+  $('bw').oninput = syncOutputs;
+  $('btnBw').onclick = () => post('/api/settings', { bw_mhz: num('bw') });
+  // CFAR sliders send on release (change), outputs follow while dragging
+  for (const [id, key] of [['cBias', 'cfar_bias'], ['cGuard', 'cfar_guard'], ['cRef', 'cfar_ref'],
+                           ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads']]) {
+    $(id).oninput = syncOutputs;
+    $(id).onchange = () => post('/api/settings', { [key]: Math.round(num(id)) });
+  }
+  // hardware gains: send on release
+  for (const [id, key] of [['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain']]) {
+    $(id).oninput = syncOutputs;
+    $(id).onchange = () => post('/api/settings', { [key]: Math.round(num(id)) });
+  }
+  const postStare = () => {
+    const b = { stare: $('spStare').checked }, ang = num('spStareAng');
+    if (isFinite(ang)) b.stare_angle = ang;
+    settings.stare = b.stare; requestRedraw();
+    post('/api/settings', b);
+  };
+  $('spStare').onchange = postStare;
+  $('spStareAng').onchange = postStare;
+  $('cSmall').onchange = () => post('/api/settings', { cfar_smallest: $('cSmall').checked });
+  $('btnAutocal').onclick = () => { showMsg('calibration auto en cours (environ 25 s)...'); post('/api/autocal', {}); };
+  $('gAuto').onchange = () => post('/api/settings', { auto_gain: $('gAuto').checked });
+  $('cfgLoad').onclick = () => cfgDo('load', $('cfgSel').value, 'chargée');
+  $('cfgDel').onclick = () => { const n = $('cfgSel').value; if (n && confirm('Supprimer la configuration « ' + n + ' » ?')) cfgDo('delete', n, 'supprimée'); };
+  $('cfgDef').onclick = () => cfgDo('default', $('cfgSel').value, 'chargée au démarrage');
+  $('cfgSave').onclick = () => {
+    const n = $('cfgName').value.trim();
+    if (!n) { showMsg('Erreur : donne un nom à la configuration', true); return; }
+    cfgDo('save', n, 'enregistrée', $('cfgMkDef').checked);
+  };
+  $('cfgSel').onchange = () => { $('cfgName').value = $('cfgSel').value; };
+  refreshConfigs();
+  $('bgRec').onclick = () => post('/api/background', { action: 'record' });
+  $('bgClr').onclick = () => post('/api/background', { action: 'clear' });
+  // local display options
+  $('chkMirror').onchange = () => { opts.mirror = $('chkMirror').checked; requestRedraw(); };
+  $('points').onchange = () => { opts.points = $('points').value; requestRedraw(); };
+  $('chkPrev').onchange = () => { opts.keepPrev = $('chkPrev').checked; requestRedraw(); };
+  $('palette').onchange = () => { lutB = buildLut($('palette').value); drawColorBar(); rebuildImage(); };
+  const lv = () => {
+    opts.lo = num('bLo'); opts.hi = num('bHi'); syncOutputs(); drawColorBar(); rebuildImage();
+  };
+  $('bLo').oninput = lv; $('bHi').oninput = lv;
+  opts.mirror = $('chkMirror').checked; opts.points = $('points').value; opts.keepPrev = $('chkPrev').checked;
+  opts.lo = num('bLo'); opts.hi = num('bHi');
+  syncOutputs(); drawColorBar();
+}
+function drawColorBar() {
+  const c = $('cbar'), x = c.getContext('2d');
+  for (let k = 0; k < c.width; k++) { x.fillStyle = lutB.css[Math.round(k / (c.width - 1) * 255)]; x.fillRect(k, 0, 1, c.height); }
+}
+
+// ---------- info box ----------
+function fmt(v, d) { return v == null ? '--' : v.toFixed(d); }
+function updateInfo() {
+  $('iMode').textContent = steerMode;
+  $('iNA').textContent = NA || '--';
+  $('iSweep').textContent = sweepS == null ? '--' : sweepS.toFixed(2) + ' s';
+  $('iSteer').textContent = fmt(ema.steer, 1); $('iRx').textContent = fmt(ema.rx, 1); $('iProc').textContent = fmt(ema.proc, 1);
+  $('iBg').textContent = status.recording_bg ? 'enregistrement...' : (status.background ? 'oui' : 'non');
+  const bs = $('bgState');
+  bs.textContent = status.recording_bg ? 'enregistrement du fond...' : (status.background ? 'fond : enregistré' : 'fond : aucun');
+  bs.className = 'note ' + (status.recording_bg ? 'rec' : (status.background ? 'on' : ''));
+  const sb = $('stareBadge'), so = stareOn();
+  sb.hidden = !so;
+  if (so) sb.textContent = 'FAISCEAU FIXE' + (lastAngle != null ? ' ' + lastAngle.toFixed(1) + '°' : '');
+  const m = $('iMsg');
+  const showUi = uiMsg && performance.now() - uiMsgT < 6000;
+  m.textContent = showUi ? uiMsg : (status.msg || '');
+  m.className = 'msg' + (showUi && uiMsgErr ? ' err' : '');
+}
+setInterval(updateInfo, 250);
+
+// ---------- helpers ----------
+function niceStep(raw, cands) { for (const c of cands) if (c >= raw) return c; return cands[cands.length - 1]; }
+const RAD = Math.PI / 180;
+const FONT = '10px ui-monospace,Menlo,Consolas,monospace';
+
+// ---------- top view ----------
+function drawTop() {
+  const W = size.top.w, H = size.top.h, c = ctxT;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#080a0d'; c.fillRect(0, 0, W, H);
+  topHits = []; topGeom = null;
+  if (!cfg || NA === 0) { c.fillStyle = '#7d8a98'; c.font = '12px sans-serif'; c.fillText('en attente de la configuration...', 20, 40); return; }
+  let a0 = angles[0], a1 = angles[NA - 1];
+  if (a1 - a0 < 1) { a0 -= 5; a1 += 5; }
+  const R = maxRange;
+  // bounds of the sector polygon (origin + arc)
+  let xmin = 0, xmax = 0, ymin = 0, ymax = 0;
+  for (let a = a0; a <= a1 + 0.001; a += 0.5) {
+    const x = R * Math.sin(a * RAD), y = R * Math.cos(a * RAD);
+    if (x < xmin) xmin = x; if (x > xmax) xmax = x; if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+  }
+  const halfx = Math.max(Math.abs(xmin), Math.abs(xmax), R * 0.05);
+  const mL = 44, mT = 22, mB = 26;
+  const scale = Math.min((W - 2 * mL) / (2 * halfx), (H - mT - mB) / Math.max(ymax - ymin, 1e-6));
+  const ox = W / 2, oy = H - mB + ymin * scale, sx = opts.mirror ? -1 : 1;
+  topGeom = { ox, oy, scale, sx };
+  const px = (r, th) => ox + sx * r * Math.sin(th * RAD) * scale;
+  const py = (r, th) => oy - r * Math.cos(th * RAD) * scale;
+
+  c.lineWidth = 1; c.font = FONT;
+  // range rings
+  for (let r = 1; r <= R + 1e-6; r += 1) {
+    c.strokeStyle = '#25303b'; c.beginPath();
+    for (let a = a0; a <= a1 + 0.001; a += 1) { const x = px(r, a), y = py(r, a); if (a === a0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke();
+    c.fillStyle = '#7d8a98'; c.textAlign = sx > 0 ? 'left' : 'right'; c.textBaseline = 'middle';
+    c.fillText(r.toFixed(0) + ' m', px(r, a1) + 6 * sx, py(r, a1));
+  }
+  // spokes every 30 deg
+  c.strokeStyle = '#1d2630'; c.fillStyle = '#566472'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  for (let a = Math.ceil(a0 / 30) * 30; a <= a1 + 1e-6; a += 30) {
+    c.beginPath(); c.moveTo(ox, oy); c.lineTo(px(R, a), py(R, a)); c.stroke();
+    c.fillText(a + '°', px(R * 1.0, a) + 0, py(R, a) - 4);
+  }
+  // sector edges
+  c.strokeStyle = '#4a5b6c'; c.beginPath();
+  c.moveTo(px(R, a0), py(R, a0)); c.lineTo(ox, oy); c.lineTo(px(R, a1), py(R, a1)); c.stroke();
+  // minimum range arc
+  if (minRange > 0) {
+    c.strokeStyle = '#5a4a28'; c.setLineDash([3, 3]); c.beginPath();
+    for (let a = a0; a <= a1 + 0.001; a += 1) { const x = px(minRange, a), y = py(minRange, a); if (a === a0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke(); c.setLineDash([]);
+  }
+  // previous sweep (faded)
+  if (opts.keepPrev) {
+    c.globalAlpha = 0.28;
+    for (let i = 0; i < NA; i++) {
+      const p = prevRec[i]; if (!p) continue;
+      for (const d of pointsOf(p)) {
+        if (d.r > R) continue;
+        c.fillStyle = LUT_V.css[colorIndex(d.db)];
+        c.beginPath(); c.arc(px(d.r, angles[i]), py(d.r, angles[i]), 2.2, 0, 6.2832); c.fill();
+      }
+      if (!p.c) continue;
+      c.fillStyle = LUT_V.css[colorIndex(p.c.db)];
+      c.beginPath(); c.arc(px(p.c.r, angles[i]), py(p.c.r, angles[i]), 5, 0, 6.2832); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  // every CFAR peak of the current sweep, coloured by level
+  for (let i = 0; i < NA; i++) {
+    const rec = curRec[i]; if (!rec) continue;
+    for (const d of pointsOf(rec)) {
+      if (d.r > R) continue;
+      const x = px(d.r, angles[i]), y = py(d.r, angles[i]);
+      c.fillStyle = LUT_V.css[colorIndex(d.db)];
+      c.beginPath(); c.arc(x, y, 2.6, 0, 6.2832); c.fill();
+      topHits.push({ x, y, i, r: d.r, db: d.db, kind: 'pic' });
+    }
+  }
+  // closest point per angle
+  c.strokeStyle = 'rgba(0,0,0,0.6)';
+  for (let i = 0; i < NA; i++) {
+    const rec = curRec[i]; if (!rec || !rec.c) continue;
+    const x = px(rec.c.r, angles[i]), y = py(rec.c.r, angles[i]);
+    c.fillStyle = LUT_V.css[colorIndex(rec.c.db)];
+    c.beginPath(); c.arc(x, y, 5, 0, 6.2832); c.fill(); c.stroke();
+    topHits.push({ x, y, i, r: rec.c.r, db: rec.c.db, kind: 'plus proche' });
+  }
+  // current beam
+  if (lastAngle != null) {
+    c.strokeStyle = '#ff3b3b'; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(ox, oy); c.lineTo(px(R, lastAngle), py(R, lastAngle)); c.stroke(); c.lineWidth = 1;
+  }
+  // angle chosen for the spectrum window
+  if (spOpen && selAngle != null && !stareOn()) {
+    c.strokeStyle = '#3fb6c9'; c.setLineDash([5, 4]); c.beginPath();
+    c.moveTo(ox, oy); c.lineTo(px(R, selAngle), py(R, selAngle)); c.stroke(); c.setLineDash([]);
+  }
+  if (stareOn()) {
+    const t = 'FAISCEAU FIXE' + (lastAngle != null ? '  ' + lastAngle.toFixed(1) + '°' : '');
+    c.font = 'bold 12px ui-monospace,Menlo,Consolas,monospace'; c.textAlign = 'right'; c.textBaseline = 'top';
+    const tw = c.measureText(t).width;
+    c.fillStyle = '#5a3a10'; c.fillRect(W - tw - 22, 6, tw + 14, 20);
+    c.strokeStyle = '#e0a030'; c.strokeRect(W - tw - 21.5, 6.5, tw + 13, 19);
+    c.fillStyle = '#ffd9a0'; c.fillText(t, W - 15, 10); c.font = FONT;
+  }
+  // radar marker
+  c.fillStyle = '#3fb6c9'; c.beginPath(); c.arc(ox, oy, 4, 0, 6.2832); c.fill();
+}
+
+// ---------- B-scan ----------
+function drawB() {
+  const W = size.b.w, H = size.b.h, c = ctxB;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#080a0d'; c.fillRect(0, 0, W, H);
+  bGeom = null;
+  if (!cfg || NA === 0 || NR === 0) return;
+  const ML = 54, MR = 14, MT = 22, MB = 34;
+  const pw = W - ML - MR, ph = H - MT - MB;
+  if (pw < 20 || ph < 20) return;
+  const R = maxRange || ranges[NR - 1], a0 = angles[0] - aStep / 2, span = NA * aStep;
+  const dr = NR > 1 ? (ranges[NR - 1] - ranges[0]) / (NR - 1) : 1;
+  bGeom = { ML, MT, pw, ph, R, a0, span, dr };
+  const xOf = (a) => { let u = (a - a0) / span; if (opts.mirror) u = 1 - u; return ML + u * pw; };
+  const yOf = (r) => MT + ph - r / R * ph;
+  c.fillStyle = '#0d1116'; c.fillRect(ML, MT, pw, ph);
+  // image (clipped to plot)
+  c.save(); c.beginPath(); c.rect(ML, MT, pw, ph); c.clip();
+  c.imageSmoothingEnabled = false;
+  const yTop = yOf(ranges[NR - 1] + dr / 2), yBot = yOf(ranges[0] - dr / 2);
+  if (opts.mirror) { c.translate(ML + pw, 0); c.scale(-1, 1); c.drawImage(off, 0, yTop, pw, yBot - yTop); }
+  else c.drawImage(off, ML, yTop, pw, yBot - yTop);
+  c.restore();
+  // min range line
+  if (minRange > 0) {
+    c.strokeStyle = 'rgba(224,160,48,0.5)'; c.setLineDash([3, 3]); c.beginPath();
+    c.moveTo(ML, yOf(minRange)); c.lineTo(ML + pw, yOf(minRange)); c.stroke(); c.setLineDash([]);
+  }
+  // every CFAR peak (white rings over the heat map)
+  c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1;
+  for (let i = 0; i < NA; i++) {
+    const rec = curRec[i]; if (!rec) continue;
+    for (const d of pointsOf(rec)) {
+      if (d.r > R) continue;
+      c.beginPath(); c.arc(xOf(angles[i]), yOf(d.r), 2.2, 0, 6.2832); c.stroke();
+    }
+  }
+  // closest points
+  c.fillStyle = '#ff3b3b';
+  for (let i = 0; i < NA; i++) {
+    const rec = curRec[i]; if (!rec || !rec.c || rec.c.r > R) continue;
+    c.beginPath(); c.arc(xOf(angles[i]), yOf(rec.c.r), 2.5, 0, 6.2832); c.fill();
+  }
+  if (spOpen && selAngle != null && !stareOn()) {
+    c.strokeStyle = '#3fb6c9'; c.setLineDash([4, 3]); c.beginPath();
+    const x = xOf(selAngle); c.moveTo(x, MT); c.lineTo(x, MT + ph); c.stroke(); c.setLineDash([]);
+  }
+  // cursor
+  if (lastAngle != null) {
+    c.strokeStyle = 'rgba(255,59,59,0.9)'; c.beginPath();
+    const x = xOf(lastAngle); c.moveTo(x, MT); c.lineTo(x, MT + ph); c.stroke();
+  }
+  // frame and ticks
+  c.strokeStyle = '#3a4755'; c.strokeRect(ML + 0.5, MT + 0.5, pw, ph);
+  c.font = FONT; c.fillStyle = '#9aa7b5'; c.strokeStyle = '#2a3541';
+  const aStepT = niceStep(span / Math.max(1, pw / 46), [1, 2, 5, 10, 15, 20, 30, 45, 90]);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let a = Math.ceil(a0 / aStepT) * aStepT; a <= a0 + span + 1e-6; a += aStepT) {
+    const x = xOf(a); c.beginPath(); c.moveTo(x, MT + ph); c.lineTo(x, MT + ph + 4); c.stroke();
+    c.fillText(String(Math.round(a * 100) / 100), x, MT + ph + 6);
+  }
+  c.fillText('angle (°)', ML + pw / 2, MT + ph + 19);
+  const rStepT = niceStep(R / Math.max(1, ph / 26), [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50]);
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let r = 0; r <= R + 1e-6; r += rStepT) {
+    const y = yOf(r); c.beginPath(); c.moveTo(ML - 4, y); c.lineTo(ML, y); c.stroke();
+    c.fillText(r.toFixed(rStepT < 0.5 ? 2 : (rStepT < 1 ? 1 : 0)), ML - 6, y);
+  }
+  c.save(); c.translate(9, MT + ph / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.textBaseline = 'top';
+  c.fillText('distance (m)', 0, 0); c.restore();
+}
+
+// ---------- hover tooltips ----------
+const tip = $('tip');
+function showTip(ev, text) {
+  tip.textContent = text; tip.hidden = false;
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 4);
+  const y = Math.min(ev.clientY + 14, window.innerHeight - tip.offsetHeight - 4);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+cvTop.addEventListener('mousemove', (ev) => {
+  const rc = cvTop.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
+  let best = null, bd = 12 * 12;
+  for (const h of topHits) { const d = (h.x - mx) ** 2 + (h.y - my) ** 2; if (d < bd) { bd = d; best = h; } }
+  if (!best) { tip.hidden = true; return; }
+  const n = pointsOf(curRec[best.i]).length;
+  showTip(ev, best.kind + '\nangle ' + angles[best.i].toFixed(1) + '°\nr     ' + best.r.toFixed(2) + ' m\nniveau ' + best.db.toFixed(1) + ' dB' + (n ? '\npics à cet angle : ' + n : ''));
+});
+cvTop.addEventListener('mouseleave', () => { tip.hidden = true; });
+cvB.addEventListener('mousemove', (ev) => {
+  if (!bGeom || !cfg) { tip.hidden = true; return; }
+  const g = bGeom, rc = cvB.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
+  if (mx < g.ML || mx > g.ML + g.pw || my < g.MT || my > g.MT + g.ph) { tip.hidden = true; return; }
+  let u = (mx - g.ML) / g.pw; if (opts.mirror) u = 1 - u;
+  const ia = Math.min(NA - 1, Math.max(0, Math.floor(u * NA)));
+  const r = (g.MT + g.ph - my) / g.ph * g.R;
+  const k = Math.round((r - ranges[0]) / g.dr);
+  let db = NaN; if (k >= 0 && k < NR) db = grid[ia * NR + k];
+  showTip(ev, 'angle ' + angles[ia].toFixed(1) + '°\nr     ' + r.toFixed(2) + ' m\nniveau ' + (db === db ? db.toFixed(1) + ' dB' : '--'));
+});
+cvB.addEventListener('mouseleave', () => { tip.hidden = true; });
+
+
+// ---------- spectrum / CFAR / gains window ----------
+const spWin = $('spWin'), spBar = $('spBar'), spWrap = $('spWrap'), spCv = $('spCv'), ctxS = spCv.getContext('2d');
+const spSize = { w: 300, h: 200 };
+let spOpen = false, spGeom = null, spMouse = null, spHist = [];
+const WIN_KEY = 'aeris.spwin';
+let winSt = {};
+try { winSt = JSON.parse(localStorage.getItem(WIN_KEY)) || {}; } catch (e) { winSt = {}; }
+
+function stareOn() {
+  if (lastStep && lastStep.stare != null) return !!lastStep.stare;
+  return !!settings.stare;
+}
+function angIdx(a) { return Math.min(NA - 1, Math.max(0, Math.round((a - angles[0]) / aStep))); }
+function pickAngle(a) {
+  if (!NA) return;
+  selAngle = angles[angIdx(a)]; spHist = [];
+  if (stareOn()) showMsg('Faisceau fixe actif : le spectre suit le faisceau fixe');
+  requestRedraw();
+}
+function spShown() {
+  if (stareOn() || selAngle == null) return lastStep;
+  return stepByAngle[angIdx(selAngle)] || null;
+}
+function spPushHist(s) {
+  const t = performance.now(); let lo = Infinity, hi = -Infinity;
+  for (const arr of [s.profile, s.thr]) {
+    if (!arr) continue;
+    for (let k = 0; k < arr.length; k++) { const v = arr[k]; if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+  }
+  if (lo > hi) return;
+  spHist.push({ t, lo, hi });
+  while (spHist.length > 1 && t - spHist[0].t > 1000) spHist.shift();
+}
+function spYRange(st) {
+  if ($('spYFix').checked) {
+    let lo = parseFloat($('spYLo').value), hi = parseFloat($('spYHi').value);
+    if (!isFinite(lo)) lo = -100;
+    if (!isFinite(hi)) hi = 0;
+    if (hi <= lo + 1) hi = lo + 1;
+    return [lo, hi];
+  }
+  let lo = Infinity, hi = -Infinity;
+  const now = performance.now();
+  for (const h of spHist) if (now - h.t <= 1500) { if (h.lo < lo) lo = h.lo; if (h.hi > hi) hi = h.hi; }
+  if (st) for (const arr of [st.profile, st.thr]) {
+    if (!arr) continue;
+    for (let k = 0; k < arr.length; k++) { const v = arr[k]; if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+  }
+  if (!(lo <= hi)) return [-100, 0];
+  const m = Math.max(3, (hi - lo) * 0.08);
+  lo = Math.floor((lo - m) / 5) * 5; hi = Math.ceil((hi + m) / 5) * 5;
+  return [lo, hi];
+}
+function median(arr) {
+  const v = []; for (let k = 0; k < arr.length; k++) { const x = arr[k]; if (x != null && isFinite(x)) v.push(x); }
+  if (!v.length) return null;
+  v.sort((p, q) => p - q); const n = v.length;
+  return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+}
+function setInd(id, text, cls) { const e = $(id); if (e.textContent !== text) e.textContent = text; e.className = cls || ''; }
+function updateSpInfo(st) {
+  const follow = selAngle == null || stareOn();
+  $('spFollow').classList.toggle('active', follow);
+  const ang = st ? (st.angle != null ? st.angle : angles[st.i | 0]) : null;
+  const angTxt = ang != null && isFinite(ang) ? ang.toFixed(1) + '°' : '--';
+  $('spAngTxt').textContent = stareOn() ? 'faisceau fixe : ' + angTxt : (follow ? 'suit le balayage : ' + angTxt : 'angle choisi : ' + angTxt);
+  const adc = st ? st.adc_dbfs : null;
+  if (adc != null && isFinite(adc)) {
+    const cls = adc >= -1 ? 'bad' : adc >= -6 ? 'warn' : 'ok';
+    setInd('spAdc', adc.toFixed(1) + ' dBFS' + (adc >= -1 ? ' SATURATION' : ''), cls);
+  } else setInd('spAdc', '--');
+  const med = st && st.profile ? median(st.profile) : null;
+  setInd('spNoise', med == null ? '--' : med.toFixed(1) + ' dB');
+  setInd('spPeaks', st && st.peaks ? String(st.peaks.length) : '--');
+  setInd('spDets', st && st.detections ? String(st.detections.length) : '--');
+  return ang;
+}
+function spProbe(mx, my) {
+  const g = spGeom, st = spShown();
+  if (!g || !st || !st.profile) return null;
+  if (mx < g.ML || mx > g.ML + g.pw || my < g.MT || my > g.MT + g.ph) return null;
+  const r = (mx - g.ML) / g.pw * g.R;
+  const dr = NR > 1 ? (ranges[NR - 1] - ranges[0]) / (NR - 1) : 1;
+  const k = Math.min(NR - 1, Math.max(0, Math.round((r - ranges[0]) / dr)));
+  const p = st.profile[k], t = st.thr ? st.thr[k] : null;
+  return { k, r: ranges[k], p: (p != null && isFinite(p)) ? p : null, t: (t != null && isFinite(t)) ? t : null };
+}
+function drawSpectrum() {
+  if (!spOpen) return;
+  const W = spSize.w, H = spSize.h, c = ctxS;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#080a0d'; c.fillRect(0, 0, W, H);
+  spGeom = null;
+  const st = spShown();
+  const ang = updateSpInfo(st);
+  c.font = FONT;
+  if (!cfg || NR === 0) { c.fillStyle = '#7d8a98'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('en attente de la configuration...', 12, 12); return; }
+  const ML = 46, MR = 10, MT = 24, MB = 30;
+  const pw = W - ML - MR, ph = H - MT - MB;
+  if (pw < 40 || ph < 30) return;
+  const R = maxRange || ranges[NR - 1];
+  const [yl, yh] = spYRange(st);
+  const xOf = (r) => ML + r / R * pw, yOf = (db) => MT + ph - (db - yl) / (yh - yl) * ph;
+  spGeom = { ML, MT, pw, ph, R, yl, yh };
+  c.fillStyle = '#0d1116'; c.fillRect(ML, MT, pw, ph);
+  const yS = niceStep((yh - yl) / Math.max(1, ph / 28), [1, 2, 5, 10, 20, 50]);
+  const xS = niceStep(R / Math.max(1, pw / 62), [0.25, 0.5, 1, 2, 5, 10, 20, 50]);
+  c.lineWidth = 1; c.strokeStyle = '#1d2630'; c.fillStyle = '#9aa7b5';
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = Math.ceil(yl / yS) * yS; v <= yh + 1e-6; v += yS) {
+    const y = Math.round(yOf(v)) + 0.5;
+    c.beginPath(); c.moveTo(ML, y); c.lineTo(ML + pw, y); c.stroke(); c.fillText(String(Math.round(v * 100) / 100), ML - 5, y);
+  }
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let r = 0; r <= R + 1e-6; r += xS) {
+    const x = Math.round(xOf(r)) + 0.5;
+    c.beginPath(); c.moveTo(x, MT); c.lineTo(x, MT + ph); c.stroke(); c.fillText(r.toFixed(xS < 1 ? 2 : 0), x, MT + ph + 4);
+  }
+  c.fillText('distance (m)', ML + pw / 2, MT + ph + 16);
+  c.save(); c.translate(10, MT + ph / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'top'; c.fillText('niveau (dB)', 0, 0); c.restore();
+
+  c.save(); c.beginPath(); c.rect(ML, MT, pw, ph); c.clip();
+  if (minRange > 0) {
+    const xm = xOf(Math.min(minRange, R));
+    c.fillStyle = 'rgba(130,140,150,0.22)'; c.fillRect(ML, MT, xm - ML, ph);
+    c.strokeStyle = 'rgba(224,160,48,0.5)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(xm, MT); c.lineTo(xm, MT + ph); c.stroke(); c.setLineDash([]);
+  }
+  const trace = (arr) => {
+    let pen = false; c.beginPath();
+    const n = Math.min(arr.length, NR);
+    for (let k = 0; k < n; k++) {
+      const v = arr[k];
+      if (v == null || !isFinite(v)) { pen = false; continue; }
+      const x = xOf(ranges[k]), y = yOf(v);
+      if (!pen) { c.moveTo(x, y); pen = true; } else c.lineTo(x, y);
+    }
+    c.stroke();
+  };
+  if (st && st.thr) { c.strokeStyle = '#ff4040'; c.lineWidth = 1.5; c.setLineDash([6, 4]); trace(st.thr); c.setLineDash([]); }
+  if (st && st.profile) { c.strokeStyle = '#ffe27a'; c.lineWidth = 1.5; trace(st.profile); }
+  c.lineWidth = 1;
+  if (st && st.peaks) {
+    c.fillStyle = '#8fd3e0';
+    for (const p of st.peaks) {
+      if (!p || p[0] > R) continue;
+      c.beginPath(); c.arc(xOf(p[0]), yOf(p[1]), 2.2, 0, 6.2832); c.fill();
+    }
+  }
+  const tri = (x, y, s) => { c.beginPath(); c.moveTo(x, y - 1); c.lineTo(x - s, y - 1 - s * 1.6); c.lineTo(x + s, y - 1 - s * 1.6); c.closePath(); };
+  if (st && st.detections) {
+    const dets = st.detections.filter((d) => d && d.r <= R);
+    const top = dets.slice().sort((p, q) => q.db - p.db).slice(0, 8);
+    c.fillStyle = '#5ee08a'; c.strokeStyle = '#06210f';
+    for (const d of dets) { tri(xOf(d.r), yOf(d.db), 4); c.fill(); c.stroke(); }
+    c.fillStyle = '#c9f5d8'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    for (const d of top) c.fillText(d.r.toFixed(2) + ' m', xOf(d.r), Math.max(MT + 12, yOf(d.db) - 12));
+  }
+  if (st && st.closest && st.closest.r <= R) {
+    const x = xOf(st.closest.r), y = yOf(st.closest.db);
+    c.fillStyle = '#ff9f1c'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+    tri(x, y, 6); c.fill(); c.stroke();
+    c.beginPath(); c.arc(x, y - 6, 10, 0, 6.2832); c.stroke(); c.lineWidth = 1;
+  }
+  const pr = spMouse ? spProbe(spMouse.x, spMouse.y) : null;
+  if (pr) {
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.beginPath();
+    const x = Math.round(xOf(pr.r)) + 0.5; c.moveTo(x, MT); c.lineTo(x, MT + ph);
+    c.moveTo(ML, spMouse.y); c.lineTo(ML + pw, spMouse.y); c.stroke();
+    if (pr.p != null) { c.fillStyle = '#fff'; c.beginPath(); c.arc(xOf(pr.r), yOf(pr.p), 3, 0, 6.2832); c.fill(); }
+  }
+  c.restore();
+  c.strokeStyle = '#3a4755'; c.strokeRect(ML + 0.5, MT + 0.5, pw, ph);
+  c.textBaseline = 'top'; c.textAlign = 'left'; c.fillStyle = '#cfd8e3'; c.font = '11px ui-monospace,Menlo,Consolas,monospace';
+  c.fillText('Spectre · angle ' + (ang != null && isFinite(ang) ? ang.toFixed(1) + '°' : '--'), ML, 6);
+  c.font = FONT; c.textAlign = 'right';
+  let lx = ML + pw;
+  for (const [txt, col] of [['détection', '#5ee08a'], ['pic', '#8fd3e0'], ['seuil', '#ff4040'], ['profil', '#ffe27a']]) {
+    c.fillStyle = col; c.fillText(txt, lx, 7); lx -= c.measureText(txt).width + 10;
+  }
+}
+function fitSpectrum() {
+  dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, spWrap.clientWidth), h = Math.max(10, spWrap.clientHeight);
+  spCv.width = Math.round(w * dpr); spCv.height = Math.round(h * dpr);
+  spSize.w = w; spSize.h = h; requestRedraw();
+}
+if (window.ResizeObserver) new ResizeObserver(fitSpectrum).observe(spWrap);
+
+function placeWin(x, y) {
+  const w = spWin.offsetWidth;
+  x = Math.min(Math.max(x, 80 - w), window.innerWidth - 80);
+  y = Math.min(Math.max(y, 0), window.innerHeight - 30);
+  spWin.style.left = Math.round(x) + 'px'; spWin.style.top = Math.round(y) + 'px';
+}
+function saveWin() {
+  try {
+    if (spOpen) {
+      const r = spWin.getBoundingClientRect();
+      if (r.width > 0) winSt = Object.assign(winSt, { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
+    }
+    winSt.open = spOpen;
+    localStorage.setItem(WIN_KEY, JSON.stringify(winSt));
+  } catch (e) {}
+}
+function setSpOpen(v) {
+  spOpen = !!v; spWin.hidden = !spOpen;
+  if (spOpen) {
+    const w = Math.min(winSt.w || 920, window.innerWidth), h = Math.min(winSt.h || 580, window.innerHeight);
+    spWin.style.width = w + 'px'; spWin.style.height = h + 'px';
+    placeWin(winSt.x != null ? winSt.x : window.innerWidth - w - 12, winSt.y != null ? winSt.y : 40);
+    fitSpectrum();
+    spHist = []; if (lastStep) spPushHist(spShown() || lastStep);
+  }
+  saveWin(); requestRedraw();
+}
+let spDrag = null;
+spBar.addEventListener('pointerdown', (ev) => {
+  if (ev.target.closest('button')) return;
+  const r = spWin.getBoundingClientRect();
+  spDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top };
+  try { spBar.setPointerCapture(ev.pointerId); } catch (e) {}
+  ev.preventDefault();
+});
+spBar.addEventListener('pointermove', (ev) => { if (spDrag) placeWin(ev.clientX - spDrag.dx, ev.clientY - spDrag.dy); });
+const endDrag = () => { if (spDrag) { spDrag = null; saveWin(); } };
+spBar.addEventListener('pointerup', endDrag); spBar.addEventListener('pointercancel', endDrag);
+let saveT = null;
+if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(saveT); saveT = setTimeout(saveWin, 300); }).observe(spWin);
+window.addEventListener('resize', () => { if (spOpen) { const r = spWin.getBoundingClientRect(); placeWin(r.left, r.top); } });
+$('btnSpec').onclick = () => setSpOpen(true);
+$('spClose').onclick = () => setSpOpen(false);
+$('spFollow').onclick = () => { selAngle = null; spHist = []; requestRedraw(); };
+$('spYFix').onchange = () => requestRedraw();
+$('spYLo').oninput = $('spYHi').oninput = () => requestRedraw();
+spCv.addEventListener('mousemove', (ev) => {
+  const rc = spCv.getBoundingClientRect();
+  spMouse = { x: ev.clientX - rc.left, y: ev.clientY - rc.top };
+  const pr = spProbe(spMouse.x, spMouse.y);
+  if (!pr) tip.hidden = true;
+  else showTip(ev, 'r      ' + pr.r.toFixed(2) + ' m\nprofil ' + (pr.p == null ? '--' : pr.p.toFixed(1) + ' dB') +
+    '\nseuil  ' + (pr.t == null ? '--' : pr.t.toFixed(1) + ' dB') +
+    '\nmarge  ' + (pr.p != null && pr.t != null ? (pr.p - pr.t).toFixed(1) + ' dB' : '--'));
+  requestRedraw();
+});
+spCv.addEventListener('mouseleave', () => { spMouse = null; tip.hidden = true; requestRedraw(); });
+// click on top view / B-scan: choose the angle shown in the spectrum
+cvTop.addEventListener('click', (ev) => {
+  if (!topGeom || !cfg) return;
+  const rc = cvTop.getBoundingClientRect(), g = topGeom;
+  const dx = (ev.clientX - rc.left - g.ox) * g.sx / g.scale, dy = (g.oy - (ev.clientY - rc.top)) / g.scale;
+  if (dx * dx + dy * dy < 1e-4) return;
+  pickAngle(Math.atan2(dx, dy) / RAD);
+});
+cvB.addEventListener('click', (ev) => {
+  if (!bGeom || !cfg) return;
+  const g = bGeom, rc = cvB.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
+  if (mx < g.ML || mx > g.ML + g.pw || my < g.MT || my > g.MT + g.ph) return;
+  let u = (mx - g.ML) / g.pw; if (opts.mirror) u = 1 - u;
+  pickAngle(angles[Math.min(NA - 1, Math.max(0, Math.floor(u * NA)))]);
+});
+
+// ---------- start ----------
+bindControls();
+setSpOpen(!!winSt.open || /[?&]spectre=1/.test(location.search));
+resizeAll();
+connect();

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phaser CN0566 - Lidar radar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <span class="title">PHASER CN0566 &middot; balayage radar</span>
+  <span id="stareBadge" class="badge wait" hidden>FAISCEAU FIXE</span>
+  <span id="conn" class="badge off">connexion...</span>
+</header>
+<main>
+<aside id="panel">
+
+  <fieldset>
+    <legend>Configurations</legend>
+    <label class="full">Enregistr&eacute;es (&#9733; = charg&eacute;e au d&eacute;marrage)<select id="cfgSel"></select></label>
+    <div class="row">
+      <button id="cfgLoad">Charger</button>
+      <button id="cfgDef" title="Charger cette configuration au d&eacute;marrage du serveur">Par d&eacute;faut</button>
+      <button id="cfgDel">Supprimer</button>
+    </div>
+    <label class="full">Nom<input type="text" id="cfgName" maxlength="40" placeholder="ex. ext&eacute;rieur parking"></label>
+    <label class="chk"><input type="checkbox" id="cfgMkDef"> par d&eacute;faut au d&eacute;marrage</label>
+    <div class="row"><button id="cfgSave" title="Enregistre tous les r&eacute;glages actuels (balayage, CFAR, gains...) sous ce nom">Enregistrer les r&eacute;glages actuels</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Balayage</legend>
+    <div class="grid2">
+      <label>De (&deg;)<input type="number" id="sStart" step="1"></label>
+      <label>&Agrave; (&deg;)<input type="number" id="sStop" step="1"></label>
+      <label>Pas (&deg;)<input type="number" id="sStep" step="0.5" min="0.1"></label>
+      <label>Lectures jet&eacute;es<input type="number" id="sSettle" step="1" min="0"></label>
+      <label>Port&eacute;e max (m)<input type="number" id="sMax" step="0.5" min="0.5"></label>
+      <label>Port&eacute;e min (m)<input type="number" id="sMin" step="0.1" min="0"></label>
+    </div>
+    <label class="full"><span>Port&eacute;e max <output id="sMaxRV">6</output> m <small id="sMaxLim"></small></span>
+      <input type="range" id="sMaxR" min="1" max="25" step="0.5" value="6"></label>
+    <div class="row"><button id="btnApply">Appliquer</button></div>
+    <label class="full">Pond&eacute;ration<select id="sTaper"></select></label>
+    <div class="row"><button id="btnPause">Pause</button></div>
+    <div class="row"><button id="btnAutocal" title="R&egrave;gle les gains (TX, RX, &eacute;l&eacute;ments ADAR1000), puis le biais CFAR et le lissage pour voir 2 &agrave; 5 objets (environ 25 s)">Calibration auto</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Chirp</legend>
+    <label class="full"><span>Bande <output id="bwVal">500</output> MHz</span>
+      <input type="range" id="bw" min="100" max="500" step="10" value="500"></label>
+    <div class="row"><button id="btnBw">Appliquer la bande</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Fond</legend>
+    <div class="row">
+      <button id="bgRec">Enregistrer un fond</button>
+      <button id="bgClr">Effacer</button>
+    </div>
+    <div class="note" id="bgState">fond : --</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Affichage</legend>
+    <label class="chk"><input type="checkbox" id="chkMirror"> Miroir gauche/droite</label>
+    <label class="full">Points trac&eacute;s
+      <select id="points"><option value="raw" selected>Tous les pics CFAR (bruts)</option><option value="cfar">D&eacute;tections CFAR (paquets regroup&eacute;s)</option><option value="closest">Plus proche seulement</option></select></label>
+    <label class="chk"><input type="checkbox" id="chkPrev" checked> Garder le balayage pr&eacute;c&eacute;dent (estomp&eacute;)</label>
+    <label class="full">Palette B-scan
+      <select id="palette"><option value="viridis">Viridis</option><option value="grey">Gris</option></select></label>
+    <label class="full"><span>B-scan bas <output id="bLoV">5</output> dB</span>
+      <input type="range" id="bLo" min="-120" max="0" step="1" value="-75"></label>
+    <label class="full"><span>B-scan haut <output id="bHiV">40</output> dB</span>
+      <input type="range" id="bHi" min="-120" max="0" step="1" value="-25"></label>
+    <canvas id="cbar" width="200" height="10"></canvas>
+    <div class="row"><button id="btnSpec">Ouvrir le spectre / r&eacute;glages CFAR et gains</button></div>
+  </fieldset>
+
+  <fieldset id="info">
+    <legend>Info</legend>
+    <dl>
+      <dt>Connexion</dt><dd id="iConn">--</dd>
+      <dt>Pointage</dt><dd id="iMode">--</dd>
+      <dt>Angles</dt><dd id="iNA">--</dd>
+      <dt>Balayage</dt><dd id="iSweep">--</dd>
+      <dt>Pointage (ms)</dt><dd id="iSteer">--</dd>
+      <dt>Lecture (ms)</dt><dd id="iRx">--</dd>
+      <dt>Calcul (ms)</dt><dd id="iProc">--</dd>
+      <dt>Fond</dt><dd id="iBg">--</dd>
+    </dl>
+    <div id="iMsg" class="msg"></div>
+  </fieldset>
+
+</aside>
+<section id="views">
+  <div class="view" id="wrapTop"><canvas id="cvTop"></canvas><div class="vtitle">Vue de dessus</div></div>
+  <div class="view" id="wrapB"><canvas id="cvB"></canvas><div class="vtitle">B-scan (angle / distance)</div></div>
+</section>
+</main>
+<div id="spWin" class="win" hidden>
+  <div class="winbar" id="spBar"><span>Spectre &middot; CFAR &middot; gains</span><button id="spClose" class="x" title="Fermer">&times;</button></div>
+  <div class="winbody">
+    <div class="spmain">
+      <div class="spbar">
+        <button id="spFollow" class="active">Suivre le balayage</button>
+        <span id="spAngTxt" class="dim"></span>
+        <span class="grow"></span>
+        <label class="chk"><input type="checkbox" id="spYFix"> &Eacute;chelle Y fixe</label>
+        <input type="number" id="spYLo" value="-100" step="5" title="bas (dB)">
+        <input type="number" id="spYHi" value="0" step="5" title="haut (dB)">
+      </div>
+      <div id="spWrap"><canvas id="spCv"></canvas></div>
+      <div class="spind">
+        <span>Cr&ecirc;te ADC <b id="spAdc">--</b></span>
+        <span>Plancher de bruit <b id="spNoise">--</b></span>
+        <span>Pics <b id="spPeaks">--</b></span>
+        <span>D&eacute;tections <b id="spDets">--</b></span>
+      </div>
+      <div class="hint">Pas de saturation : cr&ecirc;te ADC sous &minus;6 dBFS. Le seuil rouge doit passer au-dessus du bruit et sous les cibles.</div>
+    </div>
+    <div class="spside">
+      <fieldset>
+        <legend>Faisceau</legend>
+        <label class="chk"><input type="checkbox" id="spStare"> Faisceau fixe (arr&ecirc;te le balayage)</label>
+        <label class="full">Angle (&deg;)<input type="number" id="spStareAng" step="0.5" value="0"></label>
+        <div class="hint">Clic sur la vue de dessus ou le B-scan : spectre de cet angle.</div>
+      </fieldset>
+    <fieldset>
+      <legend>CFAR (en distance)</legend>
+      <label class="full"><span>Biais <output id="cBiasV">0</output> dB</span>
+        <input type="range" id="cBias" min="0" max="30" step="1" value="10"></label>
+      <label class="full"><span>Garde <output id="cGuardV">0</output></span>
+        <input type="range" id="cGuard" min="0" max="40" step="1" value="4"></label>
+      <label class="full"><span>R&eacute;f&eacute;rence <output id="cRefV">0</output></span>
+        <input type="range" id="cRef" min="1" max="64" step="1" value="16"></label>
+      <label class="chk"><input type="checkbox" id="cSmall"> Smallest-of</label>
+      <label class="full"><span>Lissage <output id="cSmoothV">0</output> cases</span>
+        <input type="range" id="cSmooth" min="0" max="31" step="1" value="0"></label>
+      <div class="hint">moyenne glissante avant le CFAR ; ~7 cases = un &eacute;cart entre raies du chirp (0 = off)</div>
+      <label class="full"><span>Lectures moyenn&eacute;es <output id="avgReadsV">1</output></span>
+        <input type="range" id="avgReads" min="1" max="8" step="1" value="1"></label>
+      <div class="hint">par angle ; bruit plus r&eacute;gulier, +6.8 ms par lecture</div>
+    </fieldset>
+
+      <fieldset>
+        <legend>Gains mat&eacute;riels</legend>
+        <label class="chk"><input type="checkbox" id="gAuto"> Gain RX automatique (cr&ecirc;te ADC vis&eacute;e &minus;9 dBFS)</label>
+        <label class="full"><span>Gain RX Pluto <output id="gRxV">0</output> dB</span>
+          <input type="range" id="gRx" min="-3" max="70" step="1" value="60"></label>
+        <div class="hint">gain analogique AD9363, les deux voies</div>
+        <label class="full"><span>Gain TX Pluto <output id="gTxV">0</output> dB</span>
+          <input type="range" id="gTx" min="-88" max="0" step="1" value="-10"></label>
+        <div class="hint">niveau &eacute;mis vers le Phaser</div>
+        <label class="full"><span>Gain &eacute;l&eacute;ments ADAR1000 <output id="gElV">0</output></span>
+          <input type="range" id="gEl" min="0" max="127" step="1" value="64"></label>
+        <div class="hint">code max de la pond&eacute;ration ; r&eacute;&eacute;crit la table de faisceaux</div>
+      </fieldset>
+    </div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
