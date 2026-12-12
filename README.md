@@ -14,7 +14,7 @@ Matériel : un Phaser CN0566 (Raspberry Pi 4 sous Kuiper, joignable en `phaser.l
 # environnement Python sur le Mac ou le PC (versions testées)
 mamba create -n phaser -c conda-forge python=3.11 libiio=0.26 pylibiio=0.26 pyadi-iio=0.0.21 \
       numpy scipy matplotlib "pyqt=5" pyqtgraph
-ssh-copy-id analog@phaser.local   # accès ssh par clé au Pi (mot de passe Kuiper par défaut : analog)
+ssh-copy-id analog@phaser.local   # accès ssh par clé au Pi (mot de passe : voir la doc Kuiper d'ADI)
 ```
 
 Sous Linux, `pixi install` lit `pixi.toml` à la place. Sur le Pi, l'image Kuiper fournit déjà python 3.9, numpy et pyadi-iio : rien à installer pour `web_scan`.
@@ -28,7 +28,31 @@ python health_check.py         # ~11 s : tout doit être OK
 python FMCW_RADAR_Waterfall.py # puis n'importe quel lab
 ```
 
-Les adresses sont dans `utils.py` : Pluto en USB sur le Mac (`ip:192.168.2.1`), Raspberry Pi du Phaser en `ip:phaser.local`.
+Les adresses sont dans `utils.py` : Pluto en USB sur le Mac pour les labs (`ip:192.168.2.1`), Raspberry Pi du Phaser en `ip:phaser.local`. Pour `web_scan`, la Pluto est branchée sur l'USB du Pi (voir « Réseau »).
+
+## Réseau
+
+Adresses relevées le 2026-12-13 (DHCP : à revérifier).
+
+| Machine | Wi-Fi « OnePlus 13R B200 » (partage de connexion) | Wi-Fi du hackathon (avant) | Câble Ethernet |
+|---|---|---|---|
+| Raspberry Pi (Phaser) | 10.109.28.80 | 192.168.21.253 | 169.254.15.234 (`eth0`) |
+| Mac | 10.109.28.131 | 192.168.21.82 | 169.254.204.218 (`en5`) |
+| PC caméra FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 | |
+| Caméra ZR30 (SIYI) | | | 192.168.144.25 (fixe) |
+| Pluto sur l'USB du Pi | `192.168.2.1` (le Pi est en `192.168.2.10` sur `eth1`) | | |
+
+- `phaser.local` ne marche que si le Mac et le Pi sont sur le **même Wi-Fi**. Le Wi-Fi est irrégulier (ping 40–150 ms) ; le Pi a l'économie d'énergie Wi-Fi activée (à couper : `sudo iw dev wlan0 set power_save off`).
+- **Par câble** : le RJ45 du Pi n'a pas de DHCP et prend une adresse automatique `169.254.15.234`. Avec un adaptateur USB-C Ethernet sur le Mac (testé : Belkin 6-en-1, puce ASIX AX88179A), le ping tombe à 0,3 ms :
+
+```bash
+ssh analog@169.254.15.234
+PI=analog@169.254.15.234 ./web_scan/deploy.sh           # puis http://169.254.15.234:8080
+python3 web_scan/zr30_bridge.py --radar http://169.254.15.234:8080
+```
+
+- Un hub Dell DA310 branché derrière un hub USB 2.0 n'apparaît pas sur le Mac : le brancher directement en USB-C.
+- **Caméra ZR30** : Ethernet, IP fixe `192.168.144.25`. Pour la joindre, le Mac doit avoir une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement) ou IPv4 manuel dans Réglages Système. Ports ouverts : 23, 8554 (RTSP), 37260 (SDK SIYI). Le pont envoie au PC FOND015 (UDP 5005), pas à la caméra.
 
 ## En cas de bug : `python health_check.py`
 
@@ -77,7 +101,7 @@ Le Pi fait tourner le radar FMCW, balaie le faisceau de −60° à +60° et sert
 # 1. brancher la Pluto sur un port USB du Pi (pas sur le Mac)
 # 2. depuis ce dossier, sur le Mac :
 ./web_scan/deploy.sh            # copie vers ~/aeris_scan sur le Pi, arrête un ancien serveur, lance le nouveau
-# 3. ouvrir http://phaser.local:8080   — Ctrl-C dans le terminal arrête le serveur proprement
+# 3. ouvrir http://phaser.local:8080 (ou l'adresse du Pi, voir « Réseau »)   — Ctrl-C dans le terminal arrête le serveur proprement
 ```
 
 Sans matériel, en simulation (trois cibles fixes) : `python web_scan/server.py --sim` puis http://localhost:8080.
@@ -96,13 +120,14 @@ Envoie la cible radar à un PC Windows qui pointe une caméra ZR30 (projet sépa
 ```bash
 python3 web_scan/zr30_bridge.py                             # PC FOND015.local (défaut), nom résolu par Bonjour/mDNS
 python3 web_scan/zr30_bridge.py --pc <nom.local ou IP>       # autre PC (ipconfig sur le PC : « Adresse IPv4 » Wi-Fi)
+python3 web_scan/zr30_bridge.py --radar http://<IP du Pi>:8080   # serveur web_scan joint par une autre adresse (câble)
 python3 web_scan/zr30_bridge.py --dry-run                    # affiche les messages sans rien envoyer
 ```
 
 - Protocole : UDP port 5005, un JSON par datagramme : `{"r": m, "theta": degrés depuis le zénith, "unite": "deg", "t": horodatage}`. Au plus 5 messages par seconde. Le Mac et le PC doivent être sur le même réseau.
 - Au démarrage, il charge la configuration radar « drone » (`--config` pour une autre, `--config ""` pour garder l'actuelle).
 - Cible : l'écho le plus fort du dernier balayage, en restant sur la cible suivie sauf si un autre écho est plus fort de 6 dB. L'angle est affiné par moyenne pondérée sur les faisceaux voisins.
-- **Le Phaser ne mesure qu'un angle.** `--axis elevation` (défaut) : le réseau est monté pour balayer verticalement, θ = 90° − angle, pas de φ. `--axis azimuth` : balayage horizontal, φ = −angle (φ positif à gauche) et θ = 90° − `--elevation`. `--sign -1` inverse le sens, `--offset` ajoute l'inclinaison de l'axe du radar.
+- **Le Phaser ne mesure qu'un angle** (trigonométrique vu de dessus : > 0 = gauche). `--axis azimuth` (défaut) : balayage horizontal, φ = angle (φ positif à gauche) et θ = 90° − `--elevation`. `--axis elevation` : le réseau balaie verticalement, θ = 90° − angle, pas de φ. `--sign -1` inverse le sens, `--offset` ajoute l'inclinaison de l'axe du radar.
 - Le radar est supposé au même endroit que la caméra. La caméra accepte θ de 0 à 115° ; au-delà rien n'est envoyé.
 
 ## Fichiers ajoutés
@@ -111,9 +136,9 @@ python3 web_scan/zr30_bridge.py --dry-run                    # affiche les messa
 - `health_check.py` : le diagnostic décrit plus haut.
 - `fmcw_core.py` : réglages FMCW, `setup_hardware()`, `Radar`, CFAR (`ca_cfar`) et extraction des cibles (`find_targets`). Sans Qt, compatible python 3.9 (tourne aussi sur le Pi). Le traitement s'importe sans matériel.
 - `FMCW_Radar_CFAR.py` : lab FMCW propre, sans TDD, avec CFAR et distance des cibles.
-- `FMCW_Radar_Scan.py` : « radar lidar » en Qt piloté depuis le Mac (balayage du faisceau, vue de dessus). Lent en Wi-Fi : préférer `web_scan`.
+- `FMCW_Radar_Scan.py` : « radar lidar » en Qt piloté depuis le Mac (balayage du faisceau, vue de dessus). Abandonné (lent en Wi-Fi) : utiliser `web_scan`.
 - `web_scan/` : radar à balayage servi par le Pi, et pont vers la caméra ZR30 (sections ci-dessus).
-- `rapports/` : comptes rendus (problèmes de `web_scan` et leurs solutions, essai extérieur et calibration auto). `rapports/figures.py` régénère les figures.
+- `rapports/` : comptes rendus (problèmes de `web_scan` et leurs solutions, essai extérieur et calibration auto, diagnostic) et `00-journal-des-demandes.md` (toutes les demandes faites aux agents). `rapports/figures.py` régénère les figures.
 - `goals.md` : objectifs finaux du pipeline radar (fond glissant, suivi Kalman).
 
 ## Historique du fork
@@ -141,7 +166,7 @@ Du plus ancien au plus récent, depuis `73f318a` (dernier commit upstream) :
 ## Notes pour un agent (Claude)
 
 - **Lire `CLAUDE.md` en premier** : banc, erreurs déjà rencontrées et leurs causes, mesures faites, détails de `web_scan` (RAM des ADAR1000, séquenceur, API HTTP). Puis `goals.md` pour la suite, et `rapports/` pour l'historique des essais.
-- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 70`.
+- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 90, "phi": 20` (axe azimut par défaut).
 - API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `GET|POST /api/configs`.
 - Ne pas laisser tourner de serveur ou de lab après un test : lancer, tester, arrêter. Un serveur oublié sur le Pi bloque la Pluto (`Device or resource busy`) ; `deploy.sh` l'arrête avant de relancer.
 - Un seul script à la fois doit parler au matériel : deux processus qui écrivent sur la Pluto ou le PLL faussent leurs mesures.
