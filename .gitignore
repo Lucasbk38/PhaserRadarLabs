@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+# web_scan named configurations written at run time (see web_scan/configs.example.json)
+configs.json
+# generated from the .md reports (large, embedded images)
+rapports/*.html
 # pixi environments
 .pixi/*
 !.pixi/config.toml
