@@ -87,7 +87,7 @@ center_freq = 2.1e9
 signal_freq = 100e3
 num_slices = 600     # this sets how much time will be displayed on the waterfall plot
 fft_size = 1 << 12
-plot_freq = 100e3    # x-axis freq range to plot
+plot_freq = 10e3    # x-axis freq range to plot
 img_array = np.ones((num_slices, fft_size))*(-100)
 
 # Configure SDR Rx
