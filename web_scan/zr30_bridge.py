@@ -6,14 +6,16 @@ sends it to the PC that drives the ZR30 camera: UDP, one JSON per datagram, port
 {"r": m, "theta": deg from the zenith, "unite": "deg", "t": unix s, ...} (spec: "Interface
 radar (Mac) -> camera ZR30"). Send only, no reply expected.
 
-The Phaser is a 1-D array: it measures r and ONE angle. --axis says which:
-  elevation (default): the array scans vertically, theta = 90 - (offset + sign*angle), no phi
-  azimuth:              the array scans horizontally, phi = -(offset + sign*angle)
-                        (radar angles < 0 = left, camera phi > 0 = left), theta = 90 - --elevation
+The Phaser is a 1-D array: it measures r and ONE angle. Radar angles use the trigonometric
+frame seen from above, like the camera: 0 = straight ahead, > 0 = LEFT. --axis says which:
+  azimuth (default):   the array scans horizontally: phi = offset + sign*angle (camera phi,
+                       > 0 = left) and theta = 90 - --elevation (90 = horizon, camera convention:
+                       theta is measured from the zenith, so "straight ahead" is theta 90, phi 0)
+  elevation:           the array scans vertically: theta = 90 - (offset + sign*angle), no phi
 The radar is assumed to sit at the camera (no position offset): mount them close together.
 
-  python3 web_scan/zr30_bridge.py                       # PC 192.168.219.46, config "drone"
-  python3 web_scan/zr30_bridge.py --pc 192.168.219.46 --dry-run   # print, send nothing
+  python3 web_scan/zr30_bridge.py                       # PC FOND015.local, config "drone"
+  python3 web_scan/zr30_bridge.py --pc 192.168.219.46 --dry-run   # an IP works too; print, send nothing
 """
 from __future__ import annotations
 
@@ -105,7 +107,7 @@ def to_message(r: float, angle: float, a: argparse.Namespace) -> dict | None:
     if a.axis == "elevation":
         theta, phi = 90.0 - ang, None
     else:
-        theta, phi = 90.0 - a.elevation, -ang
+        theta, phi = 90.0 - a.elevation, ang
     if not 0.0 <= theta <= THETA_MAX:
         return None
     msg = {"r": round(r, 2), "theta": round(theta, 2), "unite": "deg", "t": round(time.time(), 3)}
@@ -116,13 +118,20 @@ def to_message(r: float, angle: float, a: argparse.Namespace) -> dict | None:
     return msg
 
 
+def resolve(host: str, port: int) -> tuple[str, int]:
+    """Host name (FOND015.local via mDNS/Bonjour, or a plain IP) -> (IPv4, port), once:
+    sendto() with a name would redo the lookup for every datagram."""
+    addr = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_DGRAM)[0][4]
+    return str(addr[0]), int(addr[1])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="radar web_scan -> camera ZR30 (UDP JSON)")
-    ap.add_argument("--pc", default="192.168.219.46", help="IP of the Windows PC (ipconfig, Wi-Fi IPv4)")
+    ap.add_argument("--pc", default="FOND015.local", help="Windows PC driving the camera: name (.local) or IPv4")
     ap.add_argument("--port", type=int, default=5005)
     ap.add_argument("--radar", default="http://phaser.local:8080", help="web_scan server URL")
     ap.add_argument("--config", default="drone", help='named radar configuration loaded at start ("" = keep the current one)')
-    ap.add_argument("--axis", choices=["elevation", "azimuth"], default="elevation", help="what the radar scan angle is")
+    ap.add_argument("--axis", choices=["azimuth", "elevation"], default="azimuth", help="what the radar scan angle is (azimuth: radar scans left/right)")
     ap.add_argument("--sign", type=float, choices=[1.0, -1.0], default=1.0, help="-1 if the angle is mirrored by the mount")
     ap.add_argument("--offset", type=float, default=0.0, help="deg added to the radar angle (tilt of the radar axis)")
     ap.add_argument("--elevation", type=float, default=0.0, help="azimuth mode: elevation sent (deg above the horizon)")
@@ -143,11 +152,18 @@ def main() -> None:
         print(f"radar : configuration « {a.config} » chargée", flush=True)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    dest = (a.pc, a.port)
+    dest: tuple[str, int] = ("", a.port)
+    t_resolve = 0.0
+    if not a.dry_run:
+        try:
+            dest = resolve(a.pc, a.port)
+        except OSError as e:
+            raise SystemExit(f"PC {a.pc} introuvable ({e}) : même réseau ? sinon --pc <IP>")
+        t_resolve = time.monotonic()
     tracker = Tracker(a.gate_m, a.gate_deg, a.keep_db, max_age=30.0)
     n_angles, last_send, t_end = 61, 0.0, (time.monotonic() + a.run_for) if a.run_for else None
     n_sent, n_out, t_rate = 0, 0, time.monotonic()
-    print(f"{base}/api/stream -> {'(dry run)' if a.dry_run else f'{a.pc}:{a.port}'}  axe {a.axis}", flush=True)
+    print(f"{base}/api/stream -> {'(dry run)' if a.dry_run else f'{a.pc} ({dest[0]}):{a.port}'}  axe {a.axis}", flush=True)
     for event, data in sse_events(base + "/api/stream", t_end):
         now = time.monotonic()
         if event == "config":
@@ -173,10 +189,23 @@ def main() -> None:
             continue
         line = json.dumps(msg)
         if not a.dry_run:
-            sock.sendto(line.encode("utf-8"), dest)
+            if now - t_resolve > 30.0:  # the PC is on DHCP: follow an address change
+                t_resolve = now
+                try:
+                    new = resolve(a.pc, a.port)
+                    if new != dest:
+                        print(f"{a.pc} : nouvelle adresse {new[0]}", flush=True)
+                        dest = new
+                except OSError:
+                    pass  # keep the last known address
+            try:
+                sock.sendto(line.encode("utf-8"), dest)
+            except OSError as e:
+                print(f"envoi vers {dest[0]} impossible : {e}", flush=True)
+                continue
         n_sent += 1
         if now - t_rate >= 2.0 or n_sent == 1:
-            print(f"{line}  ({best[2]:.0f} dB)", flush=True)
+            print(f"{line}  (radar {best[1]:+.1f}° {'gauche' if best[1] > 0 else 'droite' if best[1] < 0 else 'centre'}, {best[2]:.0f} dB)", flush=True)
             t_rate = now
     print(f"{n_sent} messages envoyés", flush=True)
 

@@ -6,7 +6,7 @@ receive beam sweeps back and forth over an angle range. At each angle:
   1. steer the beam, drop the stale Pluto buffer(s), take one capture;
   2. beat spectrum -> CFAR along range -> targets;
   3. keep the closest target: one point r(theta).
-The top view shows these points like a 2D lidar (x = r sin(theta), y = r cos(theta)).
+The top view shows these points like a 2D lidar (x = -r sin(theta), y = r cos(theta)): angle > 0 is drawn on the left.
 The B-scan below shows the whole range profile against the steering angle.
 
 Limits, see the README / chat explanation:
@@ -302,7 +302,7 @@ class ScanWindow(QMainWindow):
         self.top.showGrid(x=False, y=False)
         self.top.setLabel("bottom", "Cross range", units="m")
         self.top.setLabel("left", "Down range", units="m")
-        self.top.setTitle("Top view: closest target at each angle")
+        self.top.setTitle("Top view: closest target at each angle (+ = left)")
         self.grid_items: list[Any] = []
         self.beam_line = self.top.plot(pen=pg.mkPen((255, 80, 80), width=2))
         self.all_pts = pg.ScatterPlotItem(size=5, pen=None, brush=pg.mkBrush(150, 150, 150, 160))
@@ -313,7 +313,8 @@ class ScanWindow(QMainWindow):
 
         # B-scan: range profile against angle
         self.bscan = pg.PlotWidget()
-        self.bscan.setLabel("bottom", "Steering angle", units="deg")
+        self.bscan.getViewBox().invertX(True)  # angle > 0 on the left, as in the top view
+        self.bscan.setLabel("bottom", "Steering angle (+ = left)", units="deg")
         self.bscan.setLabel("left", "Range", units="m")
         self.bscan.setTitle("B-scan (range profile at each angle) and closest points")
         self.image = pg.ImageItem()
@@ -381,7 +382,7 @@ class ScanWindow(QMainWindow):
         lo, hi = np.radians(self.angles[0]), np.radians(self.angles[-1])
         th = np.linspace(lo, hi, 200)
         for rr in range(1, int(self.max_range) + 1):
-            self.grid_items.append(self.top.plot(rr * np.sin(th), rr * np.cos(th), pen=pen))
+            self.grid_items.append(self.top.plot(-rr * np.sin(th), rr * np.cos(th), pen=pen))
             label = pg.TextItem(f"{rr} m", color=(150, 150, 150), anchor=(0.5, 1))
             label.setPos(0, rr)
             self.top.addItem(label)
@@ -390,7 +391,7 @@ class ScanWindow(QMainWindow):
             if np.radians(a) < lo - 1e-9 or np.radians(a) > hi + 1e-9:
                 continue
             s, c = np.sin(np.radians(a)), np.cos(np.radians(a))
-            self.grid_items.append(self.top.plot([0, self.max_range * s], [0, self.max_range * c], pen=pen))
+            self.grid_items.append(self.top.plot([0, -self.max_range * s], [0, self.max_range * c], pen=pen))
         half = self.max_range * max(abs(np.sin(lo)), abs(np.sin(hi)), 0.3)
         self.top.getViewBox().setRange(xRange=(-half, half), yRange=(0, self.max_range * 1.05), padding=0.02)
 
@@ -481,8 +482,10 @@ class ScanWindow(QMainWindow):
         self.idx = nxt
 
     def _xy(self, angles: np.ndarray, ranges: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        th = np.radians(angles) * (-1 if self.mirror_check.isChecked() else 1)
-        return ranges * np.sin(th), ranges * np.cos(th)
+        # angle > 0 is on the left of the top view (x < 0); "Mirror" flips it
+        sgn = 1 if self.mirror_check.isChecked() else -1
+        th = np.radians(angles)
+        return sgn * ranges * np.sin(th), ranges * np.cos(th)
 
     def _brushes(self, level_db: np.ndarray, alpha: int) -> list:
         lo, hi = self.low_slider.value(), max(self.high_slider.value(), self.low_slider.value() + 1)
@@ -509,8 +512,9 @@ class ScanWindow(QMainWindow):
         else:
             self.all_pts.setData([], [])
 
-        th = np.radians(self.angles[self.idx]) * (-1 if self.mirror_check.isChecked() else 1)
-        self.beam_line.setData([0, self.max_range * np.sin(th)], [0, self.max_range * np.cos(th)])
+        sgn = 1 if self.mirror_check.isChecked() else -1
+        th = np.radians(self.angles[self.idx])
+        self.beam_line.setData([0, sgn * self.max_range * np.sin(th)], [0, self.max_range * np.cos(th)])
         n_pts = int(ok.sum())
         self.info_label.setText(
             f"angles     {len(self.angles)}\n"

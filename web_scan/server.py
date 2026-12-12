@@ -28,6 +28,20 @@ The RAM must be rewritten when the grid, the taper or the chirp bandwidth change
 (phase_diff depends on the bandwidth). On exit the RAM mode is switched off,
 otherwise the other labs (which steer by SPI) would silently keep the RAM beam.
 
+Angles: trigonometric, seen from above, angle > 0 = LEFT, < 0 = right (fmcw_core.Radar.phase_diff).
+
+Pipeline: one thread (Scanner.run) owns the hardware: it points the beam, captures the raw
+buffers, queues them (bounded, PIPE_DEPTH items) and points the NEXT angle immediately. A second
+thread (Scanner._proc_loop) does everything else: FFT, background, CFAR, detections, SSE
+publish. Nothing that waits for the FFT sits between two beam changes, so the PC and the Pi
+can be different machines. Every item carries the grid generation (Scanner.gen) it was captured
+under; an item whose generation is no longer current (grid, buffer size, background changed) is
+dropped by the processing thread.
+
+Scan modes: "full" (every angle, one direction) or "adaptive" (coarse pass every k-th angle, then
+a fine pass around the coarse angles that had a detection). The ADAR1000 sequencer only steps
+forward, so jumps use the static RAM load (see RamSteer.goto).
+
 Run from anywhere: the script moves to the folder with fmcw_core.py and the
 calibration .pkl files.
     python3 web_scan/server.py [--sim] [--steer ram-seq|ram-static|spi] [--port 8080]
@@ -48,6 +62,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Callable
 
 import numpy as np
@@ -76,7 +91,15 @@ DEFAULTS: dict[str, Any] = {
     "auto_gain": True,   # RX gain follows the ADC peak (target AUTO_TARGET_DBFS)
     "avg_reads": 1,      # buffers averaged (power) per angle: less noise variance, 6.8 ms each
     "cfar_smooth": 5,    # boxcar over this many bins before the CFAR (0/1 = off); ~7 = one comb spacing
+    "n_samples": 4096,   # samples per RX buffer / FFT size: 4096, 8192 or 16384 (6.8 / 13.7 / 27.3 ms)
+    "scan_mode": "full", # "full" (every angle) or "adaptive" (coarse pass, then fine pass near detections)
+    "coarse_step": 8.0,  # adaptive: angular step of the coarse pass (deg)
 }
+N_SAMPLES_CHOICES = (4096, 8192, 16384)
+SCAN_MODES = ("full", "adaptive")
+BASE_SAMPLES = 4096    # cfar_guard / cfar_ref / cfar_smooth are in bins of a 4096-sample FFT: scaled by n_samples / 4096
+PIPE_DEPTH = 4         # raw captures waiting for the processing thread (bounded: no growing lag)
+PROFILE_MAX_POINTS = 1000  # the SSE profile / thr / ranges are decimated (max of each group) above this
 GAIN_LIMITS = {"rx_gain": (-3, 70), "tx_gain": (-88, 0), "elem_gain": (0, 127),
                "avg_reads": (1, 8), "cfar_smooth": (0, 31)}
 AUTO_TARGET_DBFS = -9.0      # auto gain aims the sweep's ADC peak here
@@ -85,7 +108,11 @@ AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
 CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.json, outside the rsync'd web_scan/
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
-GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain"}
+GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples"}
+CYCLE_KEYS = {"scan_mode", "coarse_step"}  # restart the scan cycle (no new grid)
+SETTLE_BAND_M = (0.4, 1.5)  # settle test: the TX -> RX leakage is searched in this range window
+SETTLE_GAP_DB = 6.0         # settle test: beams A and B must differ by more than this to conclude
+SETTLE_SAME_DB = 1.0        # ... and two buffers closer than this are "the same level"
 BG_READS = 4           # captures averaged per angle for the background sweep
 EDGE_MARGIN_M = 1.0    # targets searched up to max range + this, then cut (no false edge targets)
 RAM_SLOTS = 121        # ADAR1000 beam positions 0..120
@@ -151,7 +178,8 @@ class RamSteer:
         self.el_ctx = [iio.Context(uri) for _ in range(8)]
         self.pool = ThreadPoolExecutor(max_workers=8)
         self.n = 0
-        self.expected = 0
+        self.armed = False  # sequencer enabled and in step with 'expected'
+        self.expected: int | None = None  # next state the sequencer loads (None: unknown / not armed)
 
     def _dev_attr(self, name: str, value: Any) -> None:
         for d in self.devs.values():
@@ -182,6 +210,7 @@ class RamSteer:
                 ch: Any = d.find_channel("voltage0", False)
                 ch.attrs["sequence_start"].value = "0"
                 ch.attrs["sequence_end"].value = str(self.n - 1)
+            self.armed, self.expected = False, None
 
     def start_sweep(self) -> None:
         """Re-arm the sequencer: the next pulse loads state 0. Done every sweep, so a lost
@@ -189,19 +218,29 @@ class RamSteer:
         if self.sequencer:
             self._dev_attr("sequencer_enable", 0)
             self._dev_attr("sequencer_enable", 1)
-            self.expected = 0
+            self.armed, self.expected = True, 0
 
     def goto(self, i: int) -> None:
-        if self.sequencer:
-            if i != self.expected:
-                raise RuntimeError(f"sequencer out of step: asked {i}, next is {self.expected}")
+        """Load beam i. In ram-seq mode the next state of an armed sequencer costs one GPIO
+        pulse. Any other angle is a jump (stare, adaptive scan, settle test): the sequencer
+        only steps forward from its start, so reaching state i by pulses would cost up to i+1
+        pulses. A jump therefore switches the sequencer off (once) and loads the state by index
+        (static_rx_beam_pos_load + rx_load_spi, 4 attribute writes for the two chips), exactly
+        what ram-static mode does (measured: same profiles as SPI steering). The sequencer index
+        is then unknown (expected = None): the next start_sweep() re-arms it at state 0.
+        Re-arming with sequence_start = i was not used: it costs 8 writes and moves the wrap
+        target of the sequence."""
+        if self.sequencer and self.armed and i == self.expected:
             self.rx_load.value = "1"                                   # rising edge: next state
             self.devs["adar1000_0"].attrs["gen_clk_cycles"].value = "1"  # 8 SCLK: fetch it (both chips)
             self.rx_load.value = "0"
             self.expected = (i + 1) % self.n
-        else:
-            self._dev_attr("static_rx_beam_pos_load", i)
-            self._dev_attr("rx_load_spi", 1)
+            return
+        if self.sequencer and self.armed:
+            self._dev_attr("sequencer_enable", 0)
+            self.armed, self.expected = False, None
+        self._dev_attr("static_rx_beam_pos_load", i)
+        self._dev_attr("rx_load_spi", 1)
 
     def close(self) -> None:
         try:
@@ -260,17 +299,36 @@ class Hub:
 
 
 # ============================================================================ scanner
-def capture_mag(radar: core.Radar, reads: int = 1) -> tuple[np.ndarray, float]:
-    """Mean magnitude spectrum of reads buffers, and the ADC peak (dBFS, 0 = full scale)
+def read_raw(radar: core.Radar, reads: int = 1) -> list:
+    """Raw RX buffers (hardware thread: nothing is computed here)."""
+    return [radar.sdr.rx() for _ in range(reads)]
+
+
+def mag_and_peak(raw: list) -> tuple[np.ndarray, float]:
+    """Mean magnitude spectrum of the raw buffers, and the ADC peak (dBFS, 0 = full scale)
     over both channels, I and Q."""
     mag, peak = 0.0, 0.0
-    for _ in range(reads):
-        data = radar.sdr.rx()
+    for data in raw:
         mag = mag + core.spectrum_magnitude(data)
         for x in data[:2]:
             x = np.asarray(x)
             peak = max(peak, float(np.max(np.abs(np.real(x)))), float(np.max(np.abs(np.imag(x)))))
-    return np.asarray(mag) / reads, float(20 * np.log10(max(peak, 1e-3) / 2**11))
+    return np.asarray(mag) / len(raw), float(20 * np.log10(max(peak, 1e-3) / 2**11))
+
+
+def capture_mag(radar: core.Radar, reads: int = 1) -> tuple[np.ndarray, float]:
+    """read_raw + mag_and_peak in one go (capture_scene.py, autocal, settle test)."""
+    return mag_and_peak(read_raw(radar, reads))
+
+
+class BgState:
+    """Recorded background (magnitude per angle). A new object replaces it at every record /
+    clear, so an in-flight item keeps writing to the object it was captured under."""
+
+    def __init__(self, arr: np.ndarray | None = None, recording: bool = False) -> None:
+        self.arr = arr
+        self.done = np.zeros(len(arr), bool) if arr is not None else np.zeros(0, bool)
+        self.recording = recording
 
 
 # ============================================================================ auto calibration
@@ -385,13 +443,32 @@ class Scanner(threading.Thread):
         self.pending: dict[str, Any] = {}
         self.bg_cmd: str | None = None
         self.autocal_cmd: tuple[int, int] | None = None
+        self.settle_cmd = False
         self.lock = threading.Lock()
         self.stop_flag = threading.Event()
-        self.freq = np.fft.fftshift(np.fft.fftfreq(core.fft_size, 1 / core.sample_rate))
         self.msg = "démarrage"
         self.active_steer = steer
         self.loaded = -1  # beam index currently in the ADAR1000s (-1: unknown)
-        self.adc_max, self.adc_n = -200.0, 0
+        self.t_steer = 0.0  # ms taken by the last beam change (reported with the step it points for)
+        # --- pipeline: hardware thread (this one) -> bounded queue -> processing thread
+        self.q: queue.Queue = queue.Queue(maxsize=PIPE_DEPTH)
+        self.proc = threading.Thread(target=self._proc_loop, daemon=True, name="processing")
+        self.pub_lock = threading.Lock()  # generation check + publish (processing) vs generation bump (hardware)
+        self.gen = 0       # grid / buffer size / background generation: older items are dropped
+        self.gain_gen = 0  # RX/TX gain epoch: ADC peaks of older epochs are ignored
+        self.adc_lock = threading.Lock()
+        self.adc_max, self.adc_n = -200.0, 0  # ADC peak seen by the processing thread since the last auto gain decision
+        self.bgs = BgState()
+        # --- scan cycle (hardware thread only, except hits)
+        self.plan: list[tuple[int, str]] | None = None  # (angle index, pass) still to do in this cycle
+        self.pos = 0
+        self.phase = "full"          # "full" | "coarse" | "fine"
+        self.cycle_mode = "full"     # mode of the current cycle ("adaptive" falls back to "full" while a background records)
+        self.coarse: list[int] = []
+        self.k_fine = 1
+        self.n_coarse = self.n_fine = 0
+        self.hits: dict[int, bool] = {}  # coarse angle index -> detection in [min_range, max_range] (processing thread)
+        self.hits_lock = threading.Lock()
         self.config_file = CONFIG_FILE
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
@@ -443,7 +520,9 @@ class Scanner(threading.Thread):
                 cfg = data["configs"].get(name)
                 if cfg is None:
                     return f"configuration inconnue : {name}"
-                err = self.update({k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP})
+                # configurations saved before n_samples / scan_mode / coarse_step existed: their defaults
+                err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step")},
+                                   **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}})
                 if err:
                     return err
                 with self.lock:
@@ -479,6 +558,10 @@ class Scanner(threading.Thread):
                     if v not in TAPERS:
                         return f"pondération inconnue : {v}"
                     clean[k] = v
+                elif k == "scan_mode":
+                    if v not in SCAN_MODES:
+                        return f"mode de balayage inconnu : {v}"
+                    clean[k] = v
                 elif isinstance(DEFAULTS[k], int):
                     clean[k] = int(v)
                 else:
@@ -489,6 +572,10 @@ class Scanner(threading.Thread):
             return "bande hors de 100..500 MHz"
         if "scan_step" in clean and clean["scan_step"] <= 0:
             return "pas nul"
+        if "n_samples" in clean and clean["n_samples"] not in N_SAMPLES_CHOICES:
+            return f"n_samples doit valoir {', '.join(map(str, N_SAMPLES_CHOICES))}"
+        if "coarse_step" in clean and not 0 < clean["coarse_step"] <= 60:
+            return "coarse_step hors de 0..60 degrés"
         for k, (lo, hi) in GAIN_LIMITS.items():
             if k in clean and not lo <= clean[k] <= hi:
                 return f"{k} hors de {lo}..{hi}"
@@ -501,6 +588,12 @@ class Scanner(threading.Thread):
             return "action inconnue"
         with self.lock:
             self.bg_cmd = action
+        return None
+
+    def settle_test(self) -> str | None:
+        """Ask the hardware thread for the "is the first buffer after a beam change fresh?" test."""
+        with self.lock:
+            self.settle_cmd = True
         return None
 
     def autocal(self, lo: Any = None, hi: Any = None) -> str | None:
@@ -521,8 +614,8 @@ class Scanner(threading.Thread):
             self.msg = msg
             print(msg, flush=True)
         self.hub.publish("status", {
-            "msg": self.msg, "background": self.bg is not None and not self.bg_recording,
-            "recording_bg": self.bg_recording, "paused": bool(self.settings["paused"]),
+            "msg": self.msg, "background": self.bgs.arr is not None and not self.bgs.recording,
+            "recording_bg": self.bgs.recording, "paused": bool(self.settings["paused"]),
             "stare": bool(self.settings["stare"]), "rx_gain": int(self.settings["rx_gain"]),
             "auto_gain": bool(self.settings["auto_gain"]),
         })
@@ -545,8 +638,8 @@ class Scanner(threading.Thread):
             return False
         s["rx_gain"], s["tx_gain"] = rx, tx
         self._apply_gains()
-        if self.bg is not None:
-            self.bg, self.bg_recording = None, False
+        if self.bgs.arr is not None:
+            self._drop_bg()
         return True
 
     def _settle_gain(self, max_iter: int = 5) -> float:
@@ -565,7 +658,8 @@ class Scanner(threading.Thread):
         """Once per sweep: bring the ADC peak back near AUTO_TARGET_DBFS when it leaves the
         window. The peak is usually the TX -> RX leakage, not the scene, so it hardly moves
         between indoor and outdoor; going down is not limited, going up by 6 dB at most."""
-        peak, self.adc_max, self.adc_n = self.adc_max, -200.0, 0
+        with self.adc_lock:
+            peak, self.adc_max, self.adc_n = self.adc_max, -200.0, 0
         s = self.settings
         if not s["auto_gain"] or AUTO_WINDOW_DBFS[1] <= peak <= AUTO_WINDOW_DBFS[0]:
             return
@@ -580,25 +674,40 @@ class Scanner(threading.Thread):
         sdr.rx_hardwaregain_chan0 = int(s["rx_gain"])
         sdr.rx_hardwaregain_chan1 = int(s["rx_gain"])
         sdr.tx_hardwaregain_chan1 = int(s["tx_gain"])
+        with self.adc_lock:  # new gain epoch: the peaks of captures taken before it are meaningless
+            self.gain_gen += 1
+            self.adc_max, self.adc_n = -200.0, 0
 
     def _stare_index(self) -> int:
         return int(np.argmin(np.abs(self.angles - float(self.settings["stare_angle"]))))
 
-    def _goto(self, i: int) -> None:
-        """Load beam i. The sequencer only steps forward from its start: to jump, re-arm it
-        and pulse up to i (stare mode only; at most one pulse per angle)."""
+    def _goto(self, i: int, seq: bool | None = None) -> None:
+        """Load beam i (hardware thread). seq: the beams are visited in order, so a sequencer may
+        be re-armed at beam 0 (full scan, autocal sweeps); default: yes in a full scan cycle,
+        no in stare / adaptive / settle test (RamSteer then jumps by index)."""
         st = self.active_steer
-        if getattr(st, "sequencer", False) and getattr(st, "expected", 0) != i:
+        t0 = time.perf_counter()
+        if seq is None:
+            seq = not self.settings["stare"] and self.cycle_mode == "full"
+        if seq and i == 0:
             st.start_sweep()
-            for k in range(i):
-                st.goto(k)
         st.goto(i)
         self.loaded = i
+        self.t_steer = (time.perf_counter() - t0) * 1e3
+
+    def _cfar_bins(self, s: dict, n_samples: int) -> tuple[int, int, int]:
+        """cfar_guard, cfar_ref, cfar_smooth are set in bins of a 4096-sample FFT: a longer buffer
+        has proportionally narrower bins, so the same width in Hz is more bins."""
+        k = n_samples / BASE_SAMPLES
+        return int(round(int(s["cfar_guard"]) * k)), int(round(int(s["cfar_ref"]) * k)), int(round(int(s["cfar_smooth"]) * k))
 
     def _config(self) -> dict:
+        g = self.grid
         return {
             "angles": [round(float(a), 3) for a in self.angles],
-            "ranges": [round(float(r), 4) for r in self.ranges],
+            "ranges": [round(float(r), 4) for r in g.ranges_disp],
+            "decim": int(g.decim),  # bins per displayed point (profile / thr: max of each group)
+            "n_samples": int(g.n_samples),
             "max_range": self.settings["max_range"], "min_range": self.settings["min_range"],
             "settings": {**self.settings, "tapers": list(TAPERS)},
             "steer_mode": self.active_steer.name,
@@ -611,25 +720,63 @@ class Scanner(threading.Thread):
         lim = float(self.radar.to_range(0.95 * core.sample_rate / 2)) - EDGE_MARGIN_M
         return float(np.floor(lim * 2) / 2)
 
+    def _bump_gen(self) -> None:
+        """Invalidate every in-flight capture (grid, buffer size or background changed)."""
+        with self.pub_lock:
+            self.gen += 1
+
+    def _drop_bg(self) -> None:
+        """Forget the background (new gain, new grid...)."""
+        with self.pub_lock:
+            self.bgs = BgState()
+            self.gen += 1
+
+    def _drain(self) -> None:
+        """Wait until the processing thread has finished everything queued so far."""
+        while self.q.unfinished_tasks and not self.stop_flag.is_set() and self.proc.is_alive():
+            time.sleep(0.001)
+
+    def _submit(self, item: dict) -> None:
+        """Queue an item for the processing thread. Blocks while the queue is full (that is the
+        back-pressure: the radar never runs more than PIPE_DEPTH captures ahead)."""
+        while not self.stop_flag.is_set():
+            try:
+                self.q.put(item, timeout=0.1)
+                return
+            except queue.Full:
+                if not self.proc.is_alive():
+                    raise RuntimeError("processing thread is dead")
+
     def _build_grid(self) -> None:
         s, r = self.settings, self.radar
+        self._bump_gen()  # drop the in-flight captures of the old grid at once
         if abs(r.bw / 1e6 - s["bw_mhz"]) > 1e-6:
             r.set_bw(s["bw_mhz"] * 1e6)
+        n_samples = int(s["n_samples"])
+        if r.n_samples != n_samples:
+            r.set_n_samples(n_samples)
         if s["max_range"] > self._range_limit():
             s["max_range"] = self._range_limit()
             self._status(f"portée max ramenée à {s['max_range']} m (limite d'échantillonnage)")
         lo, hi = sorted((s["scan_start"], s["scan_stop"]))
-        self.angles = np.arange(lo, hi + s["scan_step"] / 2, s["scan_step"])
+        angles = np.arange(lo, hi + s["scan_step"] / 2, s["scan_step"])
         f_max = r.tone_freq + 2 * (s["max_range"] + r.range_offset) * r.slope / core.C
-        self.f_search = r.tone_freq + 2 * (s["max_range"] + EDGE_MARGIN_M + r.range_offset) * r.slope / core.C
-        rng = r.to_range(self.freq)
-        self.bins = np.flatnonzero((self.freq > r.tone_freq) & (self.freq <= f_max) & (rng >= 0))
-        self.ranges = rng[self.bins]
-        self.bin_range = rng  # range of every FFT bin (for the raw CFAR peaks)
-        self.bg: np.ndarray | None = None
-        self.bg_done = np.zeros(len(self.angles), bool)
-        self.bg_recording = False
-        self.idx = 0
+        f_search = r.tone_freq + 2 * (s["max_range"] + EDGE_MARGIN_M + r.range_offset) * r.slope / core.C
+        freq = np.fft.fftshift(np.fft.fftfreq(n_samples, 1 / core.sample_rate))
+        rng = r.to_range(freq)
+        bins = np.flatnonzero((freq > r.tone_freq) & (freq <= f_max) & (rng >= 0))
+        ranges = rng[bins]
+        # SSE display: at most PROFILE_MAX_POINTS points, each the max of decim consecutive bins
+        decim = max(1, -(-len(bins) // PROFILE_MAX_POINTS))
+        starts = np.arange(0, len(bins), decim)
+        sizes = np.diff(np.append(starts, len(bins)))
+        self.grid = SimpleNamespace(
+            angles=angles, n_samples=n_samples, freq=freq, bins=bins, ranges=ranges, bin_range=rng,
+            f_search=f_search, decim=decim, starts=starts, ranges_disp=np.add.reduceat(ranges, starts) / sizes)
+        self.angles, self.freq, self.bins, self.ranges, self.bin_range, self.f_search = angles, freq, bins, ranges, rng, f_search
+        with self.pub_lock:
+            self.bgs = BgState()
+        self.plan = None
         self.sweep_t0 = time.monotonic()
 
         diffs = [r.phase_diff(float(a)) for a in self.angles]
@@ -647,7 +794,9 @@ class Scanner(threading.Thread):
             self.active_steer = self.fallback()
             self.active_steer.load_table(diffs, taper)
             note = f"RAM impossible ({e}) : pointage SPI"
-        self.hub.publish("config", self._config())
+        with self.pub_lock:
+            self.gen += 1
+            self.hub.publish("config", self._config())
         self._status(note)
 
     def _apply_pending(self) -> None:
@@ -655,18 +804,20 @@ class Scanner(threading.Thread):
             changes, self.pending = self.pending, {}
             bg_cmd, self.bg_cmd = self.bg_cmd, None
             force, self.force_config = self.force_config, False
+            settle, self.settle_cmd = self.settle_cmd, False
         if changes:
             grid = any(k in GRID_KEYS and changes[k] != self.settings[k] for k in changes)
             gains = any(k in ("rx_gain", "tx_gain") and changes[k] != self.settings[k] for k in changes)
             stare_changed = any(k in ("stare", "stare_angle") and changes[k] != self.settings[k] for k in changes)
+            cycle = any(k in CYCLE_KEYS and changes[k] != self.settings[k] for k in changes)
             self.settings.update(changes)
             if gains:
                 self._apply_gains()
-                if self.bg is not None and not grid:
-                    self.bg, self.bg_recording = None, False
+                if self.bgs.arr is not None and not grid:
+                    self._drop_bg()
                     self._status("fond effacé : le gain a changé, il ne correspond plus")
-            if stare_changed and not self.settings["stare"]:
-                self.idx = 0  # back to sweeping from the first angle (re-arms the sequencer)
+            if (stare_changed and not self.settings["stare"]) or cycle:
+                self.plan = None  # back to a fresh cycle from the first angle (re-arms the sequencer)
                 self.sweep_t0 = time.monotonic()
             if grid:
                 self._build_grid()
@@ -683,36 +834,42 @@ class Scanner(threading.Thread):
                 self._run_autocal(*autocal)
             except Exception as e:  # noqa: BLE001  keep the radar running
                 self._status(f"calibration auto en échec : {e!r}")
+        if settle:
+            try:
+                self._run_settle_test()
+            except Exception as e:  # noqa: BLE001  keep the radar running
+                self._status(f"test de fraîcheur en échec : {e!r}")
         if bg_cmd == "record" and self.settings["stare"]:
             self._status("fond : impossible en faisceau fixe (il faut un balayage)")
         elif bg_cmd == "record":
-            self.bg = np.zeros((len(self.angles), core.fft_size))
-            self.bg_done[:] = False
-            self.bg_recording = True
+            with self.pub_lock:
+                self.bgs = BgState(np.zeros((len(self.angles), self.radar.n_samples)), recording=True)
+                self.gen += 1
+            self.plan = None  # a background needs every angle: full cycle whatever scan_mode says
             self._status("enregistrement du fond : un balayage, scène vide")
         elif bg_cmd == "clear":
-            self.bg, self.bg_recording = None, False
+            self._drop_bg()
             self._status("fond effacé")
 
     def _capture_sweep(self, reads: int) -> tuple[np.ndarray, float]:
-        """One full sweep, power spectra (background subtracted if one is set) and ADC peak."""
+        """One full sweep, power spectra (background subtracted if one is set) and ADC peak.
+        Synchronous, in the hardware thread (autocal): no pipeline."""
         r, n = self.radar, len(self.angles)
-        out = np.empty((n, core.fft_size))
+        out = np.empty((n, r.n_samples))
         adc = -200.0
+        bgs = self.bgs
         for i in range(n):
-            if i == 0:
-                self.active_steer.start_sweep()
-            self._goto(i)
+            self._goto(i, seq=True)
             for _ in range(int(self.settings["settle_reads"])):
                 r.sdr.rx()
             mag, a = capture_mag(r, reads)
             adc = max(adc, a)
-            if self.bg is not None and not self.bg_recording:
-                p_bg = self.bg[i] ** 2
+            if bgs.arr is not None and not bgs.recording:
+                p_bg = bgs.arr[i] ** 2
                 out[i] = np.maximum(mag**2 - p_bg, 0.0) + float(np.median(p_bg))
             else:
                 out[i] = mag**2
-        self.idx = 0
+        self.plan = None
         self.sweep_t0 = time.monotonic()
         return out, adc
 
@@ -720,8 +877,11 @@ class Scanner(threading.Thread):
         """Gain, then CFAR bias and smoothing so that every sweep shows lo..hi objects."""
         s = self.settings
         t0 = time.monotonic()
+        self._drain()  # synchronous: nothing from the pipeline may still be in flight
         if s["stare"]:
             s["stare"] = False
+        guard, ref, _ = self._cfar_bins(s, self.radar.n_samples)  # cfar_* are in 4096-sample bins
+        scale = self.radar.n_samples / BASE_SAMPLES
         keep = self.ranges >= s["min_range"]
         bins = self.bins[keep]
         cells = ((self.ranges[keep] - s["min_range"]) / OBJ_CELL_M).astype(int)
@@ -740,8 +900,7 @@ class Scanner(threading.Thread):
             self._apply_gains()
             peak = self._settle_gain()
             p, _ = self._capture_sweep(int(s["avg_reads"]))
-            ratio = cell_ratios(p, bins, cells, n_cells, 0, int(s["cfar_guard"]), int(s["cfar_ref"]),
-                                bool(s["cfar_smallest"]))
+            ratio = cell_ratios(p, bins, cells, n_cells, 0, guard, ref, bool(s["cfar_smallest"]))
             top = np.sort(ratio.ravel())[-AUTOCAL_TOP_CELLS:]
             contrast = float(10 * np.log10(np.mean(np.maximum(top, 1e-12))))
             trials.append((g, contrast, int(s["rx_gain"]), int(s["tx_gain"]), peak))
@@ -766,8 +925,8 @@ class Scanner(threading.Thread):
         self._status("calibration auto : calcul")
         best = None
         for sm in AUTOCAL_SMOOTH:
-            counts = np.array([object_counts(p, bins, cells, n_cells, sm, int(s["cfar_guard"]),
-                                             int(s["cfar_ref"]), bool(s["cfar_smallest"]), AUTOCAL_BIAS)
+            counts = np.array([object_counts(p, bins, cells, n_cells, int(round(sm * scale)), guard, ref,
+                                             bool(s["cfar_smallest"]), AUTOCAL_BIAS)
                                for p in sweeps])
             bias, width, err = choose_bias(counts, AUTOCAL_BIAS, lo, hi)
             k = int(np.argmin(np.abs(AUTOCAL_BIAS - bias)))
@@ -779,12 +938,14 @@ class Scanner(threading.Thread):
         assert best is not None
         err, neg_w, sm, bias, objs = best
         s["cfar_bias"], s["cfar_smooth"] = float(bias), int(sm)
+        self.plan = None
         self.hub.publish("config", self._config())
         verdict = "OK" if err == 0 else f"cible {lo}-{hi} pas atteinte partout"
         self._status(f"calibration auto {verdict} en {time.monotonic() - t0:.0f} s : {gains_txt} ; "
                      f"biais {bias:g} dB (plage valable {-neg_w:g} dB), lissage {sm}, objets par balayage {objs}")
 
     def run(self) -> None:
+        self.proc.start()
         try:
             while not self.stop_flag.is_set():
                 self._apply_pending()
@@ -796,82 +957,284 @@ class Scanner(threading.Thread):
             self._status(f"ERREUR radar : {e!r}")
             raise
 
+    # ---------------------------------------------------------------- scan cycle (hardware thread)
+    def _new_cycle(self) -> None:
+        """Plan the next cycle. full: every angle. adaptive: coarse pass now, fine pass planned by
+        _start_fine once the coarse detections are known. A background needs every angle, so it
+        forces a full cycle."""
+        s = self.settings
+        n = len(self.angles)
+        self.cycle_mode = "adaptive" if s["scan_mode"] == "adaptive" and not self.bgs.recording else "full"
+        if self.cycle_mode == "adaptive":
+            k = max(1, int(round(float(s["coarse_step"]) / float(s["scan_step"]))))
+            coarse = list(range(0, n, k))
+            if coarse[-1] != n - 1:
+                coarse.append(n - 1)  # both ends of the grid are always measured
+            self.k_fine, self.coarse, self.phase = k, coarse, "coarse"
+            self.plan = [(c, "coarse") for c in coarse]
+        else:
+            self.coarse, self.phase = list(range(n)), "full"
+            self.plan = [(c, "full") for c in range(n)]
+        self.pos = 0
+        self.n_coarse, self.n_fine = len(self.plan), 0
+        with self.hits_lock:
+            self.hits = {}
+
+    def _start_fine(self) -> None:
+        """End of the coarse pass: wait for its detections (the one synchronisation point of the
+        adaptive mode), then plan the fine pass: the indices within +/- k of every coarse index
+        that had a detection, minus the ones already measured in this cycle."""
+        self._drain()
+        n, k = len(self.angles), self.k_fine
+        with self.hits_lock:
+            hit = [c for c in self.coarse if self.hits.get(c)]
+        measured = set(self.coarse)
+        fine = sorted({j for c in hit for j in range(max(0, c - k), min(n - 1, c + k) + 1)} - measured)
+        self.plan = [(j, "fine") for j in fine]
+        self.pos, self.phase, self.n_fine = 0, "fine", len(fine)
+
     def _step(self) -> None:
+        """One angle, hardware side only: point (already done for the previous step's successor),
+        settle, capture raw buffers, point the NEXT angle at once, then hand the capture to the
+        processing thread."""
         s, r = self.settings, self.radar
         stare = bool(s["stare"])
-        i = self._stare_index() if stare else self.idx
-        t0 = time.perf_counter()
+        if stare:
+            i, pas = self._stare_index(), "full"
+        else:
+            if self.plan is None:
+                self._new_cycle()
+            assert self.plan is not None
+            if self.pos >= len(self.plan) and self.phase == "coarse":
+                self._start_fine()
+            if self.pos >= len(self.plan):  # adaptive cycle without any fine angle
+                self._finish_cycle(len(self.coarse) + self.n_fine, self.cycle_mode, self.n_coarse, self.n_fine)
+                return
+            i, pas = self.plan[self.pos]
         moved = True
         if stare:
             moved = i != self.loaded
-            if moved:
-                self._goto(i)
-        else:
-            if i == 0:
-                self.active_steer.start_sweep()
-            self._goto(i)
+            self.t_steer = 0.0
+        if self.loaded != i:
+            self._goto(i)  # the beam was not pre-pointed (first step, stare, after a change of settings)
+        t_steer = self.t_steer
         t1 = time.perf_counter()
         for _ in range(int(s["settle_reads"]) if moved else 0):
             r.sdr.rx()  # this buffer may have started before the new beam was loaded
-        if self.bg_recording and self.bg is not None:
-            mag, adc = capture_mag(r, BG_READS)
-            self.bg[i], self.bg_done[i] = mag, True
-            if self.bg_done.all():
-                self.bg_recording = False
-                self._status("fond enregistré")
-        else:
-            mag, adc = capture_mag(r, int(s["avg_reads"]))
+        bgs = self.bgs
+        rec = bgs.recording and bgs.arr is not None
+        raw = read_raw(r, BG_READS if rec else int(s["avg_reads"]))
         t2 = time.perf_counter()
-        if self.bg is not None and not self.bg_recording:
+        item = {"kind": "step", "gen": self.gen, "gain_gen": self.gain_gen, "grid": self.grid, "s": dict(s),
+                "bg": bgs, "rec": rec, "i": i, "pass": pas, "stare": stare, "raw": raw,
+                "t_steer": t_steer, "t_rx": (t2 - t1) * 1e3}
+        end = None
+        if not stare:
+            self.pos += 1
+            nxt = None
+            if self.pos < len(self.plan):
+                nxt = self.plan[self.pos][0]
+            elif self.phase != "coarse":  # last angle of the cycle: the next cycle starts at once
+                end = (len(self.plan) if self.phase == "full" else self.n_coarse + self.n_fine,
+                       self.cycle_mode, self.n_coarse, self.n_fine)
+                self._new_cycle()
+                nxt = self.plan[0][0]
+            if nxt is not None:
+                self._goto(nxt)  # point the next angle immediately: the FFT is not waited for
+        self._submit(item)
+        if end is not None:
+            self._finish_cycle(*end, new_cycle=False)
+        elif stare:
+            with self.adc_lock:
+                n_adc = self.adc_n
+            if n_adc >= AUTO_STARE_STEPS:
+                self._auto_gain()
+
+    def _finish_cycle(self, n_angles: int, mode: str, n_coarse: int, n_fine: int, new_cycle: bool = True) -> None:
+        """The cycle's last step is queued: queue the sweep marker (the processing thread emits the
+        sweep event after the steps), then the auto gain, and restart the sweep clock."""
+        now = time.monotonic()
+        self._submit({"kind": "sweep", "gen": self.gen, "data": {
+            "sweep_s": round(now - self.sweep_t0, 3), "n_angles": int(n_angles), "dir": 1,
+            "mode": mode, "n_coarse": int(n_coarse), "n_fine": int(n_fine)}})
+        if new_cycle:
+            self.plan = None
+        self._auto_gain()
+        self.sweep_t0 = now
+
+    # ---------------------------------------------------------------- processing thread
+    def _proc_loop(self) -> None:
+        while True:
+            try:
+                item = self.q.get(timeout=0.1)
+            except queue.Empty:
+                if self.stop_flag.is_set():
+                    return
+                continue
+            try:
+                if item["kind"] == "sweep":
+                    with self.pub_lock:
+                        if item["gen"] == self.gen:
+                            self.hub.publish("sweep", item["data"])
+                else:
+                    self._process(item)
+            except Exception as e:  # noqa: BLE001  keep processing the next captures
+                import traceback
+
+                traceback.print_exc()
+                self._status(f"ERREUR traitement : {e!r}")
+            finally:
+                self.q.task_done()
+
+    def _process(self, it: dict) -> None:
+        """FFT, background, CFAR, detections, publish. Works on the item only (its grid, its settings
+        snapshot, its background object), never on the live state, which the hardware thread may be
+        changing; the generation is checked under pub_lock, right before publishing."""
+        s, grid, i = it["s"], it["grid"], it["i"]
+        r = self.radar
+        t2 = time.perf_counter()
+        mag, adc = mag_and_peak(it["raw"])
+        bgs: BgState = it["bg"]
+        use_bg = bgs.arr is not None and not bgs.recording
+        recorded = False
+        if it["rec"] and bgs.recording and bgs.arr is not None:
+            bgs.arr[i], bgs.done[i] = mag, True
+            if bgs.done.all():
+                bgs.recording = False
+                recorded = True
+            use_bg = False
+        if use_bg:
             # power subtraction, plus the background's median level: without that floor most
             # bins are 0 and the CFAR, whose noise estimate is then ~0, fires everywhere
-            p_bg = self.bg[i] ** 2
+            p_bg = bgs.arr[i] ** 2
             power = np.maximum(mag**2 - p_bg, 0.0) + float(np.median(p_bg))
         else:
             power = mag**2
-        n_smooth = int(s["cfar_smooth"])
-        if n_smooth > 1:  # integrate the comb lines of one target (1 kHz apart, ~7 bins)
+        guard, ref, n_smooth = self._cfar_bins(s, grid.n_samples)
+        if n_smooth > 1:  # integrate the comb lines of one target (1 kHz apart, ~7 bins at 4096 samples)
             power = np.convolve(power, np.ones(n_smooth) / n_smooth, mode="same")
-        self.adc_max, self.adc_n = max(self.adc_max, adc), self.adc_n + 1
-        thr = core.ca_cfar(power, int(s["cfar_guard"]), int(s["cfar_ref"]), float(s["cfar_bias"]),
-                           smallest=bool(s["cfar_smallest"]))
-        targets = core.find_targets(self.freq, power, thr, (r.tone_freq, self.f_search),
+        thr = core.ca_cfar(power, guard, ref, float(s["cfar_bias"]), smallest=bool(s["cfar_smallest"]))
+        targets = core.find_targets(grid.freq, power, thr, (r.tone_freq, grid.f_search),
                                     1 / r.ramp_time_s, r.to_range, limit=64)
         targets = [t for t in targets if s["min_range"] <= t.range_m <= s["max_range"]]
         nearest = min(targets, key=lambda t: t.range_m) if targets else None
-        prof = np.round(10 * np.log10(np.maximum(power[self.bins], 1e-12)), 1)
-        thr_db = 10 * np.log10(np.maximum(thr[self.bins], 1e-30))
+        b = grid.bins
+        prof_db = 10 * np.log10(np.maximum(power[b], 1e-12))
+        thr_db = 10 * np.log10(np.maximum(thr[b], 1e-30))
+        if grid.decim > 1:  # display decimation: max of each group (fmax ignores the NaN edges)
+            prof_db = np.maximum.reduceat(prof_db, grid.starts)
+            thr_db = np.fmax.reduceat(thr_db, grid.starts)
+        prof = np.round(prof_db, 1)
         thr_out = [None if not np.isfinite(v) else round(float(v), 1) for v in thr_db]
-        # raw CFAR peaks: every local maximum above the threshold, no cluster merging
-        b = self.bins
+        # raw CFAR peaks: every local maximum above the threshold, no cluster merging (full resolution)
         db_b = 10 * np.log10(np.maximum(power[b], 1e-30))
         with np.errstate(invalid="ignore"):
             above = power[b] > thr[b]
         left = 10 * np.log10(np.maximum(power[np.maximum(b - 1, 0)], 1e-30))
         right = 10 * np.log10(np.maximum(power[np.minimum(b + 1, len(power) - 1)], 1e-30))
-        keep = above & (db_b >= left) & (db_b > right) & (self.ranges >= s["min_range"])
+        keep = above & (db_b >= left) & (db_b > right) & (grid.ranges >= s["min_range"])
         raw = np.flatnonzero(keep)
         raw = raw[np.argsort(db_b[raw])[::-1][:200]]
-        peaks = [[round(float(self.ranges[k]), 3), round(float(db_b[k]), 1)] for k in raw]
+        peaks = [[round(float(grid.ranges[k]), 3), round(float(db_b[k]), 1)] for k in raw]
         t3 = time.perf_counter()
-        self.hub.publish("step", {
-            "i": i, "angle": round(float(self.angles[i]), 3), "profile": prof.tolist(),
+        step = {
+            "i": i, "angle": round(float(grid.angles[i]), 3), "profile": prof.tolist(),
             "detections": [{"r": round(t.range_m, 3), "db": round(t.level_db, 1)} for t in targets],
-            "peaks": peaks, "thr": thr_out, "adc_dbfs": round(adc, 1), "stare": stare,
+            "peaks": peaks, "thr": thr_out, "adc_dbfs": round(adc, 1), "stare": it["stare"], "pass": it["pass"],
             "closest": {"r": round(nearest.range_m, 3), "db": round(nearest.level_db, 1)} if nearest else None,
-            "t_steer_ms": round((t1 - t0) * 1e3, 2), "t_rx_ms": round((t2 - t1) * 1e3, 2),
+            "t_steer_ms": round(it["t_steer"], 2), "t_rx_ms": round(it["t_rx"], 2),
             "t_proc_ms": round((t3 - t2) * 1e3, 2),
-        })
-        if stare:
-            if self.adc_n >= AUTO_STARE_STEPS:
-                self._auto_gain()
+        }
+        with self.pub_lock:
+            if it["gen"] != self.gen:
+                return  # the grid, the buffer size or the background changed since the capture
+            if it["pass"] == "coarse":
+                with self.hits_lock:
+                    self.hits[i] = bool(targets)
+            with self.adc_lock:
+                if it["gain_gen"] == self.gain_gen:
+                    self.adc_max, self.adc_n = max(self.adc_max, adc), self.adc_n + 1
+            self.hub.publish("step", step)
+            if recorded:
+                self._status("fond enregistré")
+
+    # ---------------------------------------------------------------- settle test (hardware thread)
+    def _leak_db(self, data: list) -> float:
+        """Level (dB) of the TX -> RX leakage in one buffer: the strongest bin between 0.4 and
+        1.5 m, or the strongest bin of the positive side if that window is empty."""
+        g = self.grid
+        mag = core.spectrum_magnitude(data)
+        band = (g.bin_range >= SETTLE_BAND_M[0]) & (g.bin_range <= SETTLE_BAND_M[1]) & (g.freq > self.radar.tone_freq)
+        if not band.any():
+            band = g.freq > self.radar.tone_freq
+        return float(20 * np.log10(max(float(np.max(mag[band])), 1e-12)))
+
+    def _run_settle_test(self) -> None:
+        """Is the first buffer read after a beam change fresh? With one kernel buffer, rx() may
+        still return a capture that started before the new beam was loaded.
+
+        Between the two ends of the grid (A and B: the TX -> RX leakage depends strongly on the
+        angle) read 3 buffers at A, change to B, read b1 b2 b3 with NO discarded buffer, and the
+        other way round, N_REP times. Per trial and direction (old level = mean of the last two
+        buffers at the old beam, a1 may itself be stale):
+          - old and new levels within SETTLE_GAP_DB: no vote (the test cannot tell);
+          - |b1 - b2| < SETTLE_SAME_DB: b1 is already the new level: fresh;
+          - otherwise (b1 near the old level, or in between): stale.
+        Verdict by majority of the votes (a tie counts as stale); fewer than 3 votes: null."""
+        t_begin = time.perf_counter()
+        self._drain()
+        n = len(self.angles)
+        if n < 2:
+            self._finish_settle(None, "test de fraîcheur impossible : il faut au moins 2 angles dans la grille", {})
             return
-        self.idx = (i + 1) % len(self.angles)
-        if self.idx == 0:  # one direction, then back to the first angle (the RAM sequencer wraps the same way)
-            now = time.monotonic()
-            self.hub.publish("sweep", {"sweep_s": round(now - self.sweep_t0, 3), "n_angles": len(self.angles), "dir": 1})
-            self._auto_gain()
-            self.sweep_t0 = now
+        self._status("test de fraîcheur du premier tampon : balayage en pause")
+        ia, ib = 0, n - 1
+        trials: list[dict] = []
+        for rep in range(5):
+            for old, new in ((ia, ib), (ib, ia)):
+                self._goto(old, seq=False)
+                lo = [self._leak_db(self.radar.sdr.rx()) for _ in range(3)]
+                self._goto(new, seq=False)
+                ln = [self._leak_db(self.radar.sdr.rx()) for _ in range(3)]
+                old_db = (lo[1] + lo[2]) / 2
+                gap = ln[2] - old_db
+                if abs(gap) < SETTLE_GAP_DB:
+                    vote = None
+                else:
+                    vote = abs(ln[0] - ln[1]) < SETTLE_SAME_DB
+                trials.append({"old": old, "new": new, "old_db": old_db, "b": ln, "gap_db": gap, "fresh": vote})
+            if time.perf_counter() - t_begin > 4.0:
+                break
+        votes = [t["fresh"] for t in trials if t["fresh"] is not None]
+        n_fresh = sum(1 for v in votes if v)
+        n_stale = len(votes) - n_fresh
+        med = lambda xs: float(np.median(xs))  # noqa: E731
+        a_db = med([t["old_db"] for t in trials if t["old"] == ia] or [float("nan")])
+        b_db = med([t["old_db"] for t in trials if t["old"] == ib] or [float("nan")])
+        details = {
+            "angle_a": float(self.angles[ia]), "angle_b": float(self.angles[ib]), "trials": len(trials),
+            "level_a_db": round(a_db, 1), "level_b_db": round(b_db, 1), "gap_db": round(abs(a_db - b_db), 1),
+            "votes_fresh": n_fresh, "votes_stale": n_stale, "votes_undecided": len(trials) - len(votes),
+            "b1_minus_b2_db": round(med([abs(t["b"][0] - t["b"][1]) for t in trials]), 2),  # median |b1 - b2|
+            "duration_s": round(time.perf_counter() - t_begin, 2),
+        }
+        lvl = f"fuite {a_db:.1f} dB en A ({details['angle_a']:g}°), {b_db:.1f} dB en B ({details['angle_b']:g}°)"
+        if len(votes) < 3:
+            self._finish_settle(None, f"test de fraîcheur indécidable : A et B ne diffèrent pas assez ({lvl}, écart "
+                                      f"{details['gap_db']} dB, il faut plus de {SETTLE_GAP_DB:g} dB). Garder settle_reads 1.", details)
+        elif n_fresh > n_stale:
+            self._finish_settle(True, f"premier tampon FRAIS ({n_fresh}/{len(votes)} essais, b1 ≈ b2 à {SETTLE_SAME_DB:g} dB ; {lvl}) : "
+                                      "settle_reads = 0 est sûr.", details)
+        else:
+            self._finish_settle(False, f"premier tampon PÉRIMÉ ({n_stale}/{len(votes)} essais, b1 ≠ b2 ; {lvl}) : "
+                                       "garder settle_reads 1.", details)
+
+    def _finish_settle(self, fresh: bool | None, text: str, details: dict) -> None:
+        self.plan = None  # the beam moved: restart the cycle from its first angle
+        self.loaded = -1
+        self.sweep_t0 = time.monotonic()
+        self.hub.publish("settle_test", {"fresh": fresh, "text": text, "details": details})
+        self._status(text)
 
 
 # ============================================================================ HTTP
@@ -947,6 +1310,8 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 err = scanner.update(body)
             elif self.path == "/api/background":
                 err = scanner.background(str(body.get("action")))
+            elif self.path == "/api/settle_test":
+                err = scanner.settle_test()
             elif self.path == "/api/autocal":
                 err = scanner.autocal(body.get("min"), body.get("max"))
             elif self.path == "/api/configs":
@@ -972,6 +1337,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser(description="Web radar lidar (Phaser + Pluto)")
     ap.add_argument("--sim", action="store_true", help="no hardware: simulated targets")
+    ap.add_argument("--sim-stale", action="store_true", help="with --sim: the first buffer after a beam change is stale")
     ap.add_argument("--steer", choices=["ram-seq", "ram-static", "spi"], default="ram-seq")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--sdr", default=sdr_ip, help=f"Pluto URI (default {sdr_ip})")
@@ -985,7 +1351,7 @@ def main() -> None:
     if args.sim:
         from sim import make_sim_radar  # web_scan/sim.py
 
-        radar = make_sim_radar()
+        radar = make_sim_radar(stale=args.sim_stale)
         steer: Any = SpiSteer(radar.phaser)
         steer.name = "sim"
     else:
@@ -1026,6 +1392,8 @@ def main() -> None:
     finally:
         scanner.stop_flag.set()
         scanner.join(timeout=3)
+        if scanner.proc.is_alive():
+            scanner.proc.join(timeout=3)
         if not args.sim:
             try:
                 scanner.active_steer.close()

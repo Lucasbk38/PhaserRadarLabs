@@ -94,8 +94,9 @@ Un seul programme à la fois doit parler au matériel : arrêter le serveur avan
 Envoie la cible radar à un PC Windows qui pointe une caméra ZR30 (projet séparé, `detection.py` côté PC). Tourne **sur le Mac** (bibliothèque standard seulement), pendant que le serveur `web_scan` tourne sur le Pi :
 
 ```bash
-python3 web_scan/zr30_bridge.py --pc <IP Wi-Fi du PC>       # ipconfig sur le PC, ligne « Adresse IPv4 » Wi-Fi
-python3 web_scan/zr30_bridge.py --pc <IP> --dry-run          # affiche les messages sans rien envoyer
+python3 web_scan/zr30_bridge.py                             # PC FOND015.local (défaut), nom résolu par Bonjour/mDNS
+python3 web_scan/zr30_bridge.py --pc <nom.local ou IP>       # autre PC (ipconfig sur le PC : « Adresse IPv4 » Wi-Fi)
+python3 web_scan/zr30_bridge.py --dry-run                    # affiche les messages sans rien envoyer
 ```
 
 - Protocole : UDP port 5005, un JSON par datagramme : `{"r": m, "theta": degrés depuis le zénith, "unite": "deg", "t": horodatage}`. Au plus 5 messages par seconde. Le Mac et le PC doivent être sur le même réseau.

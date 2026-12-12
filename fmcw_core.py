@@ -72,6 +72,7 @@ class Radar:
     tone_freq: float     # the actual transmitted tone (signal_freq rounded to an FFT bin)
     ramp_time_s: float   # what the ADF4159 really programmed
     bw: float            # current chirp bandwidth
+    n_samples: int = fft_size  # samples per RX buffer (= FFT size); 4096, 8192 or 16384 in the web scan
 
     @property
     def slope(self) -> float:
@@ -90,10 +91,22 @@ class Radar:
         self.phaser.freq_dev_range = int(bw / 4)  # the ADF4159 runs at LO / 4
         self.phaser.enable = 0                     # latch the registers
 
+    def set_n_samples(self, n: int) -> None:
+        """Change the RX buffer size. The libiio RX buffer is created with the size in force at
+        its first rx(), so it must be destroyed for the new size to apply."""
+        self.sdr.rx_buffer_size = int(n)
+        self.sdr.rx_destroy_buffer()
+        self.n_samples = int(n)
+
     def phase_diff(self, angle_deg: float) -> float:
-        """Phase step between adjacent elements (deg) that points the beam at angle_deg."""
+        """Phase step between adjacent elements (deg) that points the beam at angle_deg.
+
+        ANGLE CONVENTION of the whole repository (web_scan, sim, bridges): trigonometric, seen
+        from above. 0 = straight ahead, angle > 0 = to the LEFT of the array, angle < 0 = to
+        the right. (Measured on the bench: a person on the left used to come out at a negative
+        angle with the opposite sign, hence the minus sign here.)"""
         rf_center = output_freq + self.bw / 2 - center_freq
-        return 360 * ELEMENT_SPACING * np.sin(np.radians(angle_deg)) * rf_center / C
+        return -360 * ELEMENT_SPACING * np.sin(np.radians(angle_deg)) * rf_center / C
 
     def steer(self, angle_deg: float) -> None:
         self.phaser.set_beam_phase_diff(self.phase_diff(angle_deg))

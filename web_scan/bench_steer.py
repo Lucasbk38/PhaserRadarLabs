@@ -26,7 +26,8 @@ ph.configure(device_mode="rx")
 ph.load_gain_cal()
 ph.load_phase_cal()
 angles = np.arange(-60, 61, 2)
-diffs = [360 * 0.014 * np.sin(np.radians(a)) * 10.15e9 / 3e8 for a in angles]
+# angle > 0 = left, same sign as fmcw_core.Radar.phase_diff
+diffs = [-360 * 0.014 * np.sin(np.radians(a)) * 10.15e9 / 3e8 for a in angles]
 taper = S.TAPERS["Blackman"]
 N = 3 * len(angles)
 for name, steer in (("spi", S.SpiSteer(ph)), ("ram-static", S.RamSteer(ph, uri, False)), ("ram-seq", S.RamSteer(ph, uri, True))):

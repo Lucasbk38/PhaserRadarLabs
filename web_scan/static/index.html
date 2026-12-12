@@ -41,9 +41,29 @@
     <label class="full"><span>Port&eacute;e max <output id="sMaxRV">6</output> m <small id="sMaxLim"></small></span>
       <input type="range" id="sMaxR" min="1" max="25" step="0.5" value="6"></label>
     <div class="row"><button id="btnApply">Appliquer</button></div>
+    <div class="row"><button id="btnSettle" title="Mesure si le premier tampon lu apr&egrave;s un changement de faisceau est d&eacute;j&agrave; frais (sinon il faut en jeter, voir Lectures jet&eacute;es)">Tester le tampon &eacute;cart&eacute;</button></div>
+    <div class="note" id="settleRes"></div>
     <label class="full">Pond&eacute;ration<select id="sTaper"></select></label>
     <div class="row"><button id="btnPause">Pause</button></div>
     <div class="row"><button id="btnAutocal" title="R&egrave;gle les gains (TX, RX, &eacute;l&eacute;ments ADAR1000), puis le biais CFAR et le lissage pour voir 2 &agrave; 5 objets (environ 25 s)">Calibration auto</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Acquisition</legend>
+    <label class="full">Tampon RX (&eacute;chantillons, dur&eacute;e &agrave; 600 kHz)
+      <select id="sNSamples">
+        <option value="4096">4096 (6,8 ms)</option>
+        <option value="8192">8192 (13,7 ms)</option>
+        <option value="16384">16384 (27,3 ms)</option>
+      </select></label>
+    <div class="hint">un tampon long remplace plusieurs petits tampons moyenn&eacute;s (avec Lectures moyenn&eacute;es = 1)</div>
+    <label class="full">Mode de balayage
+      <select id="sScanMode">
+        <option value="full">Complet</option>
+        <option value="adaptive">Adaptatif (grossier puis fin)</option>
+      </select></label>
+    <label class="full">Pas grossier (&deg;)<input type="number" id="sCoarse" step="0.5" min="0.5" value="8" disabled></label>
+    <div class="hint">adaptatif : balayage grossier, puis fin autour des d&eacute;tections</div>
   </fieldset>
 
   <fieldset>
@@ -84,7 +104,8 @@
       <dt>Connexion</dt><dd id="iConn">--</dd>
       <dt>Pointage</dt><dd id="iMode">--</dd>
       <dt>Angles</dt><dd id="iNA">--</dd>
-      <dt>Balayage</dt><dd id="iSweep">--</dd>
+      <dt>Dernier balayage</dt><dd id="iSweep">--</dd>
+      <dt>Pas du cycle</dt><dd id="iCycle">--</dd>
       <dt>Pointage (ms)</dt><dd id="iSteer">--</dd>
       <dt>Lecture (ms)</dt><dd id="iRx">--</dd>
       <dt>Calcul (ms)</dt><dd id="iProc">--</dd>
