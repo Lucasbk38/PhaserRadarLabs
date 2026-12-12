@@ -62,13 +62,13 @@ print(adi.__version__)
 sample_rate = 4e6 
 center_freq = 2.1e9
 signal_freq = 100e3
-rx_gain = 60   # must be between -3 and 70
+rx_gain = 20   # must be between -3 and 70  (60 saturated the Pluto ADC: ~70% of samples clipped)
 tx_gain = 0   # must be between 0 and -88
 output_freq = 9.9e9
 chirp_BW = 500e6
 ramp_time = 300  # us
 num_chirps = 256
-max_range = 100
+max_range = 3
 min_scale = 0
 max_scale = 100
 plot_data = True
