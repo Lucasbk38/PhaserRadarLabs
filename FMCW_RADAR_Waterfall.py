@@ -252,6 +252,17 @@ class Window(QMainWindow):
         self.set_bw.pressed.connect(self.set_range_res)
         layout.addWidget(self.set_bw, 5, 0, 1, 1)
         
+        # Background subtraction: record the static clutter, then display only what changes
+        self.bg_button = QPushButton("Record background")
+        self.bg_button.setMaximumWidth(200)
+        self.bg_button.pressed.connect(self.start_background)
+        layout.addWidget(self.bg_button, 20, 0)
+
+        self.bg_clear_button = QPushButton("Clear background")
+        self.bg_clear_button.setMaximumWidth(200)
+        self.bg_clear_button.pressed.connect(self.clear_background)
+        layout.addWidget(self.bg_clear_button, 21, 0)
+
         self.quit_button = QPushButton("Quit")
         self.quit_button.pressed.connect(self.end_program)
         layout.addWidget(self.quit_button, 30, 0, 4, 4)
@@ -416,6 +427,22 @@ class Window(QMainWindow):
         my_phaser.freq_dev_range = int(bw / 4)  # frequency deviation range in Hz
         my_phaser.enable = 0
 
+    def start_background(self):
+        """ Averages the next BG_FRAMES spectra (scene must be empty) as the clutter reference """
+        global bg_mag, bg_acc, bg_count
+        bg_mag = None
+        bg_acc = np.zeros(fft_size)
+        bg_count = 0
+        self.bg_button.setText("Recording...")
+
+    def clear_background(self):
+        """ Goes back to the raw spectrum """
+        global bg_mag, bg_acc, bg_count
+        bg_mag = None
+        bg_acc = None
+        bg_count = 0
+        self.bg_button.setText("Record background")
+
     def end_program(self):
         """ Gracefully shutsdown the program and Pluto
 		Returns:
@@ -450,12 +477,18 @@ win = Window()
 index = 0
 
 
+BG_FRAMES = 30   # spectra averaged for the background reference
+bg_mag = None    # linear magnitude of the clutter reference (None = disabled)
+bg_acc = None    # accumulator while recording
+bg_count = 0
+
+
 def update():
     """ Updates the FFT in the window
 	Returns:
 		None
 	"""
-    global index, plot_dist, freq, dist
+    global index, plot_dist, freq, dist, bg_mag, bg_acc, bg_count
     label_style = {"color": "#FFF", "font-size": "14pt"}
 
     data = my_sdr.rx()
@@ -466,6 +499,17 @@ def update():
     sp = np.fft.fftshift(sp)
     s_mag = np.abs(sp) / np.sum(win_funct)
     s_mag = np.maximum(s_mag, 10 ** (-15))
+
+    if bg_acc is not None and bg_mag is None:
+        bg_acc += s_mag
+        bg_count += 1
+        if bg_count >= BG_FRAMES:
+            bg_mag = bg_acc / bg_count
+            bg_acc = None
+            win.bg_button.setText("Background recorded")
+    if bg_mag is not None:
+        s_mag = np.maximum(s_mag - bg_mag, 10 ** (-15))
+
     s_dbfs = 20 * np.log10(s_mag / (2 ** 11))
 
     if plot_dist:
