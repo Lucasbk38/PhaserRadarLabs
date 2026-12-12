@@ -49,7 +49,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Accès au Pi | `ssh analog@phaser.local` (clé déjà installée). `sudo` demande un mot de passe (pas de `sudo -n`) : les commandes `sudo` sont à faire par Lucas. |
 | Réseau du Pi | `dhcpcd` + `wpa_supplicant` (**pas NetworkManager, pas `nmcli`**). |
 | Adresses dans le code | Centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`). |
-| Caméra ZR30 (SIYI) | Ethernet, IP fixe `192.168.144.25` (voir 3.3). |
+| Caméra ZR30 (SIYI) | Ethernet, IP fixe `192.168.144.25` (voir 3.4). |
 | PC caméra | `FOND015` (Windows), reçoit les messages du pont en UDP 5005. |
 
 ### 3.2 Réseau au 2026-12-13 (adresses DHCP, à revérifier)
@@ -70,14 +70,20 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
   - `python3 web_scan/zr30_bridge.py --radar http://169.254.15.234:8080`
 - **Hub Dell DA310** branché derrière un hub USB 2.0 Frescologic : le Mac ne voit pas sa carte réseau (aucune interface) même si la LED verte du port est allumée côté Pi. **Le brancher directement en USB-C sur le Mac.**
 
-### 3.3 Caméra ZR30 (SIYI)
+### 3.3 PC Windows 11 de traitement
+
+- Petit PC Windows 11 avec deux ports Ethernet, destiné au traitement. Accès SSH préparé par `windows/setup_ssh.ps1` (OpenSSH Server, port 22 et ping ouverts sur tous les profils, shell PowerShell, clé publique du Mac). Voir `windows/README.md`.
+- Utilisateur, nom et IP : pas encore connus (le script les écrit dans `aeris_ssh_info.txt` sur le Bureau du PC).
+- Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
+
+### 3.4 Caméra ZR30 (SIYI)
 
 - Ethernet, IP fixe `192.168.144.25` (MAC `7c:85:1e:15:da:e8`). Ping 0,3–0,6 ms.
 - Ports TCP ouverts : 23 (telnet), 8554 (RTSP, probablement `rtsp://192.168.144.25:8554/main.264`, non testé), 37260 (SDK SIYI).
 - Pour la joindre, le Mac a besoin d'une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement), ou IPv4 manuel dans Réglages Système.
 - Le pont `zr30_bridge.py` envoie au **PC FOND015** (UDP 5005), pas à la caméra directement.
 
-### 3.4 Chaîne du signal
+### 3.5 Chaîne du signal
 
 - **8 patchs** espacés de d = 14 mm (≈ 0.49 λ à 10.4 GHz).
 - **2 × ADAR1000** appliquent le gain (pas de 0.5 dB) et la phase (7 bits, pas de 2.8°) **en RF, par élément**. Chacun additionne 4 éléments.
