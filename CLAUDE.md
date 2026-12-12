@@ -1,0 +1,120 @@
+# CLAUDE.md : Phaser CN0566 + PlutoSDR (labs radar)
+
+Ce fichier sert de mémoire aux agents Claude qui travaillent sur ce dépôt. Le README est la version pour les humains.
+
+## Règles de travail
+
+- **Premier réflexe devant un bug : `python health_check.py`** (environ 11 s, OK/WARN/FAIL avec un indice ; `--no-rf` saute le seul test qui émet). Ne pas enchaîner des commandes bash au hasard avant.
+- **Un seul processus à la fois sur le matériel.** Deux scripts qui écrivent sur la Pluto ou sur le PLL faussent les mesures l'un de l'autre. Vérifier avec `ps aux | grep -i python` avant de lancer un test. Ne jamais arrêter un lab que l'utilisateur a lancé lui-même.
+- Lancer les labs **depuis ce dossier** : `load_gain_cal()` et `load_phase_cal()` lisent les `.pkl` dans le dossier courant. Sans eux, les labs tournent sans calibration, sans afficher d'erreur.
+- Environnement : `mamba activate phaser` (python 3.11, pyadi-iio 0.0.21, pylibiio 0.26). Utiliser **mamba**, pas conda. `py` est un alias de `python3`.
+- Avant toute modification matérielle : diagnostiquer, expliquer, puis corriger seulement si on est sûr. Lucas veut comprendre ce qui se passe.
+- Les erreurs pyright `Import "adi" could not be resolved` viennent de l'interpréteur choisi dans l'IDE. Ce ne sont pas des bugs.
+
+## Banc
+
+| Élément | Adresse / rôle |
+|---|---|
+| PlutoSDR (Rev C, firmware v0.39, mode 2r2t) | branchée en USB sur le **Mac** : `ip:192.168.2.1` |
+| Raspberry Pi du Phaser (Kuiper) | `ip:phaser.local`, pilote la carte par SPI. Pas de redirection `:50901` |
+| Adresses | centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`) |
+
+Chaîne du signal :
+- **8 patchs** espacés de d = 14 mm (≈ 0.49 λ à 10.4 GHz).
+- **2 × ADAR1000** appliquent le gain (pas de 0.5 dB) et la phase (7 bits, pas de 2.8°) **en RF, par élément**. Chacun additionne 4 éléments.
+- **ADF4159 + VCO** = LO du Phaser (`frequency` = LO/4). Il génère aussi les rampes FMCW.
+- Les mixers ramènent le signal en FI (environ 2 GHz).
+- La **Pluto** numérise Rx1 et Rx2 (chacune est la somme de 4 éléments).
+- En TX, la sortie de la Pluto (environ 2.1 GHz) est remontée vers 10 GHz par le Phaser, puis émise sur TX_OUT_2 (`gpio_tx_sw = 0`).
+
+## Erreurs courantes (toutes rencontrées et résolues)
+
+| Symptôme | Cause | Solution |
+|---|---|---|
+| La fenêtre d'un lab Qt s'ouvre puis tourne indéfiniment, ou `OSError: [Errno 110]` sur `rx()` | Les labs ChirpSync et Range_Doppler laissent le TDD de la Pluto armé. **Le canal 1 du TDD bloque le DMA RX.** Les labs simples utilisent `set_timeout(0)` (attente infinie) | `reset_tdd()` (déjà appelé par CW, FMCW et CFAR Waterfall), `python tdd_reset.py`, ou débrancher puis rebrancher la Pluto |
+| Le lab tourne mais le spectre est vide, pas de pic à 100 kHz | **Le canal 2 du TDD bloque le DMA TX** : la Pluto émet des zéros. Signature : en bouclage numérique (`sdr.loopback = 1`), le signal relu vaut exactement 0 | `reset_tdd()`. La séquence de sortie d'ADI (ch1 = 1, ch2 = 0) **ne suffit pas** : il faut les deux polarités à 1 |
+| Signal absent ou bruité, la calibration ne trouve qu'un pic de bruit | **Le LO décroche au-dessus d'environ 12.55 GHz** sur cette carte : Vtune sature vers 13.8 V à partir de 12.65 GHz | LO = signal + FI ≤ 12.55 GHz. FMCW et CFAR Waterfall montent à 12.645 GHz (`output_freq` 12.145e9 + 500 MHz) et les deux ChirpSync à 12.6 GHz : `health_check` les signale en WARN |
+| `BrokenPipeError` au démarrage | Le Pi n'a pas encore libéré la connexion du script précédent | Relancer après 2–3 s |
+| Segfault (code 139) à la sortie | Bug de libiio à la fermeture, sans gravité | Aucune. `os._exit(code)` l'évite dans nos scripts |
+| Plantage `Fatal Python error: PyEval_RestoreThread` (scripts Tk/matplotlib sur Mac) | Mélange de Tk et du backend matplotlib macosx | `MPLBACKEND=TkAgg python ...` |
+| `scipy.signal.kaiser` introuvable | Supprimé de SciPy récent | `scipy.signal.windows.kaiser` |
+| `rx()` bloque après un test de bouclage | `sdr.loopback = 1` laissé actif | Toujours remettre `loopback = 0` dans un `finally` |
+
+Pièges de diagnostic :
+- Un petit pic résiduel au bin DC (512 sur 1024) n'est pas un signal. Pour vérifier, **décaler le LO** : un vrai signal se déplace, le résidu DC reste.
+- Un bouclage Pluto TX → Phaser → RX prouve que la chaîne RX fonctionne, **pas que le LO est verrouillé** (le même LO sert dans les deux sens).
+- Ne pas accuser trop vite l'HB100 : Lucas l'a vérifié, il marche (pic net vers 10.43 GHz, qui disparaît quand on le coupe).
+
+## Vérifier la carte sans source RF
+
+- Moniteur **AD7291** (côté Pi) : les valeurs brutes sont mesurées derrière des ponts diviseurs (facteurs dans `adi/cn0566.py`). Valeurs nominales de notre carte : 1.8, 3.0, 3.3 et 4.5 V, alimentation des amplis environ 13.8 V, entrée 5.1 V, environ 1.3 A, environ 40 °C.
+- **Verrouillage du PLL** : `voltage7 × 7.98` = Vtune. Verrouillé, Vtune suit la fréquence (10 GHz → 1 V, 12 GHz → 9.2 V, 12.5 GHz → 13.2 V). Décroché, il reste collé au rail (13.8 V).
+- `gpio_muxout` ne sert à rien (il lit 0 même avec MUXOUT sur DVDD).
+- La **chaîne RX est vivante** si le bruit monte de plus de 6 dB quand on passe le gain des éléments de 0 à 127, la Pluto étant à 70 dB (mesuré : +12 dB). Au gain 30 des labs, le bruit est vers −103 dBFS, sous l'axe −60…0 dB des GUI : une courbe invisible est normale tant que rien n'est émis.
+- Bout en bout, LO 12 GHz sans rampe, TX2 à 0 dB : battement à 100 kHz vers −10 / −15 dBFS. Avec la rampe FMCW : vers −25 dBFS sur 100–110 kHz.
+
+## Ce que Lucas a compris (à réutiliser pour expliquer)
+
+**L'IQ en TX** ne sert qu'à créer une **raie pure décalée de f0** par rapport au LO de la Pluto, pour éviter la fuite du LO, l'offset DC et le bruit en 1/f.
+- s(t) = A·e^{j2πf0t}, donc f = (1/2π)·dφ/dt.
+- L'amplitude ne règle que le niveau.
+- Il faut I et Q pour obtenir une seule raie.
+- Aucune information n'est transmise. Le beamforming se fait dans les ADAR1000, ni dans la Pluto ni dans l'ADF4159.
+
+Cheminement par lequel il l'a compris, à suivre pour réexpliquer :
+1. Remettre en cause l'idée qu'on « module » quelque chose.
+2. Dériver la phase pour obtenir la fréquence.
+3. Distinguer l'IQ en TX (une raie) de l'IQ en RX (des mesures).
+
+**L'IQ en RX** est l'enveloppe complexe de chaque voie de la Pluto. `data[0] + data[1]` donne Σ (la somme), `data[0] − data[1]` donne Δ (la différence).
+
+**De la phase à l'angle** :
+- Entre deux éléments voisins, Δφ = 2π·d·sinθ/λ.
+- La phase absolue par rapport au LO est arbitraire, et elle tourne avec l'HB100 qui n'est pas synchronisé.
+- La calibration enlève les décalages propres à chaque élément. Elle doit se faire **dans l'axe mécanique** : 2° d'erreur de pointage introduisent environ 6° de phase par élément.
+
+**Précision angulaire** :
+- Largeur du faisceau θ3dB ≈ 13° dans l'axe (15° à 30°, 26° à 60°). Résolution de Rayleigh ≈ 15°.
+- Balayage de faisceau : ±1–2°.
+- Monopulse (`arg(x1·x2*)`, base de 56 mm, sans ambiguïté sur ±15°) : ±0.3–1°.
+- 1 LSB de phase entre les deux sous-réseaux décale le pointage d'environ 0.23°.
+- **Architecture recommandée** : balayage d'acquisition (pas ≈ θ3dB/2), puis suivi en monopulse bien calibré, et nouvelle acquisition si Σ chute.
+
+**Polarisation** : linéaire. En polarisation croisée, on perd 15 à 25 dB : tourner l'HB100 autour de son axe.
+
+**Champ lointain** : 2L²/λ ≈ 0.9 m.
+
+**Axe des bins FFT** dans la calibration : N = 1024 à 30 Msps, soit 29.3 kHz par bin. Le bin 512 correspond au DC, donc à SignalFreq. Le LO haut inverse le spectre.
+
+## Calibration (faite, considérée comme bonne)
+
+- Faite le 2026-12-12 avec un HB100 à 10.4289 GHz, dans l'axe, via `pyadi-iio/examples/phaser/phaser_examples.py cal` (hors de ce dépôt).
+- Patchs nécessaires là-bas :
+  - `config.py` : `Rx_freq = 2.0e9` (sinon le LO vaut 12.63 GHz et décroche) ;
+  - `use_tx = False` ;
+  - `signal.windows.kaiser` ;
+  - `phase_cal_sweep` cherche le pic sur ±10 bins au lieu de tout le spectre.
+- Résultats :
+  - gains `[0.84, 0.82, 0.85, 0.92, 0.81, 0.80, 0.80, 1.0]` ;
+  - phases `[0, -14, -65, -73, 104, 98, 73, 121]°` ;
+  - écart entre les voies 2.56 dB ;
+  - le saut d'environ 177° entre les éléments 4 et 5 correspond au passage d'un ADAR1000 et d'une voie Pluto à l'autre : il est normal.
+- Une simulation avec ces erreurs prévoyait, **sans calibration**, un faisceau dépointé d'environ 15°, −3.6 dB et des lobes secondaires vers −0.4 dB. **Avec**, le faisceau pointe à 0° et les lobes sont à −12.8 dB.
+- Pour la valider :
+  - diagramme de faisceau avec et sans les `.pkl` ;
+  - angles connus (x = R·tanθ) ;
+  - lobes secondaires vers −25 à −30 dB avec une pondération de Hamming ;
+  - zéro du monopulse à 0° ;
+  - répétabilité sur 3 calibrations (±3°).
+- La carte range-Doppler (un seul faisceau, sans axe d'angle) ne montre la calibration qu'indirectement : niveau de la cible dans l'axe et fouillis. Ce n'est pas un bon test de précision.
+
+## Fichiers du dépôt
+
+- `utils.py` : adresses.
+- `tdd_reset.py` : `reset_tdd(uri)`.
+- `health_check.py` : diagnostic complet.
+- `gain_cal_val.pkl`, `phase_cal_val.pkl` : calibration de **notre** carte.
+- Labs sans TDD : `CW_`, `FMCW_` et `CFAR_RADAR_Waterfall.py`.
+- Labs avec TDD : `*_ChirpSync.py`, `Range_Doppler_Plot.py`.
+- Hors ligne : `Range_Doppler_Processing.py`.
+- `target_detection_dbfs.cfar()` renvoie toujours `(threshold, targets, noise_variance)`.
