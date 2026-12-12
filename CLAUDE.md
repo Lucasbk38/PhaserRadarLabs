@@ -18,6 +18,7 @@ Ce fichier sert de mémoire aux agents Claude qui travaillent sur ce dépôt. Le
 | PlutoSDR (Rev C, firmware v0.39, mode 2r2t) | branchée en USB sur le **Mac** : `ip:192.168.2.1` |
 | Raspberry Pi du Phaser (Kuiper) | `ip:phaser.local`, pilote la carte par SPI. Pas de redirection `:50901` |
 | Adresses | centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`) |
+| Accès au Pi | `ssh analog@phaser.local` (clé déjà installée), Raspberry Pi 4, python 3.9, numpy 1.23, pyadi-iio 0.0.21, libiio 0.24, en Wi-Fi |
 
 Chaîne du signal :
 - **8 patchs** espacés de d = 14 mm (≈ 0.49 λ à 10.4 GHz).
@@ -115,6 +116,46 @@ Cheminement par lequel il l'a compris, à suivre pour réexpliquer :
 - `health_check.py` : diagnostic complet.
 - `gain_cal_val.pkl`, `phase_cal_val.pkl` : calibration de **notre** carte.
 - Labs sans TDD : `CW_`, `FMCW_` et `CFAR_RADAR_Waterfall.py`.
+- `FMCW_Radar_CFAR.py` : version propre du FMCW sans TDD (LO 12.0–12.5 GHz, sous la limite de verrouillage), avec CA/SO-CFAR vectorisé en puissance linéaire et distance des cibles (centroïde du paquet de raies). Les fonctions de traitement (`ca_cfar`, `find_targets`) s'importent sans matériel.
+- `fmcw_core.py` : réglages, `setup_hardware(sdr_uri, phaser_uri)`, `Radar`, `spectrum_magnitude`, `ca_cfar`, `find_targets`. **Sans Qt, compatible python 3.9** : il tourne aussi sur le Pi. Importé par `FMCW_Radar_CFAR.py`, `FMCW_Radar_Scan.py` et `web_scan/server.py`. `setup_hardware` désactive la RAM et le séquenceur des ADAR1000 au démarrage, au cas où un serveur web se serait arrêté sans nettoyer. Il contient aussi un alias `numpy._core` : les `.pkl` écrits par numpy 2 (Mac) ne se relisent pas avec numpy 1.23 (Pi) sans lui.
+- `FMCW_Radar_Scan.py` : « radar lidar » en Qt, piloté depuis le Mac. Il balaie le faisceau RX en aller-retour (−60…60°, pas de 2°) et trace la cible la plus proche par angle (vue de dessus et B-scan).
+  - Lenteur : le Pi est joint en Wi-Fi (ping 21 ms, parfois bien pire) et pyadi fait 10 allers-retours par pointage, d'où 0.1 à 0.2 s par angle. `ParallelSteer` écrit les 8 phases en parallèle.
+  - Sur le banc, la fuite TX → RX apparaît vers 0.55–0.7 m : « Min range » vaut 0.8 m par défaut.
+  - Les arcs de lobes secondaires ne sont pas corrigés, seulement expliqués.
+- `web_scan/` : la même chose en **application web servie par le Pi**.
+  - `server.py` : bibliothèque standard seulement. Il fait tourner le balayage dans un thread et envoie chaque angle en SSE (`/api/stream`). Réglages par `POST /api/settings` et `/api/background`.
+  - `static/` : HTML, CSS et JS sans dépendance (le Pi n'a pas Internet).
+  - `sim.py` : sert à `--sim`.
+  - `deploy.sh` : rsync vers `analog@phaser.local:~/aeris_scan`, puis `ssh -t` qui lance le serveur. Ctrl-C ou une coupure ssh (SIGHUP) désactive la RAM.
+  - `bench_steer.py` : chronomètre les trois modes de pointage.
+  - Fenêtre « Spectre · CFAR · gains » (bouton dans la barre latérale, ou `?spectre=1`) : spectre d'un angle avec le seuil CFAR, les pics et la crête ADC (saturation à partir de −1 dBFS) ; gains RX/TX de la Pluto et code max des éléments (`rx_gain`, `tx_gain`, `elem_gain`) ; faisceau fixe (`stare`, `stare_angle`). En ram-seq, sauter à un angle réarme le séquenceur puis envoie i+1 impulsions. Changer un gain RX/TX efface le fond.
+  - Gain RX automatique (`auto_gain`, actif par défaut) : une fois par balayage, ramène la crête ADC vers −9 dBFS si elle sort de −18…−3. La crête vient surtout de la fuite TX → RX (forte vers +60°), pas de la scène.
+  - Bouton « Calibration auto » (`POST /api/autocal`, optionnel `{min, max}`, défaut 2–5 objets) : gains matériels (pour chaque code éléments 127/96/64/40 : TX remis à 0 dB, RX puis TX baissés jusqu'à une crête ADC vers −9 dBFS, puis contraste des 5 meilleures cases sur le bruit CFAR ; le code le plus haut à 1 dB du meilleur gagne), puis 3 balayages, puis pour chaque lissage (0, 5, 9) le nombre d'objets en fonction du biais CFAR (3…40 dB). Les objets sont les groupes connexes de détections sur une grille angle × 0,3 m. Il garde le milieu de la plus longue plage de biais valable sur les 3 balayages. Environ 25 s en simulation.
+  - Configurations nommées (cadre « Configurations » en haut de la barre latérale ; `GET /api/configs`, `POST /api/configs {action: save|load|delete|default, name, default}`) : tous les réglages sauf pause, stockés dans `~/aeris_scan/configs.json` sur le Pi (hors de `web_scan/`, donc conservés par `deploy.sh`). La configuration « par défaut » est chargée au démarrage du serveur. Si le fichier n'existe pas, il est créé à partir de `web_scan/configs.example.json` (« drone » par défaut, « extérieur 12-12 »). `--configs` change le fichier (tests). Défauts du code = réglages de l'essai extérieur du 2026-12-12 (biais 12, garde 26, référence 33, lissage 5, RX 41).
+  - `zr30_bridge.py` (tourne **sur le Mac**, bibliothèque standard) : lit `/api/stream` du serveur, garde une seule cible (la détection la plus forte du dernier balayage, avec une préférence pour la piste suivie et un angle affiné par moyenne pondérée sur les faisceaux voisins) et l'envoie en UDP JSON au PC Windows qui pilote la caméra ZR30 (`{"r", "theta" depuis le zénith, "unite": "deg", "t"}`, port 5005, 5 msg/s au plus). Il charge la config « drone » au démarrage (`--config`). `--axis elevation` (défaut : θ = 90 − angle, pas de φ) ou `azimuth` (φ = −angle), `--sign`, `--offset`, `--dry-run`. Radar supposé au même endroit que la caméra. IP du PC le 2026-12-12 : 192.168.219.46 (DHCP, même Wi-Fi que le Mac). Plage caméra θ 0…115°, au-delà rien n'est envoyé.
+  - Mesuré à l'intérieur le 2026-12-12 : personne vers 2,5 m et −52° (angles négatifs = gauche), 9 dB au-dessus du fond local. Un fond enregistré efface une personne immobile.
+  - Le serveur tourne aussi sur le Mac (Pluto sur le Mac, Phaser par le réseau) : `python web_scan/server.py`, puis http://localhost:8080.
+  - **Pour tourner sur le Pi, la Pluto doit être branchée sur l'USB du Pi.**
+- **RAM de faisceaux des ADAR1000** (mesuré sur notre carte le 2026-12-12, avec le niveau reçu et non la relecture des registres) :
+  - `beam_pos_save` = `"k, atten, gain, phase"` : atten vaut 1 quand l'atténuateur est contourné (gain > 0). **La phase doit avoir 6 décimales**, car le driver lit `%d.%d` en micro-degrés. Il y a 121 positions (0…120).
+  - `beam_mem_enable` = 1 bascule sur la RAM.
+  - `static_rx_beam_pos_load = k` ne s'applique qu'après `rx_load_spi`.
+  - Séquenceur : `sequence_start`/`sequence_end` (canal voltage0 en entrée), puis `sequencer_enable = 1`.
+    - Chaque **front montant** du GPIO `RX_LOAD` (one-bit-adc-dac `out_voltage1`) doit être **suivi d'un `gen_clk_cycles`** (8 coups d'horloge SPI). Sans eux, l'état n'est pas chargé.
+    - Un seul `gen_clk` suffit pour les deux puces.
+    - Après l'armement, la première impulsion charge `start`, puis l'index avance de 1 à chaque impulsion et revient de `end` à `start`.
+    - Réarmer (enable 0 puis 1) remet l'index à `start`.
+  - Les profils sont identiques au pointage SPI (corrélation 0.97–0.99, écart de puissance médian 0.1 dB).
+  - Pointage par angle :
+
+    | Mode | Mac en Wi-Fi | Pi en local |
+    |---|---|---|
+    | spi (pyadi) | 184 ms | 3.6 ms |
+    | ram-static | 41 ms | 0.73 ms |
+    | ram-seq | 59 ms | 0.53 ms |
+
+    La table de 61 états s'écrit en 0.08 s sur le Pi et en 2.3 s depuis le Mac.
+  - **Si la RAM reste active, les labs qui pointent en SPI sont ignorés sans aucune erreur.**
 - Labs avec TDD : `*_ChirpSync.py`, `Range_Doppler_Plot.py`.
 - Hors ligne : `Range_Doppler_Processing.py`.
 - `target_detection_dbfs.cfar()` renvoie toujours `(threshold, targets, noise_variance)`.

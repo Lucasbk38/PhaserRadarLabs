@@ -6,6 +6,19 @@ Labs radar d'ADI pour le **Phaser CN0566** et la **PlutoSDR**, adaptés et débo
 > Getting started : https://wiki.analog.com/phaser · vidéos : https://www.youtube.com/@jonkraft ·
 > données d'exemple pour `Range_Doppler_Processing.py` : https://ez.analog.com/adieducation/university-program/m/file-uploads
 
+## Installation (première fois)
+
+Matériel : un Phaser CN0566 (Raspberry Pi 4 sous Kuiper, joignable en `phaser.local`, utilisateur `analog`) et une PlutoSDR.
+
+```bash
+# environnement Python sur le Mac ou le PC (versions testées)
+mamba create -n phaser -c conda-forge python=3.11 libiio=0.26 pylibiio=0.26 pyadi-iio=0.0.21 \
+      numpy scipy matplotlib "pyqt=5" pyqtgraph
+ssh-copy-id analog@phaser.local   # accès ssh par clé au Pi (mot de passe Kuiper par défaut : analog)
+```
+
+Sous Linux, `pixi install` lit `pixi.toml` à la place. Sur le Pi, l'image Kuiper fournit déjà python 3.9, numpy et pyadi-iio : rien à installer pour `web_scan`.
+
 ## Démarrage rapide
 
 ```bash
@@ -56,10 +69,51 @@ Les fichiers `gain_cal_val.pkl` et `phase_cal_val.pkl` sont propres à **notre**
   - le saut d'environ 177° entre les éléments 4 et 5 correspond au passage d'un sous-réseau (ADAR1000) à l'autre, il est normal.
 - Pour une autre carte : refaire la calibration puis copier les deux `.pkl` ici.
 
+## Radar à balayage dans le navigateur (`web_scan/`)
+
+Le Pi fait tourner le radar FMCW, balaie le faisceau de −60° à +60° et sert une page web (vue de dessus, B-scan, spectre et seuil CFAR, réglages). Tout le traitement tourne sur le Pi ; le navigateur ne fait qu'afficher.
+
+```bash
+# 1. brancher la Pluto sur un port USB du Pi (pas sur le Mac)
+# 2. depuis ce dossier, sur le Mac :
+./web_scan/deploy.sh            # copie vers ~/aeris_scan sur le Pi, arrête un ancien serveur, lance le nouveau
+# 3. ouvrir http://phaser.local:8080   — Ctrl-C dans le terminal arrête le serveur proprement
+```
+
+Sans matériel, en simulation (trois cibles fixes) : `python web_scan/server.py --sim` puis http://localhost:8080.
+
+- **Configurations nommées** (cadre en haut de la barre latérale) : enregistrer les réglages sous un nom, les recharger, choisir celle chargée au démarrage (★). Fichier `~/aeris_scan/configs.json` sur le Pi, créé au premier lancement à partir de `web_scan/configs.example.json` : configuration « drone » (portée 15 m, CFAR biais 7 dB, lissage 31, 4 lectures moyennées) par défaut, et « extérieur 12-12 » (portée 6 m, réglée sur des personnes).
+- **Calibration auto** : règle les gains puis le biais CFAR pour voir 2 à 5 objets.
+- **Fond** : « Enregistrer le fond » mémorise la scène vide puis la soustrait (une cible immobile disparaît aussi).
+- Outils : `web_scan/bench_steer.py` (vitesse des modes de pointage), `web_scan/capture_scene.py` (capture d'une scène en .npz pour régler hors ligne). Tous deux tournent sur le Pi, serveur arrêté.
+
+Un seul programme à la fois doit parler au matériel : arrêter le serveur avant de lancer un lab ou `health_check.py`.
+
+## Pont vers la caméra ZR30 (`web_scan/zr30_bridge.py`)
+
+Envoie la cible radar à un PC Windows qui pointe une caméra ZR30 (projet séparé, `detection.py` côté PC). Tourne **sur le Mac** (bibliothèque standard seulement), pendant que le serveur `web_scan` tourne sur le Pi :
+
+```bash
+python3 web_scan/zr30_bridge.py --pc <IP Wi-Fi du PC>       # ipconfig sur le PC, ligne « Adresse IPv4 » Wi-Fi
+python3 web_scan/zr30_bridge.py --pc <IP> --dry-run          # affiche les messages sans rien envoyer
+```
+
+- Protocole : UDP port 5005, un JSON par datagramme : `{"r": m, "theta": degrés depuis le zénith, "unite": "deg", "t": horodatage}`. Au plus 5 messages par seconde. Le Mac et le PC doivent être sur le même réseau.
+- Au démarrage, il charge la configuration radar « drone » (`--config` pour une autre, `--config ""` pour garder l'actuelle).
+- Cible : l'écho le plus fort du dernier balayage, en restant sur la cible suivie sauf si un autre écho est plus fort de 6 dB. L'angle est affiné par moyenne pondérée sur les faisceaux voisins.
+- **Le Phaser ne mesure qu'un angle.** `--axis elevation` (défaut) : le réseau est monté pour balayer verticalement, θ = 90° − angle, pas de φ. `--axis azimuth` : balayage horizontal, φ = −angle (φ positif à gauche) et θ = 90° − `--elevation`. `--sign -1` inverse le sens, `--offset` ajoute l'inclinaison de l'axe du radar.
+- Le radar est supposé au même endroit que la caméra. La caméra accepte θ de 0 à 115° ; au-delà rien n'est envoyé.
+
 ## Fichiers ajoutés
 
 - `tdd_reset.py` : `reset_tdd(uri)` remet la Pluto en mode normal (TDD coupé, portes RX/TX ouvertes). Peut aussi se lancer seul.
 - `health_check.py` : le diagnostic décrit plus haut.
+- `fmcw_core.py` : réglages FMCW, `setup_hardware()`, `Radar`, CFAR (`ca_cfar`) et extraction des cibles (`find_targets`). Sans Qt, compatible python 3.9 (tourne aussi sur le Pi). Le traitement s'importe sans matériel.
+- `FMCW_Radar_CFAR.py` : lab FMCW propre, sans TDD, avec CFAR et distance des cibles.
+- `FMCW_Radar_Scan.py` : « radar lidar » en Qt piloté depuis le Mac (balayage du faisceau, vue de dessus). Lent en Wi-Fi : préférer `web_scan`.
+- `web_scan/` : radar à balayage servi par le Pi, et pont vers la caméra ZR30 (sections ci-dessus).
+- `rapports/` : comptes rendus (problèmes de `web_scan` et leurs solutions, essai extérieur et calibration auto). `rapports/figures.py` régénère les figures.
+- `goals.md` : objectifs finaux du pipeline radar (fond glissant, suivi Kalman).
 
 ## Historique du fork
 
@@ -77,9 +131,18 @@ Du plus ancien au plus récent, depuis `73f318a` (dernier commit upstream) :
 10. **`tdd_reset.py`**, appelé au démarrage des labs CW, FMCW et CFAR.
 11. **`health_check.py`**.
 12. Ce README.
+13. **fmcw_core + FMCW_Radar_CFAR** : traitement FMCW commun (CFAR, distance des cibles), utilisable sans matériel.
+14. **FMCW_Radar_Scan** : balayage du faisceau en Qt depuis le Mac.
+15. **web_scan** : serveur sur le Pi, pointage par la RAM des ADAR1000 (0.5 ms par angle), page web, gain auto, calibration auto, configurations nommées.
+16. **Pont ZR30** : envoi de la cible à la caméra.
+17. Rapports et objectifs.
 
 ## Notes pour un agent (Claude)
 
+- **Lire `CLAUDE.md` en premier** : banc, erreurs déjà rencontrées et leurs causes, mesures faites, détails de `web_scan` (RAM des ADAR1000, séquenceur, API HTTP). Puis `goals.md` pour la suite, et `rapports/` pour l'historique des essais.
+- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 70`.
+- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `GET|POST /api/configs`.
+- Ne pas laisser tourner de serveur ou de lab après un test : lancer, tester, arrêter. Un serveur oublié sur le Pi bloque la Pluto (`Device or resource busy`) ; `deploy.sh` l'arrête avant de relancer.
 - Un seul script à la fois doit parler au matériel : deux processus qui écrivent sur la Pluto ou le PLL faussent leurs mesures.
 - Avant tout diagnostic, lancer `python health_check.py`.
 - Le LO du Phaser vaut `my_phaser.frequency × 4`. Dans les labs ChirpSync, il vaut `output_freq + signal_freq + center_freq`. Ne jamais dépasser 12.55 GHz sur cette carte.
