@@ -3,6 +3,8 @@ __pycache__/
 .DS_Store
 # web_scan named configurations written at run time (see web_scan/configs.example.json)
 configs.json
+# web_scan server logs (diag.py), next to configs.json
+logs/
 # generated from the .md reports (large, embedded images)
 rapports/*.html
 # pixi environments

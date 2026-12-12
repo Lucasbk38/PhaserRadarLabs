@@ -73,6 +73,7 @@ sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
 import fmcw_core as core  # noqa: E402
+import diag  # noqa: E402  web_scan/diag.py: log file + watchdog
 
 # ============================================================================ settings
 TAPERS = {
@@ -261,6 +262,7 @@ class Hub:
         self.clients: list[queue.Queue] = []
         self.last: dict[str, str] = {}   # last config / status, replayed to a new client
         self.steps: dict[int, str] = {}  # last step of each angle, replayed too
+        self.info: dict[int, dict] = {}  # id(queue) -> {ip, t0, dropped} (diagnostics)
 
     def publish(self, event: str, data: dict) -> None:
         msg = f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
@@ -275,13 +277,16 @@ class Hub:
                 try:
                     q.put_nowait(msg)
                 except queue.Full:
+                    inf = self.info.get(id(q))
+                    if inf is not None:
+                        inf["dropped"] += 1  # this browser reads too slowly: its oldest event is lost
                     try:
                         q.get_nowait()
                         q.put_nowait(msg)
                     except (queue.Empty, queue.Full):
                         pass
 
-    def subscribe(self) -> queue.Queue:
+    def subscribe(self, ip: str = "?") -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=4000)
         with self.lock:
             for ev in ("config", "status"):
@@ -290,12 +295,14 @@ class Hub:
             for k in sorted(self.steps):
                 q.put_nowait(self.steps[k])
             self.clients.append(q)
+            self.info[id(q)] = {"ip": ip, "t0": time.monotonic(), "dropped": 0}
         return q
 
     def unsubscribe(self, q: queue.Queue) -> None:
         with self.lock:
             if q in self.clients:
                 self.clients.remove(q)
+            self.info.pop(id(q), None)
 
 
 # ============================================================================ scanner
@@ -472,6 +479,11 @@ class Scanner(threading.Thread):
         self.config_file = CONFIG_FILE
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
+        # --- diagnostics (read by diag.Watchdog)
+        self.hw_where: tuple[str, float] = ("démarrage", time.monotonic())  # what the hardware thread is doing, since when
+        self.proc_t = time.monotonic()  # last item finished by the processing thread
+        self.sweep_end_t = time.monotonic()  # last sweep finished
+        self.diag_stats: dict[str, Any] = {"n": 0, "rx_sum": 0.0, "rx_max": 0.0, "sweeps": 0, "sweep_s": None}
         self._apply_gains()
         self._build_grid()
 
@@ -830,11 +842,13 @@ class Scanner(threading.Thread):
         with self.lock:
             autocal, self.autocal_cmd = self.autocal_cmd, None
         if autocal is not None:
+            self._at("autocal")
             try:
                 self._run_autocal(*autocal)
             except Exception as e:  # noqa: BLE001  keep the radar running
                 self._status(f"calibration auto en échec : {e!r}")
         if settle:
+            self._at("test de fraîcheur")
             try:
                 self._run_settle_test()
             except Exception as e:  # noqa: BLE001  keep the radar running
@@ -948,14 +962,27 @@ class Scanner(threading.Thread):
         self.proc.start()
         try:
             while not self.stop_flag.is_set():
+                self._at("réglages")
                 self._apply_pending()
                 if self.settings["paused"]:
+                    self._at("pause")
                     time.sleep(0.05)
                     continue
                 self._step()
         except Exception as e:  # noqa: BLE001  report, then let main() clean up
+            import traceback
+
+            traceback.print_exc()
+            hint = ""
+            if isinstance(e, OSError) or "Errno" in repr(e) or "timed out" in repr(e).lower():
+                hint = " (Pluto déconnectée, iiod tombé, ou TDD qui bloque le DMA ? voir [USB]/[PLUTO]/[NOYAU])"
+            diag.log("MATERIEL", f"ERREUR FATALE dans « {self.hw_where[0]} » : {e!r}{hint}")
             self._status(f"ERREUR radar : {e!r}")
             raise
+
+    def _at(self, what: str) -> None:
+        """Diagnostics: the hardware thread enters a call that may block."""
+        self.hw_where = (what, time.monotonic())
 
     # ---------------------------------------------------------------- scan cycle (hardware thread)
     def _new_cycle(self) -> None:
@@ -1016,15 +1043,24 @@ class Scanner(threading.Thread):
             moved = i != self.loaded
             self.t_steer = 0.0
         if self.loaded != i:
+            self._at("pointage (Phaser)")
             self._goto(i)  # the beam was not pre-pointed (first step, stare, after a change of settings)
         t_steer = self.t_steer
         t1 = time.perf_counter()
+        self._at("sdr.rx (lecture Pluto)")
         for _ in range(int(s["settle_reads"]) if moved else 0):
             r.sdr.rx()  # this buffer may have started before the new beam was loaded
         bgs = self.bgs
         rec = bgs.recording and bgs.arr is not None
         raw = read_raw(r, BG_READS if rec else int(s["avg_reads"]))
         t2 = time.perf_counter()
+        t_rx = (t2 - t1) * 1e3
+        ds = self.diag_stats
+        ds["n"] += 1
+        ds["rx_sum"] += t_rx
+        ds["rx_max"] = max(ds["rx_max"], t_rx)
+        if t_rx > 1000:
+            diag.log("PLUTO", f"lecture lente : {t_rx:.0f} ms pour l'angle {i} (normal : < 100 ms)")
         item = {"kind": "step", "gen": self.gen, "gain_gen": self.gain_gen, "grid": self.grid, "s": dict(s),
                 "bg": bgs, "rec": rec, "i": i, "pass": pas, "stare": stare, "raw": raw,
                 "t_steer": t_steer, "t_rx": (t2 - t1) * 1e3}
@@ -1040,7 +1076,9 @@ class Scanner(threading.Thread):
                 self._new_cycle()
                 nxt = self.plan[0][0]
             if nxt is not None:
+                self._at("pointage (Phaser)")
                 self._goto(nxt)  # point the next angle immediately: the FFT is not waited for
+        self._at("file de traitement pleine")
         self._submit(item)
         if end is not None:
             self._finish_cycle(*end, new_cycle=False)
@@ -1059,8 +1097,11 @@ class Scanner(threading.Thread):
             "mode": mode, "n_coarse": int(n_coarse), "n_fine": int(n_fine)}})
         if new_cycle:
             self.plan = None
+        self.diag_stats["sweeps"] += 1
+        self.diag_stats["sweep_s"] = round(now - self.sweep_t0, 2)
         self._auto_gain()
         self.sweep_t0 = now
+        self.sweep_end_t = now
 
     # ---------------------------------------------------------------- processing thread
     def _proc_loop(self) -> None:
@@ -1084,6 +1125,7 @@ class Scanner(threading.Thread):
                 traceback.print_exc()
                 self._status(f"ERREUR traitement : {e!r}")
             finally:
+                self.proc_t = time.monotonic()
                 self.q.task_done()
 
     def _process(self, it: dict) -> None:
@@ -1269,6 +1311,8 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 self._json(scanner.configs())
             elif path == "/api/stream":
                 self._stream()
+            elif path == "/api/log":  # tail of the log file, readable from the Mac: http://phaser.local:8080/api/log
+                self._send(200, diag.tail().encode(), "text/plain; charset=utf-8")
             else:
                 self._send(404, b"not found", "text/plain")
 
@@ -1278,7 +1322,11 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
-            q = hub.subscribe()
+            ip = self.client_address[0]
+            q = hub.subscribe(ip)
+            t0 = time.monotonic()
+            why = "fermée par la page"
+            diag.log("CLIENT", f"page connectée : {ip} ({len(hub.clients)} au total)")
             try:
                 self.wfile.write(b"retry: 1000\n\n")
                 while True:
@@ -1292,12 +1340,19 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                             chunk.append(q.get_nowait())
                         except queue.Empty:
                             break
+                    tw = time.monotonic()
                     self.wfile.write("".join(chunk).encode())
                     self.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError, OSError):
-                pass
+                    dt = time.monotonic() - tw
+                    if dt > 1.0:  # the TCP send buffer was full: the network to this browser stalls
+                        diag.log("CLIENT", f"envoi vers {ip} bloqué {dt:.1f} s (Wi-Fi lent ou coupé entre le Pi et la page)")
+            except (BrokenPipeError, ConnectionResetError, OSError) as e:
+                why = type(e).__name__
             finally:
+                inf = hub.info.get(id(q), {})
                 hub.unsubscribe(q)
+                diag.log("CLIENT", f"page déconnectée : {ip} après {time.monotonic() - t0:.0f} s ({why}), "
+                         f"{inf.get('dropped', 0)} événements perdus")
 
         def do_POST(self) -> None:  # noqa: N802
             try:
@@ -1312,6 +1367,11 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 err = scanner.background(str(body.get("action")))
             elif self.path == "/api/settle_test":
                 err = scanner.settle_test()
+            elif self.path == "/api/clientlog":  # problems seen by the browser (app.js)
+                for ev in list(body.get("events") or [])[:200]:
+                    t = time.strftime("%H:%M:%S", time.localtime(float(ev.get("t", 0)) / 1000))
+                    diag.log("PAGE", f"{self.client_address[0]} à {t} : {str(ev.get('msg'))[:300]}")
+                err = None
             elif self.path == "/api/autocal":
                 err = scanner.autocal(body.get("min"), body.get("max"))
             elif self.path == "/api/configs":
@@ -1344,7 +1404,10 @@ def main() -> None:
     ap.add_argument("--run-for", type=float, default=0, help="stop by itself after this many seconds (tests)")
     ap.add_argument("--configs", default=str(CONFIG_FILE), help="named configurations file (JSON)")
     ap.add_argument("--phaser", default=None, help=f"Phaser URI (default ip:localhost on the Pi, else {rpi_ip})")
+    ap.add_argument("--logs", default=None, help="log directory (default: logs/ next to the configs file)")
     args = ap.parse_args()
+    log_file = diag.tee_logs(Path(args.logs) if args.logs else Path(args.configs).resolve().parent / "logs")
+    print(f"journal : {log_file}  (aussi sur http://<pi>:{args.port}/api/log)", flush=True)
 
     hub = Hub()
     fallback = None
@@ -1374,7 +1437,10 @@ def main() -> None:
     server = ThreadingHTTPServer(("0.0.0.0", args.port), make_handler(scanner, hub))
     server.daemon_threads = True
 
-    def shutdown(*_: Any) -> None:
+    def shutdown(signum: Any = None, *_: Any) -> None:
+        names = {signal.SIGINT: "SIGINT (Ctrl-C)", signal.SIGTERM: "SIGTERM (kill / deploy.sh relancé)",
+                 signal.SIGHUP: "SIGHUP : la session ssh de deploy.sh est COUPÉE (Wi-Fi ?) : le serveur s'arrête"}
+        diag.log("ARRET", names.get(signum, "fin de --run-for") if signum is not None else "fin de --run-for")
         scanner.stop_flag.set()
         threading.Thread(target=server.shutdown, daemon=True).start()
 
@@ -1382,6 +1448,7 @@ def main() -> None:
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGHUP, shutdown)  # ssh connection lost: still switch the beam RAM off
     scanner.start()
+    diag.Watchdog(scanner, hub, args.sdr, real_hw=not args.sim).start()
     if args.run_for > 0:
         threading.Timer(args.run_for, shutdown).start()
     host = socket.gethostname().removesuffix(".local") if hasattr(str, "removesuffix") else socket.gethostname()

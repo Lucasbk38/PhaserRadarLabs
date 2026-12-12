@@ -31,7 +31,7 @@ let settings = {};
 let steerMode = '--';
 let grid = new Float32Array(0);      // dB, NA x NR
 let curRec = [], prevRec = [];       // per angle: {pass, c:{r,db}|null, d:[{r,db}]}
-let passId = 0, lastAngle = null, sweepS = null;
+let passId = 0, lastAngle = null, sweepS = null, sweepInfo = null;   // sweepInfo: last 'sweep' event
 let status = { msg: '', background: false, recording_bg: false, paused: false };
 let uiMsg = '', uiMsgErr = false, uiMsgT = 0;
 let ema = { steer: null, rx: null, proc: null };
@@ -99,13 +99,17 @@ function resetData(c) {
   steerMode = c.steer_mode || '--';
   grid = new Float32Array(NA * NR); grid.fill(NaN);
   curRec = new Array(NA).fill(null); prevRec = new Array(NA).fill(null);
-  passId = 0; lastAngle = null; sweepS = null; topHits = [];
+  passId = 0; lastAngle = null; sweepS = null; sweepInfo = null; topHits = [];
   stepByAngle = new Array(NA).fill(null); lastStep = null; spHist = [];
   off.width = Math.max(1, NA); off.height = Math.max(1, NR);
   offCtx = off.getContext('2d');
   img = offCtx.createImageData(Math.max(1, NA), Math.max(1, NR));
   imgDirty = true;
-  if (c.settings) applySettings(c.settings);
+  if (c.settings || c.n_samples != null) {
+    const extra = {};
+    if (c.n_samples != null) extra.n_samples = c.n_samples;
+    applySettings(Object.assign(extra, c.settings || {}));
+  }
   requestRedraw();
 }
 
@@ -133,7 +137,7 @@ function onStep(s) {
   if (!cfg) return;
   const i = s.i | 0;
   if (i < 0 || i >= NA) return;
-  const rec = { pass: passId, c: s.closest || null, d: s.detections || [], p: (s.peaks || []).map(([r, db]) => ({ r, db })) };
+  const rec = { pass: passId, kind: s.pass || null, c: s.closest || null, d: s.detections || [], p: (s.peaks || []).map(([r, db]) => ({ r, db })) };
   const old = curRec[i];
   if (old && old.pass !== passId) prevRec[i] = old;
   curRec[i] = rec;
@@ -156,10 +160,12 @@ function setConn(state, text) {
 }
 function parse(ev) { try { return JSON.parse(ev.data); } catch (e) { return null; } }
 function dispatch(type, d) {
+  lastEvtT = performance.now();
   if (!d) return;
   if (type === 'config') resetData(d);
   else if (type === 'step') onStep(d);
-  else if (type === 'sweep') { sweepS = d.sweep_s; passId++; }
+  else if (type === 'sweep') { sweepS = d.sweep_s; sweepInfo = d; passId++; }
+  else if (type === 'settle_test') onSettleTest(d);
   else if (type === 'status') {
     status = Object.assign(status, d); updatePause();
     // the auto gain moves rx_gain without a config event: follow it
@@ -167,17 +173,93 @@ function dispatch(type, d) {
     if (d.auto_gain != null) $('gAuto').checked = !!d.auto_gain;
   }
 }
+// ---------- client diagnostics: the page reports its own problems to the server log ----------
+const clogQ = [];
+let clogBusy = false;
+function clog(msg) {
+  console.warn('[diag]', msg);
+  clogQ.push({ t: Date.now(), msg });
+  if (clogQ.length > 200) clogQ.splice(0, clogQ.length - 200);
+}
+async function clogFlush() {
+  if (clogBusy || !clogQ.length) return;
+  clogBusy = true;
+  const batch = clogQ.splice(0);
+  try {
+    const r = await fetch('/api/clientlog', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events: batch }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  } catch (e) {
+    // network down: put the events back in front (oldest dropped if over the cap)
+    clogQ.unshift(...batch);
+    if (clogQ.length > 200) clogQ.splice(0, clogQ.length - 200);
+  }
+  clogBusy = false;
+}
+setInterval(clogFlush, 2000);
+window.addEventListener('pagehide', () => {
+  if (!clogQ.length || !navigator.sendBeacon) return;
+  try { navigator.sendBeacon('/api/clientlog', new Blob([JSON.stringify({ events: clogQ.splice(0) })], { type: 'application/json' })); } catch (e) {}
+});
+clog('page ouverte, ' + navigator.userAgent.slice(0, 80));
+document.addEventListener('visibilitychange', () => clog(document.hidden ? 'onglet caché' : 'onglet visible'));
+
+// stream health: any SSE event refreshes lastEvtT (see dispatch)
+let lastEvtT = performance.now(), streamStale = false, staleSince = 0, outageT = null, reconnects = 0;
+setInterval(() => {
+  const age = (performance.now() - lastEvtT) / 1000;
+  const open = es && es.readyState === 1;
+  if (age > 3 && (connState === 'on' || streamStale)) {
+    staleSince = age;
+    if (!streamStale) { streamStale = true; clog('plus aucune donnée du serveur depuis ' + age.toFixed(1) + ' s (réseau Wi-Fi ou serveur bloqué)'); }
+    if (open) setConn('off', 'pas de données depuis ' + Math.round(age) + ' s');
+  } else if (age <= 3 && streamStale) {
+    streamStale = false;
+    clog('données revenues après ' + Math.round(staleSince) + ' s');
+    if (open) setConn('on', 'connecté');
+  }
+}, 1000);
+
+// long tasks (main thread blocked), at most one message per 10 s
+try {
+  if (window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) {
+    let ltLast = 0, ltSkipped = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        if (e.duration <= 300) continue;
+        const now = performance.now();
+        if (now - ltLast < 10000) { ltSkipped++; continue; }
+        clog('page bloquée ' + Math.round(e.duration) + ' ms (rendu trop lourd ?)' + (ltSkipped ? ' [+' + ltSkipped + ' autres depuis le dernier message]' : ''));
+        ltLast = now; ltSkipped = 0;
+      }
+    }).observe({ entryTypes: ['longtask'] });
+  }
+} catch (e) {}
+
+// JS heap growth (leak hint): report only when it grew by more than 50 MB
+if (performance.memory) {
+  let memLast = performance.memory.usedJSHeapSize / 1048576;
+  setInterval(() => {
+    const mb = performance.memory.usedJSHeapSize / 1048576;
+    if (mb - memLast > 50) { clog('mémoire JS ' + Math.round(mb) + ' Mo'); memLast = mb; }
+  }, 30000);
+}
+
 function connect() {
   clearTimeout(reconnectTimer);
   if (es) { try { es.close(); } catch (e) {} }
   setConn('wait', 'connexion...');
   es = new EventSource('/api/stream');
-  es.onopen = () => setConn('on', 'connecté');
+  es.onopen = () => {
+    lastEvtT = performance.now();
+    setConn('on', 'connecté');
+    if (outageT != null) { reconnects++; clog('flux SSE reconnecté après ' + ((performance.now() - outageT) / 1000).toFixed(1) + ' s (reconnexion n°' + reconnects + ')'); outageT = null; }
+  };
   es.onerror = () => {
+    if (outageT == null) { outageT = performance.now(); clog('flux SSE coupé (readyState=' + es.readyState + '), reconnexion'); }
     setConn('off', 'déconnecté, reconnexion...');
     if (es.readyState === 2) reconnectTimer = setTimeout(connect, 2000);  // CLOSED: retry by hand
   };
-  ['config', 'step', 'sweep', 'status'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
+  ['config', 'step', 'sweep', 'status', 'settle_test', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
   es.onmessage = (ev) => { const d = parse(ev); if (d && d.type) dispatch(d.type, d); };
 }
 
@@ -195,7 +277,9 @@ const MAP = [['sStart', 'scan_start'], ['sStop', 'scan_stop'], ['sStep', 'scan_s
              ['sMin', 'min_range'], ['sSettle', 'settle_reads'], ['bw', 'bw_mhz'],
              ['cBias', 'cfar_bias'], ['cGuard', 'cfar_guard'], ['cRef', 'cfar_ref'],
              ['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain'], ['spStareAng', 'stare_angle'],
-             ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads']];
+             ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads'],
+             ['sNSamples', 'n_samples'], ['sScanMode', 'scan_mode'], ['sCoarse', 'coarse_step']];
+function updateCoarseEnabled() { $('sCoarse').disabled = $('sScanMode').value !== 'adaptive'; }
 function applySettings(s) {
   settings = Object.assign(settings, s);
   const act = document.activeElement;
@@ -215,7 +299,7 @@ function applySettings(s) {
   if (s.stare != null) $('spStare').checked = !!s.stare;
   if (s.auto_gain != null) $('gAuto').checked = !!s.auto_gain;
   if (s.paused != null) status.paused = !!s.paused;
-  syncOutputs(); updatePause();
+  updateCoarseEnabled(); syncOutputs(); updatePause();
 }
 function syncOutputs() {
   $('bwVal').textContent = $('bw').value; $('cBiasV').textContent = $('cBias').value;
@@ -256,6 +340,16 @@ function bindControls() {
   $('btnApply').onclick = () => post('/api/settings', {
     scan_start: num('sStart'), scan_stop: num('sStop'), scan_step: num('sStep'),
     max_range: num('sMax'), min_range: num('sMin'), settle_reads: Math.round(num('sSettle')) });
+  $('sNSamples').onchange = () => post('/api/settings', { n_samples: Math.round(num('sNSamples')) });
+  $('sScanMode').onchange = () => {
+    settings.scan_mode = $('sScanMode').value; updateCoarseEnabled(); requestRedraw();
+    post('/api/settings', { scan_mode: $('sScanMode').value });
+  };
+  $('sCoarse').onchange = () => { const v = num('sCoarse'); if (v > 0) post('/api/settings', { coarse_step: v }); };
+  $('btnSettle').onclick = () => {
+    setSettleRes('test en cours...', null); showMsg('test du tampon écarté en cours...');
+    post('/api/settle_test', {}).then((j) => { if (!j.ok) setSettleRes('', null); });
+  };
   $('sTaper').onchange = () => post('/api/settings', { taper: $('sTaper').value });
   // max range slider: follows while dragging, sent on release (rebuilds the grid and the beam table)
   $('sMaxR').oninput = () => { $('sMaxRV').textContent = $('sMaxR').value; $('sMax').value = $('sMaxR').value; };
@@ -310,6 +404,16 @@ function bindControls() {
   opts.lo = num('bLo'); opts.hi = num('bHi');
   syncOutputs(); drawColorBar();
 }
+// result of POST /api/settle_test (SSE 'settle_test': {fresh, text, details})
+function setSettleRes(text, fresh) {
+  const e = $('settleRes'); e.textContent = text;
+  e.className = 'note' + (fresh === true ? ' on' : (fresh === false ? ' rec' : ''));
+}
+function onSettleTest(d) {
+  const t = d.text || (d.fresh === true ? 'tampon frais' : d.fresh === false ? 'tampon périmé' : 'test non concluant');
+  setSettleRes(t, d.fresh == null ? null : !!d.fresh);
+  showMsg(t, false);
+}
 function drawColorBar() {
   const c = $('cbar'), x = c.getContext('2d');
   for (let k = 0; k < c.width; k++) { x.fillStyle = lutB.css[Math.round(k / (c.width - 1) * 255)]; x.fillRect(k, 0, 1, c.height); }
@@ -321,6 +425,12 @@ function updateInfo() {
   $('iMode').textContent = steerMode;
   $('iNA').textContent = NA || '--';
   $('iSweep').textContent = sweepS == null ? '--' : sweepS.toFixed(2) + ' s';
+  let cy = '--';
+  if (sweepInfo) {
+    if (sweepInfo.mode === 'adaptive' && sweepInfo.n_coarse != null) cy = sweepInfo.n_coarse + ' gros + ' + (sweepInfo.n_fine != null ? sweepInfo.n_fine : '?') + ' fins';
+    else if (sweepInfo.n_angles != null) cy = sweepInfo.n_angles + ' pas';
+  }
+  $('iCycle').textContent = cy;
   $('iSteer').textContent = fmt(ema.steer, 1); $('iRx').textContent = fmt(ema.rx, 1); $('iProc').textContent = fmt(ema.proc, 1);
   $('iBg').textContent = status.recording_bg ? 'enregistrement...' : (status.background ? 'oui' : 'non');
   const bs = $('bgState');
@@ -340,6 +450,14 @@ setInterval(updateInfo, 250);
 function niceStep(raw, cands) { for (const c of cands) if (c >= raw) return c; return cands[cands.length - 1]; }
 const RAD = Math.PI / 180;
 const FONT = '10px ui-monospace,Menlo,Consolas,monospace';
+// Angle convention: > 0 = LEFT (counter-clockwise seen from above), < 0 = right, 0 = straight ahead.
+const STALE_A = 0.38;                 // alpha of angles not visited in the last cycle (adaptive mode)
+function adaptiveOn() { return (settings.scan_mode || (sweepInfo && sweepInfo.mode) || 'full') === 'adaptive'; }
+// adaptive: an angle whose last visit is older than the previous cycle keeps its value but is shown faded
+function isStale(i) { const r = curRec[i]; return !!r && adaptiveOn() && r.pass < passId - 1; }
+function signed(a, d) { const t = (Math.round(a * 100) / 100).toFixed(d == null ? 0 : d); return a > 0 ? '+' + t : t; }
+function sideTxt(a) { return a > 0.05 ? ' (gauche)' : (a < -0.05 ? ' (droite)' : ''); }
+function passTxt(k) { return k === 'coarse' ? 'passe grossière' : (k === 'fine' ? 'passe fine' : ''); }
 
 // ---------- top view ----------
 function drawTop() {
@@ -362,7 +480,7 @@ function drawTop() {
   const scale = Math.min((W - 2 * mL) / (2 * halfx), (H - mT - mB) / Math.max(ymax - ymin, 1e-6));
   const ox = W / 2, oy = H - mB + ymin * scale, sx = opts.mirror ? -1 : 1;
   topGeom = { ox, oy, scale, sx };
-  const px = (r, th) => ox + sx * r * Math.sin(th * RAD) * scale;
+  const px = (r, th) => ox - sx * r * Math.sin(th * RAD) * scale;   // th > 0 drawn to the LEFT
   const py = (r, th) => oy - r * Math.cos(th * RAD) * scale;
 
   c.lineWidth = 1; c.font = FONT;
@@ -372,13 +490,13 @@ function drawTop() {
     for (let a = a0; a <= a1 + 0.001; a += 1) { const x = px(r, a), y = py(r, a); if (a === a0) c.moveTo(x, y); else c.lineTo(x, y); }
     c.stroke();
     c.fillStyle = '#7d8a98'; c.textAlign = sx > 0 ? 'left' : 'right'; c.textBaseline = 'middle';
-    c.fillText(r.toFixed(0) + ' m', px(r, a1) + 6 * sx, py(r, a1));
+    c.fillText(r.toFixed(0) + ' m', px(r, a0) + 6 * sx, py(r, a0));
   }
   // spokes every 30 deg
   c.strokeStyle = '#1d2630'; c.fillStyle = '#566472'; c.textAlign = 'center'; c.textBaseline = 'bottom';
   for (let a = Math.ceil(a0 / 30) * 30; a <= a1 + 1e-6; a += 30) {
     c.beginPath(); c.moveTo(ox, oy); c.lineTo(px(R, a), py(R, a)); c.stroke();
-    c.fillText(a + '°', px(R * 1.0, a) + 0, py(R, a) - 4);
+    c.fillText(signed(a) + '°', px(R * 1.0, a) + 0, py(R, a) - 4);
   }
   // sector edges
   c.strokeStyle = '#4a5b6c'; c.beginPath();
@@ -408,6 +526,7 @@ function drawTop() {
   // every CFAR peak of the current sweep, coloured by level
   for (let i = 0; i < NA; i++) {
     const rec = curRec[i]; if (!rec) continue;
+    c.globalAlpha = isStale(i) ? STALE_A : 1;
     for (const d of pointsOf(rec)) {
       if (d.r > R) continue;
       const x = px(d.r, angles[i]), y = py(d.r, angles[i]);
@@ -416,15 +535,18 @@ function drawTop() {
       topHits.push({ x, y, i, r: d.r, db: d.db, kind: 'pic' });
     }
   }
+  c.globalAlpha = 1;
   // closest point per angle
   c.strokeStyle = 'rgba(0,0,0,0.6)';
   for (let i = 0; i < NA; i++) {
     const rec = curRec[i]; if (!rec || !rec.c) continue;
+    c.globalAlpha = isStale(i) ? STALE_A : 1;
     const x = px(rec.c.r, angles[i]), y = py(rec.c.r, angles[i]);
     c.fillStyle = LUT_V.css[colorIndex(rec.c.db)];
     c.beginPath(); c.arc(x, y, 5, 0, 6.2832); c.fill(); c.stroke();
     topHits.push({ x, y, i, r: rec.c.r, db: rec.c.db, kind: 'plus proche' });
   }
+  c.globalAlpha = 1;
   // current beam
   if (lastAngle != null) {
     c.strokeStyle = '#ff3b3b'; c.lineWidth = 1.5; c.beginPath();
@@ -443,6 +565,8 @@ function drawTop() {
     c.strokeStyle = '#e0a030'; c.strokeRect(W - tw - 21.5, 6.5, tw + 13, 19);
     c.fillStyle = '#ffd9a0'; c.fillText(t, W - 15, 10); c.font = FONT;
   }
+  c.font = FONT; c.fillStyle = '#566472'; c.textAlign = 'right'; c.textBaseline = 'bottom';
+  c.fillText('angle + = gauche' + (adaptiveOn() ? ' · estompé = non visité' : ''), W - 8, H - 6);
   // radar marker
   c.fillStyle = '#3fb6c9'; c.beginPath(); c.arc(ox, oy, 4, 0, 6.2832); c.fill();
 }
@@ -460,16 +584,26 @@ function drawB() {
   const R = maxRange || ranges[NR - 1], a0 = angles[0] - aStep / 2, span = NA * aStep;
   const dr = NR > 1 ? (ranges[NR - 1] - ranges[0]) / (NR - 1) : 1;
   bGeom = { ML, MT, pw, ph, R, a0, span, dr };
-  const xOf = (a) => { let u = (a - a0) / span; if (opts.mirror) u = 1 - u; return ML + u * pw; };
+  // positive angles on the LEFT of the screen (reversed axis); 'mirror' restores the left-to-right order
+  const flip = !opts.mirror;
+  const xOf = (a) => { let u = (a - a0) / span; if (flip) u = 1 - u; return ML + u * pw; };
   const yOf = (r) => MT + ph - r / R * ph;
   c.fillStyle = '#0d1116'; c.fillRect(ML, MT, pw, ph);
   // image (clipped to plot)
   c.save(); c.beginPath(); c.rect(ML, MT, pw, ph); c.clip();
   c.imageSmoothingEnabled = false;
   const yTop = yOf(ranges[NR - 1] + dr / 2), yBot = yOf(ranges[0] - dr / 2);
-  if (opts.mirror) { c.translate(ML + pw, 0); c.scale(-1, 1); c.drawImage(off, 0, yTop, pw, yBot - yTop); }
+  if (flip) { c.translate(ML + pw, 0); c.scale(-1, 1); c.drawImage(off, 0, yTop, pw, yBot - yTop); }
   else c.drawImage(off, ML, yTop, pw, yBot - yTop);
   c.restore();
+  const adaptive = adaptiveOn(), cw = pw / NA;
+  if (adaptive) {   // fade the columns not visited in the last cycle
+    c.fillStyle = 'rgba(8,10,13,0.55)';
+    for (let i = 0; i < NA; i++) {
+      if (!isStale(i)) continue;
+      c.fillRect(xOf(angles[i]) - cw / 2 - 0.3, MT, cw + 0.6, ph);
+    }
+  }
   // min range line
   if (minRange > 0) {
     c.strokeStyle = 'rgba(224,160,48,0.5)'; c.setLineDash([3, 3]); c.beginPath();
@@ -479,16 +613,27 @@ function drawB() {
   c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1;
   for (let i = 0; i < NA; i++) {
     const rec = curRec[i]; if (!rec) continue;
+    c.globalAlpha = isStale(i) ? STALE_A : 1;
     for (const d of pointsOf(rec)) {
       if (d.r > R) continue;
       c.beginPath(); c.arc(xOf(angles[i]), yOf(d.r), 2.2, 0, 6.2832); c.stroke();
     }
   }
+  c.globalAlpha = 1;
   // closest points
   c.fillStyle = '#ff3b3b';
   for (let i = 0; i < NA; i++) {
     const rec = curRec[i]; if (!rec || !rec.c || rec.c.r > R) continue;
+    c.globalAlpha = isStale(i) ? STALE_A : 1;
     c.beginPath(); c.arc(xOf(angles[i]), yOf(rec.c.r), 2.5, 0, 6.2832); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (adaptive) {   // pass of the last visit of each angle: blue = coarse, orange = fine
+    for (let i = 0; i < NA; i++) {
+      const rec = curRec[i]; if (!rec || !rec.kind || isStale(i)) continue;
+      c.fillStyle = rec.kind === 'fine' ? '#ffb03b' : '#6fa8ff';
+      c.fillRect(xOf(angles[i]) - cw / 2, MT + ph - 4, Math.max(1, cw), 4);
+    }
   }
   if (spOpen && selAngle != null && !stareOn()) {
     c.strokeStyle = '#3fb6c9'; c.setLineDash([4, 3]); c.beginPath();
@@ -506,9 +651,13 @@ function drawB() {
   c.textAlign = 'center'; c.textBaseline = 'top';
   for (let a = Math.ceil(a0 / aStepT) * aStepT; a <= a0 + span + 1e-6; a += aStepT) {
     const x = xOf(a); c.beginPath(); c.moveTo(x, MT + ph); c.lineTo(x, MT + ph + 4); c.stroke();
-    c.fillText(String(Math.round(a * 100) / 100), x, MT + ph + 6);
+    c.fillText(signed(a, 0).replace(/\.0+$/, ''), x, MT + ph + 6);
   }
-  c.fillText('angle (°)', ML + pw / 2, MT + ph + 19);
+  c.fillText('angle (°)   + = gauche', ML + pw / 2, MT + ph + 19);
+  if (adaptive) {
+    c.textAlign = 'right'; c.textBaseline = 'top'; c.fillStyle = '#9aa7b5';
+    c.fillText('adaptatif : bleu = grossier, orange = fin, estompé = non visité', ML + pw, 6);
+  }
   const rStepT = niceStep(R / Math.max(1, ph / 26), [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50]);
   c.textAlign = 'right'; c.textBaseline = 'middle';
   for (let r = 0; r <= R + 1e-6; r += rStepT) {
@@ -533,19 +682,20 @@ cvTop.addEventListener('mousemove', (ev) => {
   for (const h of topHits) { const d = (h.x - mx) ** 2 + (h.y - my) ** 2; if (d < bd) { bd = d; best = h; } }
   if (!best) { tip.hidden = true; return; }
   const n = pointsOf(curRec[best.i]).length;
-  showTip(ev, best.kind + '\nangle ' + angles[best.i].toFixed(1) + '°\nr     ' + best.r.toFixed(2) + ' m\nniveau ' + best.db.toFixed(1) + ' dB' + (n ? '\npics à cet angle : ' + n : ''));
+  const kd = curRec[best.i] ? passTxt(curRec[best.i].kind) : '';
+  showTip(ev, best.kind + (isStale(best.i) ? ' (non visité ce cycle)' : '') + (kd ? ' · ' + kd : '') + '\nangle ' + signed(angles[best.i], 1) + '°' + sideTxt(angles[best.i]) + '\nr     ' + best.r.toFixed(2) + ' m\nniveau ' + best.db.toFixed(1) + ' dB' + (n ? '\npics à cet angle : ' + n : ''));
 });
 cvTop.addEventListener('mouseleave', () => { tip.hidden = true; });
 cvB.addEventListener('mousemove', (ev) => {
   if (!bGeom || !cfg) { tip.hidden = true; return; }
   const g = bGeom, rc = cvB.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
   if (mx < g.ML || mx > g.ML + g.pw || my < g.MT || my > g.MT + g.ph) { tip.hidden = true; return; }
-  let u = (mx - g.ML) / g.pw; if (opts.mirror) u = 1 - u;
+  let u = (mx - g.ML) / g.pw; if (!opts.mirror) u = 1 - u;
   const ia = Math.min(NA - 1, Math.max(0, Math.floor(u * NA)));
   const r = (g.MT + g.ph - my) / g.ph * g.R;
   const k = Math.round((r - ranges[0]) / g.dr);
   let db = NaN; if (k >= 0 && k < NR) db = grid[ia * NR + k];
-  showTip(ev, 'angle ' + angles[ia].toFixed(1) + '°\nr     ' + r.toFixed(2) + ' m\nniveau ' + (db === db ? db.toFixed(1) + ' dB' : '--'));
+  showTip(ev, 'angle ' + signed(angles[ia], 1) + '°' + sideTxt(angles[ia]) + (isStale(ia) ? ' (non visité ce cycle)' : '') + '\nr     ' + r.toFixed(2) + ' m\nniveau ' + (db === db ? db.toFixed(1) + ' dB' : '--'));
 });
 cvB.addEventListener('mouseleave', () => { tip.hidden = true; });
 
@@ -799,7 +949,7 @@ spCv.addEventListener('mouseleave', () => { spMouse = null; tip.hidden = true; r
 cvTop.addEventListener('click', (ev) => {
   if (!topGeom || !cfg) return;
   const rc = cvTop.getBoundingClientRect(), g = topGeom;
-  const dx = (ev.clientX - rc.left - g.ox) * g.sx / g.scale, dy = (g.oy - (ev.clientY - rc.top)) / g.scale;
+  const dx = -(ev.clientX - rc.left - g.ox) * g.sx / g.scale, dy = (g.oy - (ev.clientY - rc.top)) / g.scale;
   if (dx * dx + dy * dy < 1e-4) return;
   pickAngle(Math.atan2(dx, dy) / RAD);
 });
@@ -807,7 +957,7 @@ cvB.addEventListener('click', (ev) => {
   if (!bGeom || !cfg) return;
   const g = bGeom, rc = cvB.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
   if (mx < g.ML || mx > g.ML + g.pw || my < g.MT || my > g.MT + g.ph) return;
-  let u = (mx - g.ML) / g.pw; if (opts.mirror) u = 1 - u;
+  let u = (mx - g.ML) / g.pw; if (!opts.mirror) u = 1 - u;
   pickAngle(angles[Math.min(NA - 1, Math.max(0, Math.floor(u * NA)))]);
 });
 
