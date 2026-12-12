@@ -1,0 +1,24 @@
+[workspace]
+authors = ["Marceau Jules <jules.marceau@student-cs.fr>"]
+channels = ["conda-forge"]
+name = "PhaserRadarLabs"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=2.4.6,<3"
+scipy = ">=1.17.1,<2"
+matplotlib = ">=3.11.2,<4"
+pyqtgraph = ">=0.14.0,<0.15"
+pyqt = ">=5.15.11,<6"
+libiio = ">=1.0.0,<2"
+pylibiio = ">=1.0.0,<2"
+
+[pypi-dependencies]
+pyadi-iio = ">=0.0.21, <0.0.22"
+
+[activation.env]
+PYQTGRAPH_QT_LIB = "PyQt5"
