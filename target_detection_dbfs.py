@@ -51,5 +51,3 @@ def cfar(X_k, num_guard_cells, num_ref_cells, bias=1, cfar_method='average',
         return cfar_values, targets_only, noise_variance
     else:
         return cfar_values, targets_only
-    
-    

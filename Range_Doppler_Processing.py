@@ -179,7 +179,3 @@ try:
             i=int((i+1) % len(all_data))
 except KeyboardInterrupt:  # press ctrl-c to stop the loop
     pass
-
-
-
-
