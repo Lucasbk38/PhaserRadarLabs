@@ -307,6 +307,14 @@ Où tourne le serveur :
 - Radar supposé au même endroit que la caméra. Plage caméra θ 0…115°, au-delà rien n'est envoyé.
 - PC cible par défaut : `FOND015.local` (résolu une fois au démarrage puis toutes les 30 s, car il est en DHCP). `--pc` accepte un nom ou une IP. Adresses actuelles : section 3.2.
 
+**Fin de balayage** (demande de Lucas du 2026-12-13, spec `rapports/fin-balayage-spec.md`, implémentation `rapports/fin-balayage-impl.md`, `rapports/ui-pont-impl.md`) : case « Fin de balayage » (`fin_balayage`, décochée par défaut) et réglages `fb_*` repliés dessous.
+- Au marqueur de fin de cycle : regroupement des détections par distance (`fb_rtol`), marquage des fantômes (flanc et lobes `lobeN`, fenêtres ±`fb_win` en sin θ calculées sur le diagramme de la pondération active, borne `fb_bound` + `fb_margin`), angle fin par parabole en sin θ (`fb_method` 1.67 = médiane des lectures + poids, 1.5 forcée si une lecture), garde-fou `fb_guard` pas, choix avec porte de piste (`fb_gate_m`, `fb_gate_deg`, `fb_keep_db`). Événement SSE `cibles` (rejoué), page : fantômes grisés, sources entourées, cible choisie marquée, avertissement si la pondération n'est pas Uniforme. En mode visée, recentrage sur la source choisie.
+- Le pont suit `sources[choix]` quand la case est cochée (lue via `/api/config` toutes les 2 s), rien si `choix` est null, renvoi à 5 Hz jusqu'à `--cibles-age` (6 s) ou `--cibles-miss` balayages sans choix ; case décochée : Tracker comme avant.
+- Config « drone uniforme » (= « drone » + Uniforme + fin_balayage) dans `configs.example.json` ; absente du `configs.json` du Pi tant qu'elle n'est pas enregistrée depuis la page.
+- Simulation (`web_scan/tests/t_fin.py`, 102/104) : garde-fou ±1 pas (spec) → erreur moyenne 1,07°, p95 3,3° ; ±2 pas → 0,32° / 0,61° (les 2 échecs). `fb_win` 0,07 laisse des trous entre lobes (fantômes non marqués à fort SNR), 0,2 les marque tous. Non validé sur le matériel.
+
+**Élévation caméra par YOLO** (demande de Lucas du 2026-12-13, `rapports/camera-elevation-impl.md`) : `web_scan/zr30_elevation.py`, branché par `zr30_video.py` sur `detection.py` du paquet sans le modifier. **YOLO ne règle que le tangage et le zoom ; l'azimut vient toujours du radar.** Modes `radar` (défaut, inchangé), `yolo` (recherche depuis 0° jusqu'à `elev_max` puis aller-retour ; saut d'azimut > `saut_az` 20° → reprise à 0° ; suivi vertical + zoom max avec le drone entier ; perte → zoom de recherche, recherche autour puis toute la plage), `fixe` (élévation imposée). `POST /commande` (port 8090, relais `POST /video/commande` du Pi) et bloc `elevation` de `/etat` ; panneau caméra de la page. Options `--cam-args "--elevation-mode yolo --elev-max 60 --saut-az 20"`. À vérifier d'abord sur un objet fixe : signe de l'écart vertical en montage inversé. Tests : `web_scan/tests/t_elev.py`, `t_video.py`.
+
 **RAM de faisceaux des ADAR1000** (mesuré sur notre carte le 2026-12-12, avec le niveau reçu et non la relecture des registres) :
 - `beam_pos_save` = `"k, atten, gain, phase"` : atten vaut 1 quand l'atténuateur est contourné (gain > 0). **La phase doit avoir 6 décimales**, car le driver lit `%d.%d` en micro-degrés. Il y a 121 positions (0…120).
 - `beam_mem_enable` = 1 bascule sur la RAM.
@@ -318,7 +326,7 @@ Où tourne le serveur :
   - Réarmer (enable 0 puis 1) remet l'index à `start`.
 - Les profils sont identiques au pointage SPI (corrélation 0.97–0.99, écart de puissance médian 0.1 dB).
 - **Si la RAM reste active, les labs qui pointent en SPI sont ignorés sans aucune erreur.**
-- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`, `ping`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `/api/settle_test`, `/api/clientlog`, `GET /api/log`, `GET|POST /api/configs`.
+- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `cibles`, `autocal`, `status`, `ping`), `POST /video/commande`, `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `/api/settle_test`, `/api/clientlog`, `GET /api/log`, `GET|POST /api/configs`.
 
 ## 9. Mesures de référence
 
