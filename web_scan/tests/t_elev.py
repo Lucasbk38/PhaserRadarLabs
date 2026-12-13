@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests de zr30_elevation.py sans caméra (numpy seulement, pas de cv2/onnx). Lancer : python3 t_elev.py"""
-import math, os, sys, types, json
+import math, os, sys, types, json, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np   # noqa: F401  (demandé : numpy seul)
 import zr30_elevation as ze
@@ -378,6 +378,11 @@ class Orig:
         self.c.set_angles(k["lacet"], k["tangage"])
         self.c.zoom_abs(4.0)
         self.zoom_envoye = 4.0
+        self.nb += 1                      # comme le paquet : la consigne publiée remplace la précédente
+        k.update(r=r, num=self.nb)
+        with self._lock:
+            self.consigne = k
+        self.nouvelle.set()
         return k
 
     def _journal(self, k):
@@ -446,5 +451,71 @@ pil.commande({"mode": "radar"})
 cl.appels.clear(); ctrl_t.jour.clear()
 ctrl_t.viser(60.0, 80.0, 12.0)
 check(ctrl_t.jour == ["orig"] and ctrl_t.zoom_envoye == 4.0, "retour au mode radar à chaud : comportement d'origine")
+
+# 11. sans radar : consigne d'attente (vidéo) et mode fixe -----------------------------------------------------------
+def neuf(yaw=7.0, pitch=2.0, lim=(-90.0, 25.0)):
+    h = Horloge()
+    c = FauxClient(h, lim)
+    c.state.update(yaw=yaw, pitch=pitch)
+    return h, c, det.AsservissementRadar(c, args)
+
+hor, cl, a1 = neuf()
+k = a1.consigne
+check(k is not None and a1.nouvelle.is_set() and cl.appels == [] and cl.zooms == [],
+      "sans radar : consigne d'attente créée au lancement, aucun set_angles ni zoom")
+check(k["lacet"] == 7.0 and k["tangage"] == 2.0 and k["zoom"] == 1.0 and k["num"] == 0 and k["phi_deg"] is None
+      and k["r"] != k["r"], "consigne d'attente = attitude actuelle (7°, 2°, 1x), r = nan")
+a1.elev.horloge = hor
+a1.viser(60.0, 80.0, 12.0)
+check(a1.consigne["num"] == 1 and a1.consigne["r"] == 60.0 and a1.consigne["lacet"] == 12.0 and cl.appels[-1][1] == 12.0,
+      "le premier message radar remplace la consigne d'attente et reprend la main")
+# attitude inconnue : rien n'est créé ni envoyé, la consigne apparaît dès que l'attitude est lue
+ze.ATTENTE_PERIODE = 0.01
+hor, cl, a2 = neuf(yaw=None, pitch=None)
+time.sleep(0.1)
+check(a2.consigne is None and cl.appels == [] and cl.zooms == [], "attitude inconnue : pas de consigne, aucun ordre")
+cl.state.update(yaw=None, pitch=5.0)
+time.sleep(0.1)
+check(a2.consigne is None, "lacet encore inconnu : toujours pas de consigne")
+cl.state.update(yaw=-30.0, pitch=5.0)
+for _ in range(100):
+    if a2.consigne is not None:
+        break
+    time.sleep(0.01)
+check(a2.consigne is not None and a2.consigne["lacet"] == -30.0 and a2.consigne["tangage"] == 5.0 and cl.appels == [],
+      "attitude lue plus tard : consigne d'attente créée, toujours aucun ordre")
+# un message radar arrivé avant la lecture de l'attitude n'est pas écrasé par la consigne d'attente
+hor, cl, a3 = neuf(yaw=None, pitch=None)
+a3.elev.horloge = hor
+cl.state.update(yaw=0.0, pitch=0.0)
+a3.viser(60.0, 80.0, 12.0)
+time.sleep(0.1)
+check(a3.consigne["num"] == 1 and a3.consigne["r"] == 60.0, "la consigne d'attente n'écrase pas une consigne radar")
+
+# fixe sans radar : appliqué sur POST /commande avec le lacet actuel
+hor, cl, a4 = neuf(yaw=7.0, pitch=2.0)
+pil4 = pil                       # le pilote branché par installer() : ses réglages sont ceux du contrôleur
+code, rep = pil4.commande({"mode": "fixe", "elevation": 10})
+check(code == 200 and cl.appels == [(hor.t, 7.0, 10.0)] and cl.zooms == [] and "attente" not in rep,
+      "fixe sans radar : set_angles(lacet actuel 7°, 10°), aucun zoom, pas d'attente")
+code, rep = pil4.commande({"elevation": 40})
+check(cl.appels[-1][1:] == (7.0, 25.0) and cl.zooms == [], "fixe sans radar : tangage borné par limites_tangage (40° -> 25°)")
+# attitude inconnue : rien d'envoyé et l'état le dit
+hor, cl, a5 = neuf(yaw=None, pitch=None)
+pil5 = pil
+code, rep = pil5.commande({"mode": "fixe", "elevation": 10})
+check(code == 200 and cl.appels == [] and rep["etat"] == "fixe" and rep["attente"] == "attitude caméra inconnue",
+      "fixe, attitude inconnue : aucun ordre, etat fixe + attente")
+check(pil5.etat()["attente"] == "attitude caméra inconnue", "/etat porte aussi l'attente")
+cl.state.update(yaw=3.0, pitch=0.0)
+code, rep = pil5.commande({"elevation": 12})
+check(cl.appels[-1][1:] == (3.0, 12.0) and "attente" not in rep, "attitude lue : appliqué, plus d'attente")
+pil6 = ze.Pilote(); pil6.commande({"mode": "fixe"})
+check(pil6.etat()["attente"] == "attitude caméra inconnue", "fixe avant la caméra : attente signalée")
+# yolo sans radar : inchangé (rien d'envoyé)
+hor, cl, a7 = neuf()
+pil.commande({"mode": "yolo"})
+check(cl.appels == [], "yolo sans radar : rien envoyé")
+pil.commande({"mode": "radar"})
 
 print("OK : %d vérifications" % len(OK))

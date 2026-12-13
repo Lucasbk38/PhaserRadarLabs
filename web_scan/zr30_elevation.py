@@ -84,6 +84,19 @@ CHAMPS = {
     "zoom_recherche":   (float, 1.0, 30.0, None, "zoom de recherche imposé ; None = zoom_recherche_pour(r)"),
 }
 ALIAS = {"elevation": "elevation_fixe"}
+ATTENTE_ATTITUDE = "attitude caméra inconnue"
+ATTENTE_PERIODE = 0.2     # s : sans radar, délai entre deux lectures de l'attitude avant la consigne d'attente
+
+
+def consigne_attente(state, horloge=time.time):
+    """Consigne « ne bouge pas » à partir de l'attitude lue ; None tant que lacet ou tangage n'ont pas été lus.
+    Elle ne sert qu'à débloquer la boucle vidéo de detection.py sans radar : aucun ordre n'est envoyé."""
+    yaw, pitch = state.get("yaw"), state.get("pitch")
+    if yaw is None or pitch is None:
+        return None
+    return {"lacet": yaw, "tangage": pitch, "zoom": float(state.get("zoom") or 1.0),
+            "r": float("nan"), "theta_deg": float("nan"), "phi_deg": None, "sans_phi": True,
+            "t": horloge(), "num": 0}
 
 
 class Reglages:
@@ -357,14 +370,21 @@ class ControleurElevation:
         """Après un POST /commande : applique tout de suite (sans attendre le message radar suivant)."""
         with self.verrou:
             self._synchroniser()
-            if self.lacet is None or self.reg.mode == "radar":
+            if self.reg.mode == "radar":
                 return
+            if self.lacet is None and not (self.reg.mode == "fixe" and self._attitude_connue()):
+                return              # yolo : il faut l'azimut du radar ; fixe sans radar : il faut l'attitude lue
             if self.reg.mode == "fixe":
                 pmin, pmax = self.client.limites_tangage()
                 self.cible_tangage = max(pmin, min(pmax, self.reg.elevation_fixe))
             elif self.etat is None:
                 self._reprendre(envoyer=False)
             self._envoyer()
+
+    def _attitude_connue(self):
+        """Lacet et tangage déjà lus sur la caméra (sinon l'attitude actuelle ne veut rien dire)."""
+        s = self.client.state
+        return s.get("yaw") is not None and s.get("pitch") is not None
 
     # -- fil d'écoute radar ----------------------------------------------------------------------------------- #
     def sur_radar(self, r, lacet, avec_phi, zoom_radar, taille=None):
@@ -587,8 +607,11 @@ class ControleurElevation:
             return None if v is None else round(float(v), 1)
         mode = self.reg.mode
         etat = "radar" if mode == "radar" else "fixe" if mode == "fixe" else (self.etat or "recherche")
-        return {"mode": mode, "etat": etat, "tangage": arrondi(s.get("pitch")), "zoom": arrondi(s.get("zoom")),
-                "azimut": arrondi(s.get("yaw"))}
+        e = {"mode": mode, "etat": etat, "tangage": arrondi(s.get("pitch")), "zoom": arrondi(s.get("zoom")),
+             "azimut": arrondi(s.get("yaw"))}
+        if mode == "fixe" and self.lacet is None and not self._attitude_connue():
+            e["attente"] = ATTENTE_ATTITUDE      # sans radar, le mode fixe ne peut pas s'appliquer
+        return e
 
     def texte_etat(self):
         """Texte ASCII pour le bandeau de l'image (cv2.putText ne sait pas les accents)."""
@@ -635,6 +658,8 @@ class Pilote:
             m = self.reglages.mode
             e = {"mode": m, "etat": "radar" if m == "radar" else "fixe" if m == "fixe" else "recherche",
                  "tangage": None, "zoom": None, "azimut": None}
+            if m == "fixe":
+                e["attente"] = ATTENTE_ATTITUDE
         e["reglages"] = self.reglages.dict()
         return e
 
@@ -702,6 +727,25 @@ def installer(detection, pilote):
             self.elev.demarrer_historique()
             self._etait_elev = False
             pilote.controleur = self.elev
+            if not self._consigne_attente():     # attitude pas encore lue : réessayer plus tard, sans rien envoyer
+                threading.Thread(target=self._attendre_attitude, daemon=True).start()
+
+        def _consigne_attente(self):
+            """Crée la consigne d'attente (vidéo sans radar) si l'attitude est lue et qu'aucune consigne n'existe.
+            Renvoie True quand il n'y a plus rien à faire. Le premier message radar la remplace (viser)."""
+            with self._lock:
+                if self.consigne is not None:
+                    return True
+                k = consigne_attente(self.c.state)
+                if k is None:
+                    return False
+                self.consigne = k
+            self.nouvelle.set()
+            return True
+
+        def _attendre_attitude(self):
+            while not self._consigne_attente():
+                time.sleep(ATTENTE_PERIODE)
 
         def viser(self, r, theta, phi, taille=None):
             e = self.elev
