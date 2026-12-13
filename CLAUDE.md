@@ -254,10 +254,10 @@ Où tourne le serveur :
 4. Il garde le milieu de la plus longue plage de biais valable sur les 3 balayages.
 - Environ 25 s en simulation.
 
-**Calibration sur points connus** (demande de Lucas du 2026-12-13 ; `POST /api/autocal {points: [{r, a}], tol_r, tol_a}`, r en m, a en degrés, > 0 = gauche ; défauts 0,6 m et 12°) :
+**Calibration sur points connus** (demande de Lucas du 2026-12-13 ; `POST /api/autocal {points: [{r, a}], tol_r, tol_a}`, r en m, a en degrés, > 0 = gauche ; défauts 0,6 m et 20°) :
 - Dans la page : champ « Points connus » sous le bouton (`3 0 ; 5 -20`), Maj+clic sur la vue de dessus ajoute un point. Les zones de tolérance sont dessinées, puis, après la calibration, vert/rouge et un losange à la position mesurée.
 - Gains : même boucle, mais le contraste est celui du **point le plus faible** (meilleur rapport dans sa zone), pas des 5 meilleures cases.
-- Biais/lissage : erreur par balayage = 1000 × points manqués + objets en trop (groupes qui ne touchent aucune zone) ; le pire des 3 balayages compte ; milieu de la plus longue plage minimale (`choose_bias_err`). Si la plage monte jusqu'à 40 dB (scène vide : `points: []`), début de plage + 3 dB.
+- Biais/lissage : erreur par balayage = 1000 × points manqués + objets en trop (groupes qui ne touchent aucune zone) ; le pire des 3 balayages compte ; milieu de la plus longue plage minimale (`choose_bias_err`). Les points manqués s'additionnent sur les balayages (vu 2/3 vaut mieux que 0/3), les objets en trop : pire balayage. Si la plage monte jusqu'à 40 dB (scène vide, `points: []` seulement par l'API : champ vide = ancienne calibration), début de plage + 3 dB. Si aucun point n'est vu, gains et CFAR restent inchangés, et le statut donne la détection la plus forte à deux fois la tolérance.
 - Piège du blob : à biais très bas tout fusionne en un groupe qui touche toutes les zones. Un groupe ne compte pour un point que si au moins la moitié de ses cases sont dans les zones (`match_points`), et le plancher « pas sous le biais du maximum d'objets » reste.
 - Résultat : statut + événement SSE `autocal` `{points: [{r, a, seen, n, r_mes, a_mes}], bias, smooth, false}` ; Δr/Δθ mesurés donnent aussi l'écart angulaire (rapport 02 : −7 à −15°). Tolérance θ large par défaut pour cette raison.
 - Testé seulement sur grilles synthétiques (2 cibles + 1 fouillis, blob fusionné, scène vide) ; pas encore sur le matériel.

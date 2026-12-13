@@ -347,7 +347,7 @@ AUTOCAL_ELEM = (127, 96, 64, 40)        # ADAR1000 gain codes tried (max of the 
 AUTOCAL_TOP_CELLS = 5                   # contrast = mean of the 5 best cells (dB over the CFAR noise)
 AUTOCAL_ELEM_TOL_DB = 1.0               # within this of the best contrast: take the highest code
 AUTOCAL_TOL_R = 0.6                     # known points: default range tolerance (m)
-AUTOCAL_TOL_A = 12.0                    # known points: default angle tolerance (deg; rapport 02: seen 7-15 deg off)
+AUTOCAL_TOL_A = 20.0                    # known points: default angle tolerance (deg; rapport 02: seen 7-15 deg off)
 AUTOCAL_MISS = 1000                     # known points: one missed point weighs more than any number of false objects
 AUTOCAL_MAX_POINTS = 20
 AUTOCAL_TOP_MARGIN_DB = 3.0             # known points: run open at the top -> its start + this
@@ -982,6 +982,7 @@ class Scanner(threading.Thread):
         sweep with as few other objects as possible."""
         s = self.settings
         t0 = time.monotonic()
+        before = {k: s[k] for k in ("elem_gain", "rx_gain", "tx_gain", "cfar_bias", "cfar_smooth")}
         self._drain()  # synchronous: nothing from the pipeline may still be in flight
         if s["stare"]:
             s["stare"] = False
@@ -1051,7 +1052,10 @@ class Scanner(threading.Thread):
             else:
                 pe = [point_errors(cm, wins, AUTOCAL_BIAS) for cm in cms]
                 errs = np.array([e for e, _ in pe])
-                bias, width, err, ka, kb = choose_bias_err(errs, counts, AUTOCAL_BIAS)
+                # misses add up over the sweeps (seen 2/3 beats seen 0/3), false objects: worst sweep
+                miss = np.array([len(wins) - f.sum(axis=1) for _, f in pe])
+                agg = miss.sum(axis=0) * AUTOCAL_MISS + (errs - miss * AUTOCAL_MISS).max(axis=0)
+                bias, width, err, ka, kb = choose_bias_err(agg[None, :], counts, AUTOCAL_BIAS)
                 if kb == len(AUTOCAL_BIAS) - 1:
                     # the valid run goes up to the top of the search (empty scene, or points far
                     # above the noise): its middle would be needlessly deaf, take its start + margin
@@ -1066,6 +1070,18 @@ class Scanner(threading.Thread):
                 best = cand
         assert best is not None
         err, neg_w, sm, bias, objs, extra = best
+        if pts is not None and extra is not None and wins is not None and len(wins) \
+                and not any(f.any() for f in extra[1]):
+            # no known point seen at all: the bias would only fight clutter and end up deaf
+            if s["elem_gain"] != before["elem_gain"]:
+                s["elem_gain"] = before["elem_gain"]
+                self._build_grid()
+            s["rx_gain"], s["tx_gain"] = before["rx_gain"], before["tx_gain"]
+            self._apply_gains()
+            self.plan = None
+            self.hub.publish("config", self._config())
+            self._autocal_points_report(pts, wins, extra, bias, sm, -neg_w, gains_txt, t0, kept=True)
+            return
         s["cfar_bias"], s["cfar_smooth"] = float(bias), int(sm)
         self.plan = None
         self.hub.publish("config", self._config())
@@ -1078,7 +1094,7 @@ class Scanner(threading.Thread):
                      f"biais {bias:g} dB (plage valable {-neg_w:g} dB), lissage {sm}, objets par balayage {objs}")
 
     def _autocal_points_report(self, pts: tuple, wins: np.ndarray, extra: tuple, bias: float, sm: int,
-                               width: float, gains_txt: str, t0: float) -> None:
+                               width: float, gains_txt: str, t0: float, kept: bool = False) -> None:
         """Status line + "autocal" SSE event: for each known point, how often it was seen and where
         (cell centres: +-0.15 m, the angle step), so the angle offset is measured too."""
         points, tol_r, tol_a = pts
@@ -1101,10 +1117,20 @@ class Scanner(threading.Thread):
             txt = f"point {j + 1} ({r:g} m, {a:+g}°) vu {seen}/{len(cms)}"
             if meas:
                 txt += f", mesuré {r_m:g} m {a_m:+g}° (Δr {r_m - r:+.2f} m, Δθ {a_m - a:+.1f}°)"
+            else:  # hint: strongest detection within twice the tolerance (an angle offset, say)
+                w2 = point_windows(self.angles, cell_r, [(r, a)], 2 * tol_r, 2 * tol_a)[0]
+                cand = [(float(cm[w2 & (cm > thr)].max()), cm) for cm in cms if (w2 & (cm > thr)).any()]
+                if cand:
+                    _, cm = max(cand, key=lambda t: t[0])
+                    m = np.where(w2 & (cm > thr), cm, 0.0)
+                    ai, ci = np.unravel_index(int(np.argmax(m)), m.shape)
+                    txt += f", plus fort à proximité : {cell_r[ci]:.2f} m {float(self.angles[ai]):+g}° (élargir la tolérance ?)"
             parts.append(txt)
         false = [int(e) % AUTOCAL_MISS for e in errs]
         missed = any(p["seen"] < p["n"] for p in out)
         verdict = "OK" if not missed and not any(false) else ("points manqués" if missed else "objets en trop")
+        if kept:
+            verdict = "en échec : aucun point vu, gains et CFAR inchangés"
         print("autocal points", {"bias": bias, "smooth": sm, "points": out, "false": false}, flush=True)
         self.hub.publish("autocal", {"points": out, "bias": bias, "smooth": sm, "tol_r": tol_r, "tol_a": tol_a,
                                      "false": false})
