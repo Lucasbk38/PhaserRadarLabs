@@ -1,0 +1,15 @@
+# Environnement conda/mamba (conda-forge), memes versions que l'env "phaser" du Mac.
+# Ce fichier est au format conda (pas pip : libiio n'existe pas sur PyPI).
+#   mamba create -n phaser -c conda-forge --file requirements.txt
+#   mamba activate phaser
+# Mise a jour d'un env existant :
+#   mamba install -n phaser -c conda-forge --file requirements.txt
+python=3.11
+numpy>=2.4.6,<3
+scipy>=1.17.1,<2
+matplotlib>=3.11.2,<4
+pyqtgraph>=0.14.0,<0.15
+pyqt>=5.15.11,<6
+libiio=0.26
+pylibiio=0.26
+pyadi-iio=0.0.21
