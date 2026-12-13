@@ -206,7 +206,11 @@ window.addEventListener('pagehide', () => {
   try { navigator.sendBeacon('/api/clientlog', new Blob([JSON.stringify({ events: clogQ.splice(0) })], { type: 'application/json' })); } catch (e) {}
 });
 clog('page ouverte, ' + navigator.userAgent.slice(0, 80));
-document.addEventListener('visibilitychange', () => clog(document.hidden ? 'onglet caché' : 'onglet visible'));
+document.addEventListener('visibilitychange', () => {
+  clog(document.hidden ? 'onglet caché' : 'onglet visible');
+  // back on the tab after a while (Safari freezes hidden tabs): reopen the SSE stream if it went quiet
+  if (!document.hidden && es && performance.now() - lastEvtT > 3000) { lastEvtT = performance.now(); connect(); }
+});
 
 // stream health: any SSE event refreshes lastEvtT (see dispatch)
 let lastEvtT = performance.now(), streamStale = false, staleSince = 0, outageT = null, reconnects = 0;
@@ -217,6 +221,7 @@ setInterval(() => {
     staleSince = age;
     if (!streamStale) { streamStale = true; clog('plus aucune donnée du serveur depuis ' + age.toFixed(1) + ' s (réseau Wi-Fi ou serveur bloqué)'); }
     if (open) setConn('off', 'pas de données depuis ' + Math.round(age) + ' s');
+    if (age > 8 && open) { clog('flux SSE figé depuis ' + age.toFixed(1) + ' s : reconnexion automatique'); lastEvtT = performance.now(); connect(); }
   } else if (age <= 3 && streamStale) {
     streamStale = false;
     clog('données revenues après ' + Math.round(staleSince) + ' s');
@@ -1243,7 +1248,71 @@ function initVideo() {
   big.addEventListener('click', () => {
     wrap.classList.toggle('big'); big.textContent = wrap.classList.contains('big') ? 'Réduire' : 'Agrandir';
   });
-  im.addEventListener('error', () => { if (actif) setTimeout(() => { if (actif) im.src = '/video.mjpg?_=' + Date.now(); }, 3000); });
+  // The MJPEG stream is read with fetch instead of <img src>: each frame is seen, so a stream that stalls without an
+  // error (frozen picture: relay, Wi-Fi, camera restart) is detected and reopened by itself, no Cmd-R needed.
+  // Browsers that cannot stream a fetch body fall back to <img src> (reopened on error and on stall).
+  const canStream = !!(window.fetch && window.ReadableStream && window.AbortController && window.TextDecoder && window.URL && URL.createObjectURL);
+  let vidCtl = null, vidLastT = 0, vidUrl = null, vidRestarts = 0, vidTimer = null, lastImages = null;
+  const HDR_END = [13, 10, 13, 10];
+  const dec = canStream ? new TextDecoder() : null;
+  function findSeq(a, seq, from) {
+    outer: for (let i = from || 0; i <= a.length - seq.length; i++) {
+      for (let k = 0; k < seq.length; k++) if (a[i + k] !== seq[k]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+  function vidStop() {
+    clearTimeout(vidTimer); vidTimer = null;
+    if (vidCtl) { try { vidCtl.abort(); } catch (e) {} vidCtl = null; }
+  }
+  function vidShow(bytes) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+    const old = vidUrl; vidUrl = url; im.src = url;
+    if (old) setTimeout(() => URL.revokeObjectURL(old), 2000);
+    vidLastT = performance.now();
+  }
+  async function vidRun() {
+    vidStop();
+    if (!actif) return;
+    const ctl = new AbortController(); vidCtl = ctl; vidLastT = performance.now();
+    try {
+      const r = await fetch('/video.mjpg?_=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+      const rd = r.body.getReader();
+      let buf = new Uint8Array(0);
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
+        for (;;) {   // parts: "--frame\r\nContent-Type...\r\nContent-Length: n\r\n\r\n" + n bytes of JPEG
+          const he = findSeq(buf, HDR_END, 0);
+          if (he < 0) { if (buf.length > 8192) buf = new Uint8Array(0); break; }   // no header in 8 kB: resync
+          const m = /content-length:\s*(\d+)/i.exec(dec.decode(buf.subarray(0, he)));
+          if (!m) { buf = buf.slice(he + 4); continue; }
+          const n = +m[1], start = he + 4;
+          if (buf.length < start + n) break;
+          vidShow(buf.slice(start, start + n));
+          buf = buf.slice(start + n);
+        }
+      }
+    } catch (e) {
+      if (ctl.signal.aborted) return;   // stopped on purpose (restart, panel hidden)
+    }
+    if (vidCtl === ctl) { vidCtl = null; if (actif) vidTimer = setTimeout(vidRun, 1000); }   // stream ended: reopen
+  }
+  function vidStart() {
+    if (canStream) vidRun();
+    else im.src = '/video.mjpg?_=' + Date.now();
+  }
+  function vidRestart(why) {
+    vidRestarts++;
+    clog('vidéo relancée (' + why + '), n°' + vidRestarts);
+    vidLastT = performance.now();
+    vidStart();
+  }
+  im.addEventListener('error', () => { if (actif && !canStream) setTimeout(() => { if (actif) vidRestart('erreur du flux'); }, 2000); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && actif) vidRestart('onglet de nouveau visible'); });
 
   // ----- elevation controls -----
   const ctl = $('camCtl'), camMsg = $('camMsg');
@@ -1315,13 +1384,24 @@ function initVideo() {
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       echecs = 0;
-      if (!actif) { actif = true; wrap.hidden = false; im.src = '/video.mjpg?_=' + Date.now(); }
+      if (!actif) { actif = true; wrap.hidden = false; vidLastT = performance.now(); vidStart(); }
+      else if (canStream) {
+        // stalled: no frame for 7 s (the camera re-sends its last frame every 5 s at most), or new frames on the
+        // camera side (count growing, age < 2 s) that never reach us for 3 s
+        const quiet = performance.now() - vidLastT;
+        const fresh = j.images && j.age_s != null && j.age_s < 2 && lastImages != null && j.images > lastImages;
+        if (quiet > 7000 || (fresh && quiet > 3000)) vidRestart('image figée depuis ' + (quiet / 1000).toFixed(1) + ' s');
+      } else if (j.images && lastImages != null && j.images > lastImages + 50 && performance.now() - vidLastT > 15000) {
+        vidLastT = performance.now(); vidRestart('rafraîchissement de sécurité');   // <img> fallback: no way to see frames
+      }
+      lastImages = j.images;
       if (j.elevation && typeof j.elevation === 'object') updateCam(j.elevation);
       else { ctl.hidden = true; elevTxt = ''; }   // old camera without elevation: no controls
       if (!j.images) setSt('en attente de la première position radar' + elevTxt, 'wait');
-      else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s' + elevTxt, 'ok');
+      else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s' + elevTxt
+                 + (vidRestarts ? ' · flux relancé ' + vidRestarts + ' fois' : ''), 'ok');
     } catch (e) {
-      if (++echecs >= 2 && actif) { actif = false; wrap.hidden = true; ctl.hidden = true; im.removeAttribute('src'); }
+      if (++echecs >= 2 && actif) { actif = false; vidStop(); wrap.hidden = true; ctl.hidden = true; im.removeAttribute('src'); lastImages = null; }
     }
   }
   etat(); setInterval(etat, 1000);
