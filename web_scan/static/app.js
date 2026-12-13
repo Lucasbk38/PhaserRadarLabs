@@ -49,6 +49,7 @@ const ctxT = cvTop.getContext('2d'), ctxB = cvB.getContext('2d');
 let dpr = window.devicePixelRatio || 1;
 const size = { top: { w: 300, h: 300 }, b: { w: 300, h: 200 } };
 let topHits = [];                    // screen positions of current closest dots
+let acRes = null, acPostedKey = null;   // known-points calibration: last result, key of the points it was asked for
 let topGeom = null;                   // top view geometry for click -> angle
 let bGeom = null;                    // B-scan plot geometry for hover
 
@@ -166,6 +167,7 @@ function dispatch(type, d) {
   else if (type === 'step') onStep(d);
   else if (type === 'sweep') { sweepS = d.sweep_s; sweepInfo = d; passId++; }
   else if (type === 'settle_test') onSettleTest(d);
+  else if (type === 'autocal') onAutocal(d);
   else if (type === 'status') {
     status = Object.assign(status, d); updatePause();
     // the auto gain moves rx_gain without a config event: follow it
@@ -259,7 +261,7 @@ function connect() {
     setConn('off', 'déconnecté, reconnexion...');
     if (es.readyState === 2) reconnectTimer = setTimeout(connect, 2000);  // CLOSED: retry by hand
   };
-  ['config', 'step', 'sweep', 'status', 'settle_test', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
+  ['config', 'step', 'sweep', 'status', 'settle_test', 'autocal', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
   es.onmessage = (ev) => { const d = parse(ev); if (d && d.type) dispatch(d.type, d); };
 }
 
@@ -313,6 +315,85 @@ function updatePause() {
   b.classList.toggle('active', !!status.paused);
 }
 function num(id) { return parseFloat($(id).value); }
+
+// ---------- known-points calibration (POST /api/autocal {points, tol_r, tol_a}) ----------
+// Format of the "Points connus" field: points separated by ';' or a line break, r and theta separated by
+// spaces/tabs ("3 0 ; 5 -20"). A ',' is also accepted between r and theta when the point has no space ("3,-20");
+// as soon as a point contains a space, ',' is the French decimal comma ("3,5 -20" = r 3.5 m, theta -20 deg).
+// Trailing 'm' and '°' signs are ignored. r in ]0, 100] m, theta in [-90, 90] deg (theta > 0 = left).
+function parsePoints(txt) {
+  const pts = [];
+  const parts = String(txt).split(/[;\n\r]+/).map((s) => s.replace(/[m°]/g, ' ').trim()).filter((s) => s);
+  for (let k = 0; k < parts.length; k++) {
+    let tok = parts[k].split(/\s+/);
+    if (tok.length === 1 && tok[0].includes(',')) tok = tok[0].split(',');
+    const bad = (why) => ({ pts: [], err: 'point ' + (k + 1) + ' (« ' + parts[k] + ' ») : ' + why });
+    if (tok.length !== 2) return bad('il faut « r θ » (deux nombres)');
+    const r = Number(tok[0].replace(',', '.')), a = Number(tok[1].replace(',', '.'));
+    if (!isFinite(r) || !isFinite(a)) return bad('nombre illisible');
+    if (r <= 0 || r > 100) return bad('r doit être entre 0 et 100 m');
+    if (Math.abs(a) > 90) return bad('θ doit être entre -90 et 90°');
+    pts.push({ r, a });
+  }
+  return { pts, err: null };
+}
+function acKey(pts) { return pts.map((p) => p.r + ',' + p.a).join(';'); }
+function acTol(id) {
+  const el = $(id), v = parseFloat(el.value), lo = parseFloat(el.min), hi = parseFloat(el.max);
+  return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : parseFloat(el.defaultValue);
+}
+const AC_KEYS = [['acPoints', 'aeris.acPoints'], ['acTolR', 'aeris.acTolR'], ['acTolA', 'aeris.acTolA']];
+function acChanged() {
+  try { for (const [id, k] of AC_KEYS) localStorage.setItem(k, $(id).value); } catch (e) {}
+  if (acRes) {
+    const { pts, err } = parsePoints($('acPoints').value);
+    if (err || acKey(pts) !== acPostedKey) acRes = null;   // the points changed: the old result no longer applies
+  }
+  requestRedraw();
+}
+function acInit() {
+  try { for (const [id, k] of AC_KEYS) { const v = localStorage.getItem(k); if (v != null) $(id).value = v; } } catch (e) {}
+  for (const [id] of AC_KEYS) $(id).addEventListener('input', acChanged);
+}
+function onAutocal(d) {
+  // keep the result only if the field still holds the points it was asked for
+  const cur = parsePoints($('acPoints').value);
+  acRes = (d.points && d.points.length && !cur.err && acKey(cur.pts) === acPostedKey) ? d : null;
+  requestRedraw();
+}
+// drawn over the top view: cross + tolerance zone (dashed) per point, then the measured positions
+function drawAcPoints(c, px, py, R) {
+  const { pts, err } = parsePoints($('acPoints').value);
+  if (err || !pts.length) return;
+  const tr = acTol('acTolR'), ta = acTol('acTolA'), res = acRes && acRes.points;
+  const PINK = '#ff7ad9', GOOD = '#3fcf7a', BAD = '#ff3b3b';
+  c.save();
+  c.lineWidth = 1; c.font = FONT; c.textAlign = 'left'; c.textBaseline = 'bottom';
+  pts.forEach((p, k) => {
+    const rs = res && res.length === pts.length ? res[k] : null;
+    const col = rs ? (rs.seen > 0 ? GOOD : BAD) : PINK;
+    const r0 = Math.max(0, p.r - tr), r1 = p.r + tr, a0 = p.a - ta, a1 = p.a + ta;
+    if (r0 <= R) {
+      c.strokeStyle = col; c.globalAlpha = 0.8; c.setLineDash([4, 3]); c.beginPath();
+      for (let a = a0; a <= a1 + 1e-6; a += 1) { const x = px(r1, a), y = py(r1, a); if (a === a0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.lineTo(px(r1, a1), py(r1, a1));
+      for (let a = a1; a >= a0 - 1e-6; a -= 1) c.lineTo(px(r0, a), py(r0, a));
+      c.closePath(); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    }
+    const x = px(p.r, p.a), y = py(p.r, p.a);
+    c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(x - 6, y); c.lineTo(x + 6, y); c.moveTo(x, y - 6); c.lineTo(x, y + 6); c.stroke(); c.lineWidth = 1;
+    c.fillStyle = col;
+    c.fillText((k + 1) + (rs ? '  ' + rs.seen + '/' + rs.n : ''), x + 8, y - 6);
+    if (rs && rs.seen > 0 && rs.r_mes != null && rs.a_mes != null) {
+      const mx = px(rs.r_mes, rs.a_mes), my = py(rs.r_mes, rs.a_mes);
+      c.strokeStyle = col; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(mx, my); c.stroke(); c.globalAlpha = 1;
+      c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,0.7)';
+      c.beginPath(); c.moveTo(mx, my - 5); c.lineTo(mx + 4, my); c.lineTo(mx, my + 5); c.lineTo(mx - 4, my); c.closePath(); c.fill(); c.stroke();
+    }
+  });
+  c.restore();
+}
 
 // ---------- named configurations (stored on the server, ~/aeris_scan/configs.json) ----------
 async function refreshConfigs(select) {
@@ -377,7 +458,17 @@ function bindControls() {
   $('spStare').onchange = postStare;
   $('spStareAng').onchange = postStare;
   $('cSmall').onchange = () => post('/api/settings', { cfar_smallest: $('cSmall').checked });
-  $('btnAutocal').onclick = () => { showMsg('calibration auto en cours (environ 25 s)...'); post('/api/autocal', {}); };
+  $('btnAutocal').onclick = () => {
+    const txt = $('acPoints').value.trim();
+    if (!txt) { showMsg('calibration auto en cours (environ 25 s)...'); post('/api/autocal', {}); return; }
+    const { pts, err } = parsePoints(txt);
+    if (err) { showMsg(err, true); return; }
+    if (!pts.length) { showMsg('aucun point valide dans « Points connus »', true); return; }
+    acRes = null; acPostedKey = acKey(pts); requestRedraw();
+    showMsg('calibration sur ' + pts.length + ' point' + (pts.length > 1 ? 's' : '') + ' en cours (environ 30 s)...');
+    post('/api/autocal', { points: pts, tol_r: acTol('acTolR'), tol_a: acTol('acTolA') });
+  };
+  acInit();
   $('gAuto').onchange = () => post('/api/settings', { auto_gain: $('gAuto').checked });
   $('cfgLoad').onclick = () => cfgDo('load', $('cfgSel').value, 'chargée');
   $('cfgDel').onclick = () => { const n = $('cfgSel').value; if (n && confirm('Supprimer la configuration « ' + n + ' » ?')) cfgDo('delete', n, 'supprimée'); };
@@ -567,6 +658,7 @@ function drawTop() {
   }
   c.font = FONT; c.fillStyle = '#566472'; c.textAlign = 'right'; c.textBaseline = 'bottom';
   c.fillText('angle + = gauche' + (adaptiveOn() ? ' · estompé = non visité' : ''), W - 8, H - 6);
+  drawAcPoints(c, px, py, R);
   // radar marker
   c.fillStyle = '#3fb6c9'; c.beginPath(); c.arc(ox, oy, 4, 0, 6.2832); c.fill();
 }
@@ -951,6 +1043,13 @@ cvTop.addEventListener('click', (ev) => {
   const rc = cvTop.getBoundingClientRect(), g = topGeom;
   const dx = -(ev.clientX - rc.left - g.ox) * g.sx / g.scale, dy = (g.oy - (ev.clientY - rc.top)) / g.scale;
   if (dx * dx + dy * dy < 1e-4) return;
+  if (ev.shiftKey) {   // Shift+click: add the clicked point (r to 0.1 m, theta to 1 deg) to "Points connus"
+    const r = Math.round(Math.hypot(dx, dy) * 10) / 10, a = Math.round(Math.atan2(dx, dy) / RAD) || 0;
+    const f = $('acPoints'), t = f.value.trim();
+    f.value = (t && !/[;\n]$/.test(t) ? t + ' ; ' : (t ? t + ' ' : '')) + r + ' ' + a;
+    acChanged();
+    return;
+  }
   pickAngle(Math.atan2(dx, dy) / RAD);
 });
 cvB.addEventListener('click', (ev) => {

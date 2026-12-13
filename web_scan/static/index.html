@@ -45,7 +45,13 @@
     <div class="note" id="settleRes"></div>
     <label class="full">Pond&eacute;ration<select id="sTaper"></select></label>
     <div class="row"><button id="btnPause">Pause</button></div>
-    <div class="row"><button id="btnAutocal" title="R&egrave;gle les gains (TX, RX, &eacute;l&eacute;ments ADAR1000), puis le biais CFAR et le lissage pour voir 2 &agrave; 5 objets (environ 25 s)">Calibration auto</button></div>
+    <div class="row"><button id="btnAutocal" title="R&egrave;gle les gains (TX, RX, &eacute;l&eacute;ments ADAR1000), puis le biais CFAR et le lissage pour voir 2 &agrave; 5 objets (environ 25 s). Si des points connus (r, &theta;) sont donn&eacute;s ci-dessous, calibre pour d&eacute;tecter ces cibles (environ 30 s)">Calibration auto</button></div>
+    <label class="full">Points connus (r m, &theta; &deg;)<input type="text" id="acPoints" placeholder="3 0 ; 5 -20" autocomplete="off" spellcheck="false"></label>
+    <div class="grid2">
+      <label class="full">tol&eacute;rance r (m)<input type="number" id="acTolR" step="0.1" min="0.2" max="5" value="0.6"></label>
+      <label class="full">tol&eacute;rance &theta; (&deg;)<input type="number" id="acTolA" step="1" min="1" max="60" value="12"></label>
+    </div>
+    <div class="hint">vide = ancienne calibration (2 &agrave; 5 objets). Maj+clic sur la vue de dessus ajoute un point. &theta; &gt; 0 = gauche.</div>
   </fieldset>
 
   <fieldset>

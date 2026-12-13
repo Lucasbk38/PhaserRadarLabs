@@ -346,6 +346,11 @@ AUTOCAL_TARGET = (2, 5)                 # wanted number of objects
 AUTOCAL_ELEM = (127, 96, 64, 40)        # ADAR1000 gain codes tried (max of the taper)
 AUTOCAL_TOP_CELLS = 5                   # contrast = mean of the 5 best cells (dB over the CFAR noise)
 AUTOCAL_ELEM_TOL_DB = 1.0               # within this of the best contrast: take the highest code
+AUTOCAL_TOL_R = 0.6                     # known points: default range tolerance (m)
+AUTOCAL_TOL_A = 12.0                    # known points: default angle tolerance (deg; rapport 02: seen 7-15 deg off)
+AUTOCAL_MISS = 1000                     # known points: one missed point weighs more than any number of false objects
+AUTOCAL_MAX_POINTS = 20
+AUTOCAL_TOP_MARGIN_DB = 3.0             # known points: run open at the top -> its start + this
 OBJ_CELL_M = 0.3                        # objects: detections grouped on a 0.3 m x 1 angle grid
 
 
@@ -355,30 +360,82 @@ except ImportError:  # pragma: no cover
     _ndlabel = None
 
 
-def count_objects(grid: np.ndarray) -> int:
-    """Connected groups (8-neighbours) of True cells in an angle x range-cell grid. One
-    object seen over several angles (beam width, sidelobe arcs) or several comb lines
-    counts once."""
+def label_objects(grid: np.ndarray) -> tuple[np.ndarray, int]:
+    """Connected groups (8-neighbours) of True cells in an angle x range-cell grid: labels
+    (0 = empty, 1..n) and n. One object seen over several angles (beam width, sidelobe arcs)
+    or several comb lines is one group."""
     if _ndlabel is not None:
-        _, n_lab = _ndlabel(grid, structure=np.ones((3, 3), bool))  # type: ignore[misc]
-        return int(n_lab)
-    seen = np.zeros_like(grid)
+        lab, n_lab = _ndlabel(grid, structure=np.ones((3, 3), bool))  # type: ignore[misc]
+        return lab, int(n_lab)
+    lab = np.zeros(grid.shape, int)
     n = 0
     for a0, c0 in zip(*np.nonzero(grid)):
-        if seen[a0, c0]:
+        if lab[a0, c0]:
             continue
         n += 1
         stack = [(a0, c0)]
-        seen[a0, c0] = True
+        lab[a0, c0] = n
         while stack:
             a, c = stack.pop()
             for da in (-1, 0, 1):
                 for dc in (-1, 0, 1):
                     x, y = a + da, c + dc
-                    if 0 <= x < grid.shape[0] and 0 <= y < grid.shape[1] and grid[x, y] and not seen[x, y]:
-                        seen[x, y] = True
+                    if 0 <= x < grid.shape[0] and 0 <= y < grid.shape[1] and grid[x, y] and not lab[x, y]:
+                        lab[x, y] = n
                         stack.append((x, y))
-    return n
+    return lab, n
+
+
+def count_objects(grid: np.ndarray) -> int:
+    """Number of connected groups of True cells (see label_objects)."""
+    return label_objects(grid)[1]
+
+
+def point_windows(angles: np.ndarray, cell_r: np.ndarray, points: list, tol_r: float, tol_a: float) -> np.ndarray:
+    """points x angles x range cells: True where a cell is within the tolerance of a known point
+    (points: [(r_m, angle_deg)], same angle convention as the scan, > 0 = left)."""
+    A = np.asarray(angles, float)[:, None]
+    R = np.asarray(cell_r, float)[None, :]
+    return np.array([(np.abs(A - a) <= tol_a) & (np.abs(R - r) <= tol_r) for r, a in points], bool).reshape(
+        len(points), len(A), R.shape[1])
+
+
+def match_points(det: np.ndarray, wins: np.ndarray) -> tuple[np.ndarray, int]:
+    """Known points against one detection grid (angles x cells). Returns (found per point, number
+    of false objects).
+
+    A group matches when at least half of its cells lie inside the points' windows: at a very low
+    bias everything merges into one huge blob that touches every window, and that blob must not
+    count as "all points found, nothing false" (rapport 02, trial 1). A group that matches no
+    point is a false object."""
+    lab, n = label_objects(det)
+    if n == 0:
+        return np.zeros(len(wins), bool), 0
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    union = wins.any(axis=0) if len(wins) else np.zeros(det.shape, bool)
+    inside = np.bincount(lab[union], minlength=n + 1)
+    compact = inside * 2 >= size
+    touched = np.zeros(n + 1, bool)
+    found = np.zeros(len(wins), bool)
+    for j, w in enumerate(wins):
+        ls = np.unique(lab[w])
+        ls = ls[(ls > 0) & compact[ls]]
+        touched[ls] = True
+        found[j] = len(ls) > 0
+    false = int(np.count_nonzero(~touched[1:]))
+    return found, false
+
+
+def point_errors(cell_max: np.ndarray, wins: np.ndarray, biases: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """For each CFAR bias, one sweep: error = missed points * AUTOCAL_MISS + false objects,
+    and the found mask (biases x points)."""
+    err = np.zeros(len(biases))
+    found = np.zeros((len(biases), len(wins)), bool)
+    for k, b in enumerate(biases):
+        f, false = match_points(cell_max > 10 ** (b / 10), wins)
+        found[k] = f
+        err[k] = (len(wins) - int(f.sum())) * AUTOCAL_MISS + false
+    return err, found
 
 
 def object_counts(power: np.ndarray, bins: np.ndarray, cells: np.ndarray, n_cells: int, smooth: int,
@@ -419,10 +476,18 @@ def choose_bias(counts: np.ndarray, biases: np.ndarray, lo: int, hi: int) -> tup
     most robust choice (furthest from both edges). Without any valid bias, the bias with
     the smallest worst-case miss (error = objects outside lo..hi) is taken."""
     err = np.maximum(lo - counts, 0) + np.maximum(counts - hi, 0)
+    return choose_bias_err(err, counts, biases)[:3]
+
+
+def choose_bias_err(err: np.ndarray, counts: np.ndarray, biases: np.ndarray) -> tuple[float, float, float, int, int]:
+    """err, counts: sweeps x biases. The worst sweep decides; the middle of the longest run of
+    biases with the smallest worst error wins. Returns (bias, run width in dB, error, run start
+    index, run end index)."""
+    err = np.array(err, float)
     # below the bias where a sweep shows the most objects, detections start to merge into a
     # few huge blobs (at a very low bias everything is one object): never go there
     floor = max(int(np.flatnonzero(c == c.max())[-1]) for c in counts)
-    err[:, :floor] = 10**6
+    err[:, :floor] = 10**9
     worst = err.max(axis=0)
     best = worst.min()
     ok = worst == best
@@ -435,7 +500,7 @@ def choose_bias(counts: np.ndarray, biases: np.ndarray, lo: int, hi: int) -> tup
             start = None
     a, b = max(runs, key=lambda r: r[1] - r[0])
     step = float(biases[1] - biases[0]) if len(biases) > 1 else 0.0
-    return float(biases[(a + b) // 2]), float(biases[b] - biases[a] + step), float(best)
+    return float(biases[(a + b) // 2]), float(biases[b] - biases[a] + step), float(best), a, b
 
 
 class Scanner(threading.Thread):
@@ -449,7 +514,7 @@ class Scanner(threading.Thread):
         self.settings["bw_mhz"] = radar.bw / 1e6
         self.pending: dict[str, Any] = {}
         self.bg_cmd: str | None = None
-        self.autocal_cmd: tuple[int, int] | None = None
+        self.autocal_cmd: tuple[int, int, Any] | None = None
         self.settle_cmd = False
         self.lock = threading.Lock()
         self.stop_flag = threading.Event()
@@ -608,7 +673,11 @@ class Scanner(threading.Thread):
             self.settle_cmd = True
         return None
 
-    def autocal(self, lo: Any = None, hi: Any = None) -> str | None:
+    def autocal(self, lo: Any = None, hi: Any = None, points: Any = None, tol_r: Any = None,
+                tol_a: Any = None) -> str | None:
+        """points = None: lo..hi objects per sweep (old mode). points = [{r, a}, ...]: known
+        targets (m, deg, > 0 = left) that must be seen, with as few other objects as possible
+        (an empty list = empty scene: no object at all)."""
         try:
             lo = AUTOCAL_TARGET[0] if lo is None else int(lo)
             hi = AUTOCAL_TARGET[1] if hi is None else int(hi)
@@ -616,8 +685,28 @@ class Scanner(threading.Thread):
             return "nombre d'objets invalide"
         if not 0 <= lo <= hi:
             return "il faut 0 <= min <= max"
+        pts = None
+        if points is not None:
+            try:
+                pts = [(float(p["r"]), float(p["a"])) for p in points]
+                tr = AUTOCAL_TOL_R if tol_r is None else float(tol_r)
+                ta = AUTOCAL_TOL_A if tol_a is None else float(tol_a)
+            except (TypeError, ValueError, KeyError):
+                return "points invalides : il faut [{r: distance en m, a: angle en degrés}, ...]"
+            if len(pts) > AUTOCAL_MAX_POINTS:
+                return f"au plus {AUTOCAL_MAX_POINTS} points"
+            if not (0.2 <= tr <= 5 and 1 <= ta <= 60):
+                return "tolérances hors limites (r : 0,2 à 5 m, θ : 1 à 60°)"
+            s = self.settings
+            a_lo, a_hi = sorted((float(s["scan_start"]), float(s["scan_stop"])))
+            for k, (r, a) in enumerate(pts, 1):
+                if not float(s["min_range"]) <= r <= float(s["max_range"]):
+                    return f"point {k} : {r:g} m hors de la portée {s['min_range']:g}–{s['max_range']:g} m"
+                if not a_lo - ta <= a <= a_hi + ta:
+                    return f"point {k} : {a:g}° hors du balayage {a_lo:g}…{a_hi:g}°"
+            pts = (pts, tr, ta)
         with self.lock:
-            self.autocal_cmd = (lo, hi)
+            self.autocal_cmd = (lo, hi, pts)
         return None
 
     # ---------------------------------------------------------------- radar thread
@@ -887,8 +976,10 @@ class Scanner(threading.Thread):
         self.sweep_t0 = time.monotonic()
         return out, adc
 
-    def _run_autocal(self, lo: int, hi: int) -> None:
-        """Gain, then CFAR bias and smoothing so that every sweep shows lo..hi objects."""
+    def _run_autocal(self, lo: int, hi: int, pts: tuple | None = None) -> None:
+        """Gain, then CFAR bias and smoothing so that every sweep shows lo..hi objects, or, with
+        known points (pts = ([(r, angle)], tol_r, tol_a)), so that every point is seen on every
+        sweep with as few other objects as possible."""
         s = self.settings
         t0 = time.monotonic()
         self._drain()  # synchronous: nothing from the pipeline may still be in flight
@@ -900,6 +991,15 @@ class Scanner(threading.Thread):
         bins = self.bins[keep]
         cells = ((self.ranges[keep] - s["min_range"]) / OBJ_CELL_M).astype(int)
         n_cells = int(cells.max()) + 1 if len(cells) else 1
+        wins = None
+        if pts is not None:
+            points, tol_r, tol_a = pts
+            cell_r = s["min_range"] + (np.arange(n_cells) + 0.5) * OBJ_CELL_M
+            wins = point_windows(self.angles, cell_r, points, tol_r, tol_a)
+            empty = [k + 1 for k, w in enumerate(wins) if not w.any()]
+            if empty:
+                self._status(f"calibration sur points : point(s) {empty} hors de la grille angle × distance")
+                return
         # 1. hardware gains. For each ADAR1000 code: RX/TX so the ADC peak sits near
         #    AUTO_TARGET_DBFS, then the contrast of the best cells over the CFAR noise. The
         #    highest code within AUTOCAL_ELEM_TOL_DB of the best contrast wins (more gain early
@@ -915,8 +1015,11 @@ class Scanner(threading.Thread):
             peak = self._settle_gain()
             p, _ = self._capture_sweep(int(s["avg_reads"]))
             ratio = cell_ratios(p, bins, cells, n_cells, 0, guard, ref, bool(s["cfar_smallest"]))
-            top = np.sort(ratio.ravel())[-AUTOCAL_TOP_CELLS:]
-            contrast = float(10 * np.log10(np.mean(np.maximum(top, 1e-12))))
+            if wins is not None and len(wins):  # the weakest known point decides
+                contrast = float(min(10 * np.log10(max(float(ratio[w].max()), 1e-12)) for w in wins))
+            else:
+                top = np.sort(ratio.ravel())[-AUTOCAL_TOP_CELLS:]
+                contrast = float(10 * np.log10(np.mean(np.maximum(top, 1e-12))))
             trials.append((g, contrast, int(s["rx_gain"]), int(s["tx_gain"]), peak))
             print("autocal gains", {"elem": g, "contrast_db": round(contrast, 1), "rx": s["rx_gain"],
                                     "tx": s["tx_gain"], "adc_dbfs": round(peak, 1)}, flush=True)
@@ -939,24 +1042,75 @@ class Scanner(threading.Thread):
         self._status("calibration auto : calcul")
         best = None
         for sm in AUTOCAL_SMOOTH:
-            counts = np.array([object_counts(p, bins, cells, n_cells, int(round(sm * scale)), guard, ref,
-                                             bool(s["cfar_smallest"]), AUTOCAL_BIAS)
-                               for p in sweeps])
-            bias, width, err = choose_bias(counts, AUTOCAL_BIAS, lo, hi)
+            cms = [cell_ratios(p, bins, cells, n_cells, int(round(sm * scale)), guard, ref, bool(s["cfar_smallest"]))
+                   for p in sweeps]
+            counts = np.array([[count_objects(cm > 10 ** (b / 10)) for b in AUTOCAL_BIAS] for cm in cms])
+            extra = None
+            if wins is None:
+                bias, width, err = choose_bias(counts, AUTOCAL_BIAS, lo, hi)
+            else:
+                pe = [point_errors(cm, wins, AUTOCAL_BIAS) for cm in cms]
+                errs = np.array([e for e, _ in pe])
+                bias, width, err, ka, kb = choose_bias_err(errs, counts, AUTOCAL_BIAS)
+                if kb == len(AUTOCAL_BIAS) - 1:
+                    # the valid run goes up to the top of the search (empty scene, or points far
+                    # above the noise): its middle would be needlessly deaf, take its start + margin
+                    bias = float(min(AUTOCAL_BIAS[ka] + AUTOCAL_TOP_MARGIN_DB, AUTOCAL_BIAS[-1]))
+                k = int(np.argmin(np.abs(AUTOCAL_BIAS - bias)))
+                extra = (cms, [f[k] for _, f in pe], errs[:, k])
             k = int(np.argmin(np.abs(AUTOCAL_BIAS - bias)))
-            cand = (err, -width, sm, bias, counts[:, k].tolist())
+            cand = (err, -width, sm, bias, counts[:, k].tolist(), extra)
             print("autocal", {"smooth": sm, "bias": bias, "width_db": width, "err": err,
                               "objects": counts[:, k].tolist()}, flush=True)
             if best is None or cand[:3] < best[:3]:
                 best = cand
         assert best is not None
-        err, neg_w, sm, bias, objs = best
+        err, neg_w, sm, bias, objs, extra = best
         s["cfar_bias"], s["cfar_smooth"] = float(bias), int(sm)
         self.plan = None
         self.hub.publish("config", self._config())
+        if wins is not None:
+            assert pts is not None and extra is not None
+            self._autocal_points_report(pts, wins, extra, bias, sm, -neg_w, gains_txt, t0)
+            return
         verdict = "OK" if err == 0 else f"cible {lo}-{hi} pas atteinte partout"
         self._status(f"calibration auto {verdict} en {time.monotonic() - t0:.0f} s : {gains_txt} ; "
                      f"biais {bias:g} dB (plage valable {-neg_w:g} dB), lissage {sm}, objets par balayage {objs}")
+
+    def _autocal_points_report(self, pts: tuple, wins: np.ndarray, extra: tuple, bias: float, sm: int,
+                               width: float, gains_txt: str, t0: float) -> None:
+        """Status line + "autocal" SSE event: for each known point, how often it was seen and where
+        (cell centres: +-0.15 m, the angle step), so the angle offset is measured too."""
+        points, tol_r, tol_a = pts
+        cms, founds, errs = extra
+        thr = 10 ** (bias / 10)
+        cell_r = self.settings["min_range"] + (np.arange(cms[0].shape[1]) + 0.5) * OBJ_CELL_M
+        out, parts = [], []
+        for j, (r, a) in enumerate(points):
+            meas = []
+            for cm, f in zip(cms, founds):
+                if not f[j]:
+                    continue
+                m = np.where(wins[j] & (cm > thr), cm, 0.0)
+                ai, ci = np.unravel_index(int(np.argmax(m)), m.shape)
+                meas.append((float(cell_r[ci]), float(self.angles[ai])))
+            seen = len(meas)
+            r_m = round(float(np.mean([x[0] for x in meas])), 2) if meas else None
+            a_m = round(float(np.mean([x[1] for x in meas])), 1) if meas else None
+            out.append({"r": r, "a": a, "seen": seen, "n": len(cms), "r_mes": r_m, "a_mes": a_m})
+            txt = f"point {j + 1} ({r:g} m, {a:+g}°) vu {seen}/{len(cms)}"
+            if meas:
+                txt += f", mesuré {r_m:g} m {a_m:+g}° (Δr {r_m - r:+.2f} m, Δθ {a_m - a:+.1f}°)"
+            parts.append(txt)
+        false = [int(e) % AUTOCAL_MISS for e in errs]
+        missed = any(p["seen"] < p["n"] for p in out)
+        verdict = "OK" if not missed and not any(false) else ("points manqués" if missed else "objets en trop")
+        print("autocal points", {"bias": bias, "smooth": sm, "points": out, "false": false}, flush=True)
+        self.hub.publish("autocal", {"points": out, "bias": bias, "smooth": sm, "tol_r": tol_r, "tol_a": tol_a,
+                                     "false": false})
+        self._status(f"calibration sur {len(points)} point(s) {verdict} en {time.monotonic() - t0:.0f} s : "
+                     f"{gains_txt} ; biais {bias:g} dB (plage valable {width:g} dB), lissage {sm} ; "
+                     + " ; ".join(parts) + f" ; objets en trop par balayage {false}")
 
     def run(self) -> None:
         self.proc.start()
@@ -1420,7 +1574,8 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                     diag.log("PAGE", f"{self.client_address[0]} à {t} : {str(ev.get('msg'))[:300]}")
                 err = None
             elif self.path == "/api/autocal":
-                err = scanner.autocal(body.get("min"), body.get("max"))
+                err = scanner.autocal(body.get("min"), body.get("max"), body.get("points"), body.get("tol_r"),
+                                      body.get("tol_a"))
             elif self.path == "/api/configs":
                 err = scanner.config_action(str(body.get("action")), body.get("name"), bool(body.get("default")))
             else:
