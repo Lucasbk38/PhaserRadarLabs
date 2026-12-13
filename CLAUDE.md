@@ -59,6 +59,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Pi (`wlan0`) | 10.109.28.80 | 192.168.21.253 |
 | Mac | 10.109.28.131 | 192.168.21.82 |
 | PC caméra FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 |
+| PC Windows de traitement DESKTOP-R8JVEBS | 10.109.28.196 | 192.168.21.5 (2026-12-13) |
 
 - `phaser.local` ne marche que si le Mac et le Pi sont sur le **même Wi-Fi**.
 - Le Wi-Fi est irrégulier (ping 40–150 ms ; 21 ms mesuré plus tôt, parfois bien pire).
@@ -82,7 +83,11 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
   | `Ethernet 3` | ASIX AX88179 USB, 100 Mbit/s | **ZR30** | **192.168.144.100/24** (fixe, ajoutée le 2026-12-13) + 169.254.37.163 | ZR30 192.168.144.25 (ping, TCP 8554 et 37260 OK) |
 
   Annuler l'IP fixe : `Remove-NetIPAddress -InterfaceAlias 'Ethernet 3' -IPAddress 192.168.144.100` (admin).
-- Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. **Pas de Python** (seul le raccourci Microsoft Store `WindowsApps\python.exe`), pas de WSL.
+- Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. Pas de WSL.
+- **Python (2026-12-13)** : Miniforge dans `C:\Users\LRC\miniforge3`, env `phaser` créé depuis `requirements.txt` par `windows/setup_env.ps1` (python 3.11.18, numpy 2.4.6, scipy 1.17.1, pyadi-iio 0.0.21, libiio 0.26, PyQt5, pyqtgraph). Dépôt cloné dans `C:\Users\LRC\aeris\PhaserRadarLabs`. Dans un nouveau PowerShell : `mamba activate phaser` (profil PowerShell initialisé, politique `RemoteSigned` pour l'utilisateur).
+  - **Sans activation, `import adi` plante** (`TypeError: argument of type 'NoneType'`) : `libiio.dll` est dans `envs\phaser\Library\bin`, mis dans le PATH seulement par l'activation. Depuis ssh : `powershell -Command "mamba activate phaser; python ..."` ou `mamba run -n phaser python ...`.
+  - Vérifié : depuis le PC, `iio.Context("ip:169.254.15.234")` voit le Phaser du Pi par le câble Ethernet (ad7291, adar1000_0/1, adf4159…). Un premier essai a échoué une fois (`OSError(0)` au bout de 5 s) pendant un changement de réseau, puis tout a marché.
+- **Wi-Fi instable** : le partage de connexion du téléphone coupe souvent (le PC puis le Pi ont disparu pendant l'installation). Le réseau du hackathon est plus stable. Accès de secours au PC par le câble Ethernet, en rebond sur le Pi : `ssh -J analog@<ip du Pi> lrc@169.254.80.169`. Pour une commande longue, la lancer **détachée** (`Invoke-CimMethod Win32_Process Create`) : une coupure ssh tue les processus de la session.
 - Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
 
 ### 3.4 Caméra ZR30 (SIYI)
