@@ -46,9 +46,23 @@ cd C:\Users\LRC\aeris\PhaserRadarLabs ; git pull
 .\windows\radar.ps1 --pont --pont-args "--dry-run"
 ```
 
-Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--sans-fenetre` (pas de fenêtre OpenCV), `--pi user@hote`, `--serveur-args`, `--cam-args`, `--pont-args` (options passées au composant). Alias : `--server`, `--camera`, `--bridge`. Avec `--serveur --cam`, le pont et la page sont ajoutés : la page normale du Pi (http://phaser.local:8080/) montre la caméra à côté du radar dès que la caméra tourne (le serveur relaie `/video.mjpg` depuis le port 8090 du PC qui affiche la page). La caméra utilise le paquet ZR30 (`$env:ZR30`, défaut `%USERPROFILE%\aeris\zr30_windows`) et `web_scan\zr30_video.py`.
+Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--sans-fenetre` (pas de fenêtre OpenCV), `--forward` (alias `--relais`), `--forward-port N`, `--pi user@hote`, `--serveur-args`, `--cam-args`, `--pont-args` (options passées au composant). Alias : `--server`, `--camera`, `--bridge`. Avec `--serveur --cam`, le pont et la page sont ajoutés : la page normale du Pi (http://phaser.local:8080/) montre la caméra à côté du radar dès que la caméra tourne (le serveur relaie `/video.mjpg` depuis le port 8090 du PC qui affiche la page). La caméra utilise le paquet ZR30 (`$env:ZR30`, défaut `%USERPROFILE%\aeris\zr30_windows`) et `web_scan\zr30_video.py`.
 
 Le script reste au premier plan ; **Ctrl-C arrête tout** (uniquement ce qu'il a lancé, y compris le serveur sur le Pi). Si un composant s'arrête, le script le dit et arrête le reste. Le serveur tourne par le câble : une coupure Wi-Fi ne l'arrête plus.
+
+### Relais pour les autres PC : `--forward`
+
+```powershell
+.\windows\radar.ps1 --serveur --cam --forward                 # + relais sur le port 8080 du PC
+.\windows\radar.ps1 --serveur --cam --forward --forward-port 9000
+.\windows\radar.ps1 --forward                                 # tunnel seul (le serveur du Pi tourne déjà)
+```
+
+But : les autres PC du même réseau que ce PC (Wi-Fi) ouvrent `http://<IP du PC>:8080/` (ou `http://<nom du PC>.local:8080/`) et obtiennent l'interface du Pi. Le script affiche les adresses utilisables (IPv4 du PC, sauf 127.* et 169.254.*).
+- **Tunnel** : `ssh -N -L 0.0.0.0:<port>:127.0.0.1:8080 <PI>` (même `$PI` que le reste, fenêtre cachée, `ExitOnForwardFailure`, `ServerAliveInterval=15`). Avec `--serveur`, il démarre une fois le serveur du Pi prêt ; sinon tout de suite. Il est arrêté avec le reste (Ctrl-C) ; s'il meurt, le script le relance (au plus toutes les 5 s) en le signalant, au lieu de tout arrêter.
+- **Pare-feu** : le script cherche une règle entrante TCP « Aeris - page radar (forward) » pour le port ; sinon il essaie de la créer. Sans droits administrateur, il affiche la commande à lancer dans un PowerShell administrateur et continue :
+  `New-NetFirewallRule -DisplayName 'Aeris - page radar (forward)' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Any`
+- **Vidéo** : le serveur du Pi relaie `/video.mjpg` depuis `http://<IP du client>:8090` (`server.py --video auto|URL|off`). À travers le tunnel, le Pi voit le client en `127.0.0.1`, donc `auto` ne trouve plus la caméra. Avec `--cam` et `--serveur`, le script ajoute donc `--video http://<IP du PC côté câble>:8090` aux arguments de `server.py` (IP trouvée par `Find-NetRoute` vers le Pi), sauf si `--serveur-args` contient déjà `--video`. Si l'IP est introuvable, il garde `auto` et le dit. Avec `--forward` seul (serveur lancé ailleurs), à toi de lancer `server.py --video http://<IP du PC côté câble>:8090`.
 
 Anciens appels toujours acceptés, au premier plan : `serveur | copie | pont | page [options]` (ex. `serveur --steer spi`, `pont --dry-run`).
 Depuis le Mac, voir la page à travers le PC : `ssh -N -L 8080:169.254.15.234:8080 aeris-pc` puis http://localhost:8080.
