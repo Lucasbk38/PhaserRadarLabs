@@ -99,6 +99,18 @@ DEFAULTS: dict[str, Any] = {
     "coarse_step": 8.0,  # adaptive: angular step of the coarse pass (deg)
     "aim_width": 20.0,   # aim: width of the band swept around the target (deg), the "précision"
     "aim_persist": 3,    # aim: band sweeps without detection before the full search resumes, the "persistance"
+    # end of sweep (rapports/fin-balayage-spec.md): ghosts of sidelobes, fine angle, one chosen target (SSE "cibles")
+    "fin_balayage": False,  # run the end-of-sweep step
+    "fb_rtol": 0.3,      # range tolerance to group detections (m); 0.5 for a fast drone
+    "fb_win": 0.07,      # half-width of the sidelobe windows, in sin(theta)
+    "fb_bound": 4.0,     # dB added to the theoretical level of a lobe (upper bound)
+    "fb_margin": 3.0,    # dB: marking margin
+    "fb_top": 6.0,       # fine angle: beams within this many dB of the strongest are fitted
+    "fb_method": "1.67", # "1.67" median + weighted parabola, "1.5" mean + simple parabola (forced when avg_reads = 1)
+    "fb_gate_m": 1.0,    # track gate in range (m)
+    "fb_gate_deg": 10.0, # track gate in angle (deg)
+    "fb_keep_db": 6.0,   # another source must be this much stronger (dB) to leave the track
+    "fb_guard": 1.0,     # fine angle kept only within this many scan steps of the strongest beam (spec: 1)
 }
 N_SAMPLES_CHOICES = (4096, 8192, 16384)
 SCAN_MODES = ("full", "adaptive", "aim")
@@ -114,7 +126,7 @@ CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.js
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
 GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples"}
-CYCLE_KEYS = {"scan_mode", "coarse_step", "aim_width", "aim_persist"}  # restart the scan cycle (no new grid)
+CYCLE_KEYS = {"scan_mode", "coarse_step", "aim_width", "aim_persist", "fin_balayage"}  # restart the scan cycle (no new grid)
 SETTLE_BAND_M = (0.4, 1.5)  # settle test: the TX -> RX leakage is searched in this range window
 SETTLE_GAP_DB = 6.0         # settle test: beams A and B must differ by more than this to conclude
 SETTLE_SAME_DB = 1.0        # ... and two buffers closer than this are "the same level"
@@ -271,10 +283,11 @@ class Hub:
     def publish(self, event: str, data: dict) -> None:
         msg = f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
         with self.lock:
-            if event in ("config", "status"):
+            if event in ("config", "status", "cibles"):
                 self.last[event] = msg
             if event == "config":
                 self.steps.clear()
+                self.last.pop("cibles", None)  # targets of the old grid
             elif event == "step":
                 self.steps[data["i"]] = msg
             for q in self.clients:
@@ -298,6 +311,8 @@ class Hub:
                     q.put_nowait(self.last[ev])
             for k in sorted(self.steps):
                 q.put_nowait(self.steps[k])
+            if "cibles" in self.last:  # end-of-sweep targets: after the steps, the page draws them over the angles
+                q.put_nowait(self.last["cibles"])
             self.clients.append(q)
             self.info[id(q)] = {"ip": ip, "t0": time.monotonic(), "dropped": 0}
         return q
@@ -315,16 +330,26 @@ def read_raw(radar: core.Radar, reads: int = 1) -> list:
     return [radar.sdr.rx() for _ in range(reads)]
 
 
-def mag_and_peak(raw: list) -> tuple[np.ndarray, float]:
-    """Mean magnitude spectrum of the raw buffers, and the ADC peak (dBFS, 0 = full scale)
-    over both channels, I and Q."""
-    mag, peak = 0.0, 0.0
+def mag_reads(raw: list) -> tuple[list, np.ndarray, float]:
+    """Magnitude spectrum of each raw buffer (one FFT per buffer, as always), their mean (amplitude), and the
+    ADC peak (dBFS, 0 = full scale) over both channels, I and Q. The per-read spectra feed the end-of-sweep step
+    (median of the reads); the mean is what _process has always used."""
+    mag, peak, each = 0.0, 0.0, []
     for data in raw:
-        mag = mag + core.spectrum_magnitude(data)
+        m = core.spectrum_magnitude(data)
+        each.append(m)
+        mag = mag + m
         for x in data[:2]:
             x = np.asarray(x)
             peak = max(peak, float(np.max(np.abs(np.real(x)))), float(np.max(np.abs(np.imag(x)))))
-    return np.asarray(mag) / len(raw), float(20 * np.log10(max(peak, 1e-3) / 2**11))
+    return each, np.asarray(mag) / len(raw), float(20 * np.log10(max(peak, 1e-3) / 2**11))
+
+
+def mag_and_peak(raw: list) -> tuple[np.ndarray, float]:
+    """Mean magnitude spectrum of the raw buffers, and the ADC peak (dBFS, 0 = full scale)
+    over both channels, I and Q."""
+    _, mag, peak = mag_reads(raw)
+    return mag, peak
 
 
 def capture_mag(radar: core.Radar, reads: int = 1) -> tuple[np.ndarray, float]:
@@ -393,6 +418,290 @@ def label_objects(grid: np.ndarray) -> tuple[np.ndarray, int]:
 def count_objects(grid: np.ndarray) -> int:
     """Number of connected groups of True cells (see label_objects)."""
     return label_objects(grid)[1]
+
+
+# ============================================================================ end of sweep: ghosts and fine angle
+# Spec: rapports/fin-balayage-spec.md. Everything below the Scanner glue is pure numpy (no hardware): the
+# processing thread keeps, for every angle of the cycle, the per-read power of the useful band (cumulative sum)
+# and the detections; at the sweep marker fb_compute groups the detections by range, marks the ghosts (sidelobes
+# and flank of a stronger source at the same range), refines the angle of each source and picks one target.
+FB_KEYS = ("fin_balayage", "fb_rtol", "fb_win", "fb_bound", "fb_margin", "fb_top", "fb_method", "fb_gate_m",
+           "fb_gate_deg", "fb_keep_db", "fb_guard")
+FB_BOUNDS = {"fb_rtol": (0.1, 1.0), "fb_win": (0.02, 0.2), "fb_bound": (0.0, 10.0), "fb_margin": (0.0, 10.0),
+             "fb_top": (2.0, 12.0), "fb_gate_m": (0.2, 5.0), "fb_gate_deg": (1.0, 45.0), "fb_keep_db": (0.0, 20.0),
+             "fb_guard": (0.5, 3.0)}
+FB_METHODS = ("1.67", "1.5")
+FB_BAND_HZ = 1000.0           # case energy = power summed over +-1 kHz around the group (the comb lines)
+FB_SIGMA_FLOOR_DB = 0.3       # floor of the read dispersion (dB): no division by zero, no infinite weight
+FB_TRACK_TTL_S = 10.0         # a track not confirmed for this long is forgotten
+FB_GUARD_STEPS = 1.0          # default of the "fb_guard" setting (spec: 1; 2 gives a mean error of 0.32 deg instead of 1.07 in simulation, see rapport)
+FB_MAX_READS = GAIN_LIMITS["avg_reads"][1]
+FB_MAX_SOURCES = 32
+FB_MAX_GHOSTS = 400
+FB_AVERT = ("Pondération « {t} » : la méthode (fenêtres de lobes, bornes) suit le diagramme théorique de cette "
+            "pondération, mais elle n'est validée qu'en Uniforme (lobes structurels à -13 dB). Avec une pondération "
+            "plus basse, les lobes dus aux erreurs de calibration (vers -25 dB) dominent et des fantômes passeront.")
+_FB_PATTERNS: dict = {}
+
+
+def array_response(du: Any, weights: Any, d_over_lambda: float) -> np.ndarray:
+    """Complex array factor (peak = 1 at du = 0) of a line of elements weighted in amplitude, as a function of
+    du = sin(theta_s) - sin(theta_t) (the phase step between elements is 2 pi (d / lambda) du)."""
+    w = np.asarray(weights, float)
+    w = w / w.sum()
+    pos = np.arange(len(w)) - (len(w) - 1) / 2
+    du = np.atleast_1d(np.asarray(du, float))
+    return np.exp(2j * np.pi * d_over_lambda * np.outer(du, pos)) @ w
+
+
+def fb_pattern(weights: Any, d_over_lambda: float, umax: float = 1.8, step: float = 2e-4) -> SimpleNamespace:
+    """Theoretical pattern of a weighting, searched numerically for du in [0, umax]: zeros, first zero
+    (edge of the main-lobe flank) and sidelobe peaks (du, level in dB below the main lobe)."""
+    key = (tuple(float(x) for x in weights), round(float(d_over_lambda), 5), round(float(umax), 3))
+    hit = _FB_PATTERNS.get(key)
+    if hit is not None:
+        return hit
+    u = np.arange(0.0, umax + step / 2, step)
+    af = array_response(u, weights, d_over_lambda)
+    w = np.asarray(weights, float)
+    sym = bool(np.allclose(w, w[::-1]))
+    f = af.real if sym else np.abs(af)   # symmetric weights: the factor is real, its zeros are sign changes
+    if sym:
+        k = np.flatnonzero(f[:-1] * f[1:] < 0)
+        zeros = u[k] - f[k] * step / (f[k + 1] - f[k])
+    else:
+        k = np.flatnonzero((f[1:-1] <= f[:-2]) & (f[1:-1] < f[2:])) + 1
+        zeros = u[k]
+    zero1 = float(zeros[0]) if len(zeros) else float(umax)
+    edges = np.concatenate([zeros, [umax]])
+    lobes_u, lobes_db = [], []
+    for a, b in zip(edges[:-1], edges[1:]):
+        seg = np.flatnonzero((u >= a) & (u <= b))
+        if len(seg) < 3:
+            continue
+        m = int(seg[np.argmax(np.abs(f[seg]))])
+        if m == seg[-1] and b >= umax:   # still rising at the end of the range: not a peak
+            continue
+        lobes_u.append(float(u[m]))
+        lobes_db.append(float(20 * np.log10(max(abs(f[m]), 1e-9))))
+    pat = SimpleNamespace(zero1=zero1, zeros=zeros, lobes_u=np.array(lobes_u), lobes_db=np.array(lobes_db),
+                          umax=float(umax))
+    _FB_PATTERNS[key] = pat
+    return pat
+
+
+def fb_zone(pat: SimpleNamespace, du: float, win: float) -> tuple[str | None, float]:
+    """Zone of |du| and the theoretical level (dB) of that zone's peak: "flanc" (main-lobe flank, peak = the main lobe,
+    0 dB: the model is only an upper bound near the null), "lobeK" (peak +- win, level of the peak) or (None, 0)."""
+    du = abs(float(du))
+    if du < pat.zero1:
+        return "flanc", 0.0
+    if len(pat.lobes_u):
+        k = int(np.argmin(np.abs(pat.lobes_u - du)))
+        if abs(float(pat.lobes_u[k]) - du) <= win:
+            return f"lobe{k + 1}", float(pat.lobes_db[k])
+    return None, 0.0
+
+
+def fb_fine_angle(ang: np.ndarray, y: np.ndarray, sigma: np.ndarray | None, pmax: int, half_u: float,
+                  top: float, step: float, allowed: np.ndarray | None = None,
+                  guard: float = FB_GUARD_STEPS) -> tuple[float, bool, int]:
+    """Fine angle of a source (spec 5). ang: angles (deg) of the visited beams, y: their level (dB, median of
+    the reads or dB of the mean), sigma: dispersion of the reads (dB) or None (simple parabola), pmax: index of
+    the strongest beam; allowed: beams that may be fitted (None = all). Weighted least-squares parabola y = a u^2 + b u + c in u = sin(theta) on the beams within
+    top dB of the maximum (detected or not) and inside the main-lobe flank. Guard rails: a >= 0 (no vertex), fewer
+    than 3 points, vertex further than FB_GUARD_STEPS steps from the strongest beam: the strongest beam's angle is
+    kept and the angle is flagged unreliable; so is a vertex without points on both sides (the fitted beams reach
+    the first or last visited angle: edge of the scan or of the band, the lobe is cut).
+    Returns (angle, reliable, number of points)."""
+    a_beam = float(ang[pmax])
+    u = np.sin(np.radians(ang))
+    ok_sel = (np.abs(u - u[pmax]) < half_u) & (y >= y[pmax] - top)
+    if allowed is not None:
+        ok_sel &= allowed
+        ok_sel[pmax] = True
+    sel = np.flatnonzero(ok_sel)
+    n = len(sel)
+    if n < 3:
+        return a_beam, False, n
+    x = u[sel] - u[pmax]
+    wts = np.ones(n) if sigma is None else 1.0 / np.maximum(sigma[sel], FB_SIGMA_FLOOR_DB)
+    sw = np.sqrt(wts)
+    design = np.stack([x * x, x, np.ones(n)], axis=1)
+    coef = np.linalg.lstsq(design * sw[:, None], y[sel] * sw, rcond=None)[0]
+    a, b = float(coef[0]), float(coef[1])
+    if not (np.isfinite(a) and np.isfinite(b)) or a > -1e-3:   # a is in dB per u^2: a real beam has a ~ -500
+        return a_beam, False, n
+    us = float(u[pmax]) - b / (2 * a)
+    if abs(us) >= 1.0:
+        return a_beam, False, n
+    th = float(np.degrees(np.arcsin(us)))
+    if abs(th - a_beam) > step * guard:
+        return a_beam, False, n
+    xs = us - float(u[pmax])
+    inside = bool(x.min() < xs < x.max()) and sel[0] > 0 and sel[-1] < len(ang) - 1
+    return th, inside, n
+
+
+def fb_make_record(mags: Any, p_bg: np.ndarray | None, grid: Any, targets: list, noise: np.ndarray,
+                   floor: float) -> dict:
+    """What the processing thread keeps for one angle: the power of EACH read on the useful band, as a cumulative
+    sum (the energy of a case is then a difference of two values), and the detections.
+
+    Power = |X|^2 minus the background power with the same subtraction as _process (clipped at 0), WITHOUT the
+    median(bg^2) floor that _process adds to every bin for the CFAR: summed over ~14 bins it would add 14 floors.
+    noise: CFAR noise estimate per FFT bin (power per bin, smoothed spectrum, floor included when a background
+    is used: it is removed here, limited to 90 %). floor: median(bg^2), 0 without background."""
+    b = grid.bins
+    pr = np.asarray([m[b] for m in mags]) ** 2
+    if p_bg is not None:
+        pr = np.maximum(pr - p_bg[b], 0.0)
+    cs = np.zeros((pr.shape[0], len(b) + 1))
+    np.cumsum(pr, axis=1, out=cs[:, 1:])
+    bin_hz = float(grid.freq[1] - grid.freq[0])
+    f0 = float(grid.freq[b[0]])
+    med_noise = float(np.nanmedian(noise[b])) if np.any(np.isfinite(noise[b])) else 1e-30
+    dets = []
+    for t in targets:
+        j = int(np.clip(round((t.freq - f0) / bin_hz), 0, len(b) - 1))
+        nz = float(noise[b[j]])
+        if not np.isfinite(nz):
+            nz = med_noise
+        dets.append((float(t.range_m), float(t.level_db), j, max(nz - floor, 0.1 * nz, 1e-30)))
+    return {"cs": cs, "dets": dets}
+
+
+def fb_compute(angles: np.ndarray, vis: np.ndarray, dets: list, cs: np.ndarray, hw: int, p: dict,
+               pat: SimpleNamespace, track: dict | None = None, now: float = 0.0,
+               method: str | None = None) -> tuple[dict, dict | None]:
+    """Spec 3 to 7 for one cycle. angles: all angles of the grid (deg); vis: angles visited in this cycle;
+    dets[i]: [(r, level_db, bin, noise)] of angle i; cs[i]: reads x (bins + 1) cumulative power (NaN padded);
+    hw: half-width of a case in bins; p: settings (fb_*, scan_step, taper); pat: pattern of the active weighting;
+    track: previous track {r, a, t} or None. Returns (the "cibles" event, the new track)."""
+    angles = np.asarray(angles, float)
+    idx = np.flatnonzero(vis)
+    nv = len(idx)
+    step = float(p.get("scan_step", 2.0))
+    ev: dict[str, Any] = {"taper": p.get("taper"), "methode": None, "pas": step, "n_angles": int(nv),
+                          "sources": [], "fantomes": [], "choix": None, "piste": False,
+                          "avert": FB_AVERT.format(t=p.get("taper")) if p.get("taper") != "Uniforme" else None}
+    if nv == 0:
+        ev["methode"] = str(p.get("fb_method", "1.67"))
+        return ev, track
+    ang_v = angles[idx]
+    u_v = np.sin(np.radians(ang_v))
+    nb = cs.shape[2] - 1
+    rtol, win = float(p["fb_rtol"]), float(p["fb_win"])
+    bound, margin, top = float(p["fb_bound"]), float(p["fb_margin"]), float(p["fb_top"])
+    n_reads = np.sum(np.isfinite(cs[idx, :, 1]), axis=1)
+    method = str(method or p.get("fb_method", "1.67"))
+    if method == "1.67" and (n_reads.min() < 2):
+        method = "1.5"   # one read per beam: no median, no dispersion
+    ev["methode"] = method
+    # --- detections of the visited beams, strongest first, grouped by range (greedy: the strongest ungrouped
+    # detection opens a group, every ungrouped detection within rtol of its range joins it)
+    rows = [(int(np.searchsorted(idx, i)), r, db, j, nz) for i in idx for (r, db, j, nz) in dets[i]]
+    srcs: list[dict] = []
+    ghosts: list[dict] = []
+    if rows:
+        pos_d, r_d, db_d, j_d, nz_d = (np.array(c) for c in zip(*rows))
+        pos_d = pos_d.astype(int)
+        j_d = j_d.astype(int)
+        free = np.ones(len(rows), bool)
+        for k in np.argsort(-db_d, kind="stable"):
+            if not free[k]:
+                continue
+            grp = free & (np.abs(r_d - r_d[k]) <= rtol)
+            free &= ~grp
+            m = np.flatnonzero(grp)
+            lo, hi = max(int(j_d[k]) - hw, 0), min(int(j_d[k]) + hw, nb - 1)
+            ek = cs[idx, :, hi + 1] - cs[idx, :, lo]   # visited beams x reads: energy of the case, per read
+            with np.errstate(invalid="ignore"):
+                e_db = 10 * np.log10(np.maximum(np.nanmean(ek, axis=1), 1e-30))
+                v_db = 10 * np.log10(np.maximum(ek, 1e-30))
+            if method == "1.67":
+                y = np.nanmedian(v_db, axis=1)
+                dev = v_db - np.nanmean(v_db, axis=1)[:, None]
+                sig = np.sqrt(np.nansum(dev * dev, axis=1) / np.maximum(n_reads - 1, 1))
+            else:
+                y, sig = e_db, None
+            # one candidate per beam: its strongest detection of the group
+            best: dict[int, int] = {}
+            for q in m:
+                c = int(pos_d[q])
+                if c not in best or db_d[q] > db_d[best[c]]:
+                    best[c] = int(q)
+            cand = sorted(best, key=lambda c: -e_db[c])
+            done: set[int] = set()
+            blocked = np.zeros(nv, bool)   # beams already explained: flank of a source of this group, or a ghost
+            for c in cand:
+                if c in done:
+                    continue
+                # source = the strongest unmarked candidate; its reference beam is the strongest unexplained beam of
+                # the flank around it (detected or not, median level), never a beam of another source or a ghost
+                reg_m = (np.abs(u_v - u_v[c]) < pat.zero1) & ~blocked
+                reg_m[c] = True
+                reg = np.flatnonzero(reg_m)
+                pm = int(reg[np.argmax(y[reg])])
+                a_fin, ok, npts = fb_fine_angle(ang_v, y, sig, pm, pat.zero1, top, step, allowed=~blocked,
+                                                        guard=float(p.get("fb_guard", FB_GUARD_STEPS)))
+                done.add(pm)   # the candidate itself, if it is not the strongest beam, is marked below (flank)
+                A = float(e_db[pm])
+                q = best.get(pm, best[c])
+                noise_box = float(nz_d[q]) * (hi - lo + 1)
+                srcs.append({"r": float(r_d[q]), "a_fin": a_fin, "a_faisceau": float(ang_v[pm]), "db": A,
+                             "snr": A - 10 * float(np.log10(max(noise_box, 1e-30))), "fiable": bool(ok),
+                             "n_pts": int(npts), "fantomes": 0})
+                s_id = len(srcs) - 1
+                u_t = float(np.sin(np.radians(a_fin)))
+                blocked |= np.abs(u_v - u_t) < pat.zero1
+                blocked[pm] = True
+                for c2 in cand:
+                    if c2 in done:
+                        continue
+                    zone, lvl = fb_zone(pat, u_v[c2] - u_t, win)
+                    if zone is not None and e_db[c2] <= A + lvl + bound + margin:
+                        done.add(c2)   # a ghost never opens windows of its own
+                        blocked[c2] = True
+                        q2 = best[c2]
+                        ghosts.append({"r": float(r_d[q2]), "a": float(ang_v[c2]), "db": float(e_db[c2]),
+                                       "source_idx": s_id, "zone": zone})
+                        srcs[s_id]["fantomes"] += 1
+    # --- sources sorted by level, ghosts re-indexed
+    order = sorted(range(len(srcs)), key=lambda s: -srcs[s]["db"])[:FB_MAX_SOURCES]
+    remap = {old: new for new, old in enumerate(order)}
+    sources = [srcs[o] for o in order]
+    gh = [{**g, "source_idx": remap[g["source_idx"]]} for g in ghosts if g["source_idx"] in remap][:FB_MAX_GHOSTS]
+    # --- choice with the track gate
+    choix, piste = None, False
+    if sources:
+        choix = 0
+        if track is not None and now - track.get("t", -1e9) <= FB_TRACK_TTL_S:
+            inside = [k for k, s in enumerate(sources)
+                      if abs(s["r"] - track["r"]) <= float(p["fb_gate_m"])
+                      and abs(s["a_fin"] - track["a"]) <= float(p["fb_gate_deg"])]
+            if inside:
+                kin = max(inside, key=lambda k: sources[k]["db"])
+                if sources[0]["db"] - sources[kin]["db"] <= float(p["fb_keep_db"]):
+                    choix, piste = kin, True
+        track = {"r": sources[choix]["r"], "a": sources[choix]["a_fin"], "t": now}
+    ev["sources"] = [{"r": round(s["r"], 3), "a_fin": round(s["a_fin"], 2), "a_faisceau": round(s["a_faisceau"], 2),
+                      "db": round(s["db"], 1), "snr": round(s["snr"], 1), "fiable": s["fiable"],
+                      "n_pts": s["n_pts"], "fantomes": s["fantomes"]} for s in sources]
+    ev["fantomes"] = [{"r": round(g["r"], 3), "a": round(g["a"], 2), "db": round(g["db"], 1),
+                       "source_idx": g["source_idx"], "zone": g["zone"]} for g in gh]
+    ev["choix"], ev["piste"] = choix, piste
+    return ev, track
+
+
+def fb_pattern_for(s: dict, angles: np.ndarray) -> SimpleNamespace:
+    """Pattern of the active weighting (amplitude = code / 127, 8 elements, d = 14 mm, wavelength at the RF
+    centre fmcw_core uses for pointing), searched over the range of du this scan can produce."""
+    rf_center = core.output_freq + float(s["bw_mhz"]) * 1e6 / 2 - core.center_freq
+    d_over_lambda = core.ELEMENT_SPACING * rf_center / core.C
+    sn = np.sin(np.radians(np.asarray(angles, float)))
+    umax = min(2.0, float(sn.max() - sn.min()) + 0.1) if len(sn) else 1.8
+    return fb_pattern([c / 127.0 for c in TAPERS[s["taper"]]], d_over_lambda, max(umax, 0.5))
 
 
 def point_windows(angles: np.ndarray, cell_r: np.ndarray, points: list, tol_r: float, tol_a: float) -> np.ndarray:
@@ -550,6 +859,12 @@ class Scanner(threading.Thread):
         self.aim: dict[str, float] | None = None
         self.aim_cycle = 0
         self.aim_hits: list[tuple[int, float, float, float, float]] = []
+        # --- end of sweep: per-angle data of the current cycle (filled by the processing thread), track
+        self.fb_lock = threading.Lock()
+        self.fb: dict[str, Any] | None = None   # {gen, cyc, grid, cs, vis, dets, hw}; reset at every marker / gen / cycle change
+        self.fb_track: dict | None = None        # {r, a, t} of the chosen source
+        self.fb_cycle = 0                        # id of the scan cycle being planned (hardware thread)
+        self.fb_epoch = 0                        # bumped when fin_balayage is switched off: queued results are dropped
         self.config_file = CONFIG_FILE
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
@@ -606,9 +921,9 @@ class Scanner(threading.Thread):
                 cfg = data["configs"].get(name)
                 if cfg is None:
                     return f"configuration inconnue : {name}"
-                # configurations saved before n_samples / scan_mode / coarse_step / aim_* existed: their defaults
+                # configurations saved before n_samples / scan_mode / coarse_step / aim_* / fin_balayage + fb_* existed: defaults
                 err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step", "aim_width",
-                                                               "aim_persist")},
+                                                               "aim_persist") + FB_KEYS},
                                    **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}})
                 if err:
                     return err
@@ -645,6 +960,10 @@ class Scanner(threading.Thread):
                     if v not in TAPERS:
                         return f"pondération inconnue : {v}"
                     clean[k] = v
+                elif k == "fb_method":
+                    if str(v) not in FB_METHODS:
+                        return f"méthode d'angle fin inconnue : {v} (1.67 ou 1.5)"
+                    clean[k] = str(v)
                 elif k == "scan_mode":
                     if v not in SCAN_MODES:
                         return f"mode de balayage inconnu : {v}"
@@ -670,6 +989,9 @@ class Scanner(threading.Thread):
         for k, (lo, hi) in GAIN_LIMITS.items():
             if k in clean and not lo <= clean[k] <= hi:
                 return f"{k} hors de {lo}..{hi}"
+        for k, (lo, hi) in FB_BOUNDS.items():
+            if k in clean and not lo <= clean[k] <= hi:
+                return f"{k} hors de {lo:g}..{hi:g}"
         with self.lock:
             self.pending.update(clean)
         return None
@@ -926,7 +1248,10 @@ class Scanner(threading.Thread):
             gains = any(k in ("rx_gain", "tx_gain") and changes[k] != self.settings[k] for k in changes)
             stare_changed = any(k in ("stare", "stare_angle") and changes[k] != self.settings[k] for k in changes)
             cycle = any(k in CYCLE_KEYS and changes[k] != self.settings[k] for k in changes)
+            fb_off = bool(self.settings["fin_balayage"]) and not changes.get("fin_balayage", True)
             self.settings.update(changes)
+            if fb_off:
+                self._fin_off()
             if gains:
                 self._apply_gains()
                 if self.bgs.arr is not None and not grid:
@@ -1186,6 +1511,7 @@ class Scanner(threading.Thread):
         forces a full cycle."""
         s = self.settings
         n = len(self.angles)
+        self.fb_cycle += 1  # the per-angle data of the end-of-sweep step belongs to one cycle
         self.cycle_mode = s["scan_mode"] if s["scan_mode"] in ("adaptive", "aim") and not self.bgs.recording else "full"
         if self.cycle_mode != "aim":
             self.aim = None  # leaving the aim mode (or a background sweep): the next aim starts with a search
@@ -1244,9 +1570,11 @@ class Scanner(threading.Thread):
             if self.pos >= len(self.plan) and self.phase == "coarse":
                 self._start_fine()
             if self.pos >= len(self.plan):  # adaptive cycle without any fine angle
-                self._finish_cycle(len(self.coarse) + self.n_fine, self.cycle_mode, self.n_coarse, self.n_fine)
+                self._finish_cycle(len(self.coarse) + self.n_fine, self.cycle_mode, self.n_coarse, self.n_fine,
+                                   cyc=self.fb_cycle)
                 return
             i, pas = self.plan[self.pos]
+        cyc = self.fb_cycle  # cycle this step belongs to (a new cycle may be planned below, after the last step)
         moved = True
         if stare:
             moved = i != self.loaded
@@ -1273,7 +1601,7 @@ class Scanner(threading.Thread):
         item = {"kind": "step", "gen": self.gen, "gain_gen": self.gain_gen, "grid": self.grid, "s": dict(s),
                 "bg": bgs, "rec": rec, "i": i, "pass": pas, "stare": stare, "raw": raw,
                 "aim_cyc": self.aim_cycle if not stare and self.cycle_mode == "aim" else None,
-                "t_steer": t_steer, "t_rx": (t2 - t1) * 1e3}
+                "cyc": None if stare else cyc, "t_steer": t_steer, "t_rx": (t2 - t1) * 1e3}
         end = None
         if not stare:
             self.pos += 1
@@ -1292,14 +1620,14 @@ class Scanner(threading.Thread):
         self._at("file de traitement pleine")
         self._submit(item)
         if end is not None:
-            self._finish_cycle(*end, new_cycle=False)
+            self._finish_cycle(*end, new_cycle=False, cyc=cyc)
         elif stare:
             with self.adc_lock:
                 n_adc = self.adc_n
             if n_adc >= AUTO_STARE_STEPS:
                 self._auto_gain()
 
-    def _aim_update(self) -> dict:
+    def _aim_update(self, cyc: int = 0, fb: dict | None = None) -> dict:
         """End of an aim cycle (all its steps queued): wait until they are processed, then follow the
         best detection of the cycle (level corrected for range, + 40 log10 r: the strongest echo for
         its distance), or count a miss; after aim_persist misses in a row, back to the full search.
@@ -1308,12 +1636,26 @@ class Scanner(threading.Thread):
         with self.hits_lock:
             hits = [h for h in self.aim_hits if h[0] == self.aim_cycle]
             self.aim_hits = []
+        cib = None
+        if fb is not None:  # end-of-sweep step, computed once here (the marker publishes this result)
+            try:
+                cib = fb["cibles"] = self._fin_cycle(fb["s"], cyc, self.gen)
+            except Exception as e:  # noqa: BLE001  never kill the hardware thread: back to the strongest detection
+                import traceback
+
+                traceback.print_exc()
+                self._status(f"ERREUR fin de balayage : {e!r}")
+        if cib is not None:  # follow the chosen source (ghosts excluded, fine angle) instead of the strongest detection
+            ch = cib["choix"]
+            src = cib["sources"][ch] if ch is not None else None
+            hits = [(cyc, src["db"] + 40 * float(np.log10(max(src["r"], 0.1))), src["a_fin"], src["r"], src["db"])] if src else []
         s, was = self.settings, self.aim
         if hits:
             _, score, a, r, db = max(hits, key=lambda h: h[1])
             self.aim = {"center": a, "r": r, "db": db, "miss": 0}
             if was is None:
-                self._status(f"visée : cible à {r:.2f} m, {a:+g}° ({db:.1f} dB, {score:.1f} dB ramené à 1 m)")
+                self._status(f"visée : cible à {r:.2f} m, {a:+g}° ({db:.1f} dB, {score:.1f} dB ramené à 1 m"
+                             f"{', fin de balayage' if cib is not None else ''})")
         elif was is not None:
             was["miss"] += 1
             if was["miss"] >= int(s["aim_persist"]):
@@ -1324,15 +1666,19 @@ class Scanner(threading.Thread):
                 "width": float(s["aim_width"]), "r": round(st["r"], 3) if st else None,
                 "miss": int(st["miss"]) if st else 0, "persist": int(s["aim_persist"])}
 
-    def _finish_cycle(self, n_angles: int, mode: str, n_coarse: int, n_fine: int, new_cycle: bool = True) -> None:
+    def _finish_cycle(self, n_angles: int, mode: str, n_coarse: int, n_fine: int, new_cycle: bool = True,
+                      cyc: int | None = None) -> None:
         """The cycle's last step is queued: queue the sweep marker (the processing thread emits the
         sweep event after the steps), then the auto gain, and restart the sweep clock."""
         data = {"sweep_s": round(time.monotonic() - self.sweep_t0, 3), "n_angles": int(n_angles), "dir": 1,
                 "mode": mode, "n_coarse": int(n_coarse), "n_fine": int(n_fine)}
+        cyc = self.fb_cycle if cyc is None else cyc
+        fb = ({"s": dict(self.settings), "cyc": cyc, "cibles": None, "epoch": self.fb_epoch}
+              if self.settings["fin_balayage"] else None)
         if mode == "aim":
-            data["aim"] = self._aim_update()
+            data["aim"] = self._aim_update(cyc, fb)
         now = time.monotonic()
-        self._submit({"kind": "sweep", "gen": self.gen, "data": data})
+        self._submit({"kind": "sweep", "gen": self.gen, "data": data, "fb": fb})
         if new_cycle:
             self.plan = None
         self.diag_stats["sweeps"] += 1
@@ -1353,8 +1699,15 @@ class Scanner(threading.Thread):
             try:
                 if item["kind"] == "sweep":
                     with self.pub_lock:
-                        if item["gen"] == self.gen:
+                        ok = item["gen"] == self.gen
+                        if ok:
                             self.hub.publish("sweep", item["data"])
+                    fb = item.get("fb")
+                    if ok and fb is not None and fb["epoch"] == self.fb_epoch:  # all the steps of the cycle are processed (FIFO)
+                        cib = fb["cibles"] if fb["cibles"] is not None else self._fin_cycle(fb["s"], fb["cyc"], item["gen"])
+                        with self.pub_lock:
+                            if item["gen"] == self.gen and fb["epoch"] == self.fb_epoch:  # not switched off meanwhile
+                                self.hub.publish("cibles", cib)
                 else:
                     self._process(item)
             except Exception as e:  # noqa: BLE001  keep processing the next captures
@@ -1373,7 +1726,7 @@ class Scanner(threading.Thread):
         s, grid, i = it["s"], it["grid"], it["i"]
         r = self.radar
         t2 = time.perf_counter()
-        mag, adc = mag_and_peak(it["raw"])
+        each, mag, adc = mag_reads(it["raw"])
         bgs: BgState = it["bg"]
         use_bg = bgs.arr is not None and not bgs.recording
         recorded = False
@@ -1416,6 +1769,15 @@ class Scanner(threading.Thread):
         raw = np.flatnonzero(keep)
         raw = raw[np.argsort(db_b[raw])[::-1][:200]]
         peaks = [[round(float(grid.ranges[k]), 3), round(float(db_b[k]), 1)] for k in raw]
+        rec = None
+        if s["fin_balayage"] and not it["stare"] and not it["rec"] and it.get("cyc") is not None:
+            # per-read power on the useful band, same background subtraction as above but without the median floor
+            p_bg = bgs.arr[i] ** 2 if use_bg else None
+            floor = float(np.median(p_bg)) if p_bg is not None else 0.0
+            try:  # the end-of-sweep step must never stop the display of the steps
+                rec = fb_make_record(each, p_bg, grid, targets, thr / 10 ** (float(s["cfar_bias"]) / 10), floor)
+            except Exception as e:  # noqa: BLE001
+                print(f"fin de balayage : enregistrement de l'angle {i} impossible : {e!r}", flush=True)
         t3 = time.perf_counter()
         step = {
             "i": i, "angle": round(float(grid.angles[i]), 3), "profile": prof.tolist(),
@@ -1439,9 +1801,68 @@ class Scanner(threading.Thread):
             with self.adc_lock:
                 if it["gain_gen"] == self.gain_gen:
                     self.adc_max, self.adc_n = max(self.adc_max, adc), self.adc_n + 1
+            if rec is not None:
+                try:
+                    self._fin_store(it, rec)
+                except Exception as e:  # noqa: BLE001
+                    print(f"fin de balayage : stockage de l'angle {i} impossible : {e!r}", flush=True)
             self.hub.publish("step", step)
             if recorded:
                 self._status("fond enregistré")
+
+    # ---------------------------------------------------------------- end of sweep (data, compute, off)
+    def _fin_store(self, it: dict, rec: dict) -> None:
+        """Keep the record of one angle (processing thread, after the generation check). A new buffer starts when
+        the generation or the cycle changes: only the angles visited in the current cycle are kept."""
+        grid, i = it["grid"], it["i"]
+        with self.fb_lock:
+            b = self.fb
+            if b is None or b["gen"] != it["gen"] or b["cyc"] != it["cyc"] or b["grid"] is not grid:
+                na, nb = len(grid.angles), len(grid.bins)
+                k = min(rec["cs"].shape[0], FB_MAX_READS)
+                hw = max(1, int(round(FB_BAND_HZ / (core.sample_rate / grid.n_samples))))
+                self.fb = b = {"gen": it["gen"], "cyc": it["cyc"], "grid": grid, "angles": grid.angles, "hw": hw,
+                               "cs": np.empty((na, k, nb + 1)), "vis": np.zeros(na, bool),
+                               "dets": [[] for _ in range(na)]}
+            cs = b["cs"]
+            k = min(rec["cs"].shape[0], cs.shape[1])
+            cs[i] = np.nan
+            cs[i, :k] = rec["cs"][:k]
+            b["vis"][i] = True
+            b["dets"][i] = rec["dets"]
+
+    def _fin_take(self, cyc: int, gen: int) -> dict | None:
+        """Take (and clear) the per-angle buffer if it is the one of this cycle and generation."""
+        with self.fb_lock:
+            b, self.fb = self.fb, None
+        return b if b is not None and b["gen"] == gen and b["cyc"] == cyc else None
+
+    def _fin_cycle(self, s: dict, cyc: int, gen: int) -> dict:
+        """The "cibles" event of one cycle (spec 3 to 7). Called at the sweep marker by the processing thread, or
+        by _aim_update (hardware thread, processing idle) which hands the result to the marker. s: settings
+        snapshot taken with the marker."""
+        b = self._fin_take(cyc, gen)
+        with self.fb_lock:
+            track = self.fb_track
+        if b is None:
+            ev, track = fb_compute(np.zeros(0), np.zeros(0, bool), [], np.zeros((0, 1, 1)), 1, s, None, track,
+                                   time.monotonic())
+        else:
+            pat = fb_pattern_for(s, b["angles"])
+            ev, track = fb_compute(b["angles"], b["vis"], b["dets"], b["cs"], b["hw"], s, pat, track,
+                                   time.monotonic())
+        with self.fb_lock:
+            self.fb_track = track
+        return ev
+
+    def _fin_off(self) -> None:
+        """fin_balayage switched off: forget the buffer and the track, and replace the replayed "cibles"."""
+        with self.fb_lock:
+            self.fb, self.fb_track = None, None
+            self.fb_epoch += 1
+        ev, _ = fb_compute(np.zeros(0), np.zeros(0, bool), [], np.zeros((0, 1, 1)), 1, self.settings, None)
+        with self.pub_lock:
+            self.hub.publish("cibles", ev)
 
     # ---------------------------------------------------------------- settle test (hardware thread)
     def _leak_db(self, data: list) -> float:
@@ -1572,6 +1993,42 @@ def proxy_video(h: BaseHTTPRequestHandler, path: str, base: str | None) -> None:
         conn.close()
 
 
+def relay_video_post(h: BaseHTTPRequestHandler, path: str, base: str | None, body: Any) -> None:
+    """Relaie un POST JSON vers la caméra (zr30_video.py : POST /commande), même adresse que proxy_video
+    (--video auto : le PC qui affiche la page, port 8090 ; URL ; off -> 404), délai court, 502 JSON si injoignable.
+    La réponse de la caméra (état) est renvoyée telle quelle à la page."""
+    import http.client
+    from urllib.parse import urlsplit
+
+    def send(code: int, payload: bytes, ctype: str = "application/json") -> None:
+        h.send_response(code)
+        h.send_header("Content-Type", ctype)
+        h.send_header("Content-Length", str(len(payload)))
+        h.send_header("Cache-Control", "no-store")
+        h.end_headers()
+        h.wfile.write(payload)
+
+    if VIDEO == "off":
+        h.send_error(404)
+        return
+    u = urlsplit(base or f"http://{h.client_address[0]}:8090")
+    conn = http.client.HTTPConnection(u.hostname or "127.0.0.1", u.port or 80, timeout=3.0)
+    try:
+        try:
+            conn.request("POST", path, body=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+            r = conn.getresponse()
+            data = r.read()
+            code, ctype = r.status, r.getheader("Content-Type", "application/json")
+        except (OSError, http.client.HTTPException):
+            send(502, b'{"ok": false, "erreur": "camera injoignable"}')
+            return
+        send(code, data, ctype)
+    except OSError:
+        pass  # page fermée
+    finally:
+        conn.close()
+
+
 def make_handler(scanner: Scanner, hub: Hub) -> type:
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002  keep the console for radar messages
@@ -1667,6 +2124,9 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                                       body.get("tol_a"))
             elif self.path == "/api/configs":
                 err = scanner.config_action(str(body.get("action")), body.get("name"), bool(body.get("default")))
+            elif self.path == "/video/commande":  # commande caméra (mode radar|yolo|fixe, élévation) : relais vers le PC
+                relay_video_post(self, "/commande", None if VIDEO == "auto" else VIDEO, body)
+                return
             else:
                 self._send(404, b"not found", "text/plain")
                 return

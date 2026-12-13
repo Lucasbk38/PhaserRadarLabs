@@ -50,5 +50,5 @@ Les essais sur le banc ont tous été faits en balayage horizontal (négatif = g
 ## Commandes exécutées
 
 - `curl -s http://phaser.local:8080/api/config` (GET) ; `curl -s -N -m 40 http://phaser.local:8080/api/stream` (GET, 1 Mo).
-- `/Users/lucasbk38/miniforge3/envs/phaser/bin/python web_scan/zr30_bridge.py --dry-run --config "" --run-for 25` : 95 messages simulés, aucun envoi, aucun POST.
+- `python web_scan/zr30_bridge.py --dry-run --config "" --run-for 25` : 95 messages simulés, aucun envoi, aucun POST.
 - Script Python local (`to_message` sur 8 angles, lecture de `phase_cal_val.pkl`, analyse du flux).
