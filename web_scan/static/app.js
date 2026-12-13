@@ -961,34 +961,31 @@ cvB.addEventListener('click', (ev) => {
   pickAngle(angles[Math.min(NA - 1, Math.max(0, Math.floor(u * NA)))]);
 });
 
-// ---------- panneau vidéo (?video=<url du flux MJPEG>, ex. caméra ZR30 + YOLO sur le PC) ----------
+// ---------- panneau caméra ZR30 + YOLO ----------
+// Le serveur relaie /video.mjpg depuis web_scan/zr30_video.py (PC qui affiche la page, port 8090).
+// Le panneau n'apparaît que si la caméra répond, et disparaît quand elle s'arrête.
 function initVideo() {
-  const src = new URLSearchParams(location.search).get('video');
-  if (!src) return;
-  let etatUrl;
-  try { etatUrl = new URL('/etat', src).href; } catch (e) { return; }
   const wrap = $('wrapVideo'), im = $('vidImg'), st = $('vidState'), big = $('vidBig');
   const setSt = (txt, cls) => { st.textContent = txt; st.className = 'vstate ' + cls; };
-  const charge = () => { im.src = src + (src.includes('?') ? '&' : '?') + '_=' + Date.now(); };
-  let hs = false;
-  wrap.hidden = false;
+  let actif = false, echecs = 0;
   big.addEventListener('click', () => {
     wrap.classList.toggle('big'); big.textContent = wrap.classList.contains('big') ? 'Réduire' : 'Agrandir';
   });
-  im.addEventListener('error', () => { hs = true; setSt('flux vidéo indisponible', 'off'); });
-  charge();
+  im.addEventListener('error', () => { if (actif) setTimeout(() => { if (actif) im.src = '/video.mjpg?_=' + Date.now(); }, 3000); });
   async function etat() {
     try {
-      const r = await fetch(etatUrl, { cache: 'no-store' });
+      const r = await fetch('/video/etat', { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
-      if (hs) { hs = false; charge(); }
+      echecs = 0;
+      if (!actif) { actif = true; wrap.hidden = false; im.src = '/video.mjpg?_=' + Date.now(); }
       if (!j.images) setSt('en attente de la première position radar', 'wait');
       else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s', 'ok');
-    } catch (e) { hs = true; setSt('flux vidéo indisponible', 'off'); }
+    } catch (e) {
+      if (++echecs >= 2 && actif) { actif = false; wrap.hidden = true; im.removeAttribute('src'); }
+    }
   }
   etat(); setInterval(etat, 2000);
-  setInterval(() => { if (hs) charge(); }, 3000);
 }
 
 // ---------- start ----------

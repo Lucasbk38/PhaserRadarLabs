@@ -2,7 +2,7 @@
 #   .\windows\radar.ps1 [--serveur] [--cam] [--pont] [--page] [--copie] [--sans-fenetre] [--pi user@hote]
 #                       [--serveur-args "..."] [--cam-args "..."] [--pont-args "..."]
 #   Sans option : --serveur (copie + radar sur le Pi + page web).
-#   --serveur --cam : en plus detection YOLO, pont radar -> camera, et la page web affiche le flux video
+#   --serveur --cam : en plus detection YOLO, pont radar -> camera ; la page du Pi montre la camera a cote du radar
 #                     (pas de fenetre OpenCV locale, sauf avec --fenetre).
 #   --cam seul : detection + ouvre http://127.0.0.1:8090/ (flux annote).
 #   Alias anglais : --server, --camera, --bridge. Ctrl-C arrete uniquement ce qui a ete lance ici.
@@ -84,8 +84,7 @@ if ($legacy) {
 # --- Mode drapeaux ---
 if ($f.serveur -and $f.cam) { $f.pont = $true; $f.page = $true; if (-not $f.fenetre) { $f['sans-fenetre'] = $true } }
 if ($f.serveur -or $f.cam) { $f.page = $true }
-$pageUrl = if ($f.cam -and ($f.serveur -or $f.page)) { "$url/?video=$camUrl/video.mjpg" }
-           elseif ($f.cam) { "$camUrl/" } else { $url }
+$pageUrl = if ($f.cam -and -not ($f.serveur -or $f.pont)) { "$camUrl/" } else { $url }   # la page du Pi affiche la camera toute seule
 if ($f.cam) {
   $zr = if ($env:ZR30) { $env:ZR30 } else { Join-Path $env:USERPROFILE 'aeris\zr30_windows' }
   $camPy = Get-Python (Join-Path $zr '.venv\Scripts\python.exe') 'venv du paquet ZR30'
@@ -117,7 +116,7 @@ try {
   if ($f.cam) {
     $env:PYTHONIOENCODING = 'utf-8'
     $sf = if ($f['sans-fenetre']) { ' --sans-fenetre' } else { '' }
-    $al = """$repo\web_scan\zr30_video.py"" --zr30 ""$zr"" --port-video 8090$sf --degres $($v['cam-args'])"
+    $al = """$repo\web_scan\zr30_video.py"" --zr30 ""$zr"" --port-video 8090 --hote 0.0.0.0$sf --degres $($v['cam-args'])"
     $p = Start-Process $camPy -ArgumentList $al -WorkingDirectory "$zr\app" -NoNewWindow -PassThru
     $null = $p.Handle; $procs += @{ nom = 'camera'; p = $p }
   }

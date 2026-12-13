@@ -46,7 +46,7 @@ cd C:\Users\LRC\aeris\PhaserRadarLabs ; git pull
 .\windows\radar.ps1 --pont --pont-args "--dry-run"
 ```
 
-Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--sans-fenetre` (pas de fenêtre OpenCV), `--pi user@hote`, `--serveur-args`, `--cam-args`, `--pont-args` (options passées au composant). Alias : `--server`, `--camera`, `--bridge`. Avec `--serveur --cam`, le pont et la page (`?video=http://127.0.0.1:8090/video.mjpg`) sont ajoutés. La caméra utilise le paquet ZR30 (`$env:ZR30`, défaut `%USERPROFILE%\aeris\zr30_windows`) et `web_scan\zr30_video.py`.
+Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--sans-fenetre` (pas de fenêtre OpenCV), `--pi user@hote`, `--serveur-args`, `--cam-args`, `--pont-args` (options passées au composant). Alias : `--server`, `--camera`, `--bridge`. Avec `--serveur --cam`, le pont et la page sont ajoutés : la page normale du Pi (http://phaser.local:8080/) montre la caméra à côté du radar dès que la caméra tourne (le serveur relaie `/video.mjpg` depuis le port 8090 du PC qui affiche la page). La caméra utilise le paquet ZR30 (`$env:ZR30`, défaut `%USERPROFILE%\aeris\zr30_windows`) et `web_scan\zr30_video.py`.
 
 Le script reste au premier plan ; **Ctrl-C arrête tout** (uniquement ce qu'il a lancé, y compris le serveur sur le Pi). Si un composant s'arrête, le script le dit et arrête le reste. Le serveur tourne par le câble : une coupure Wi-Fi ne l'arrête plus.
 

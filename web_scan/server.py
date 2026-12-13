@@ -1282,6 +1282,51 @@ class Scanner(threading.Thread):
 # ============================================================================ HTTP
 STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+VIDEO = "auto"  # --video : source de la caméra ZR30 + YOLO (web_scan/zr30_video.py, port 8090)
+
+
+def proxy_video(h: BaseHTTPRequestHandler, path: str, base: str | None) -> None:
+    """Relaie la vidéo de la caméra (zr30_video.py sur le PC) : la page n'a qu'une seule origine.
+
+    base None (--video auto) : le PC qui affiche la page, port 8090. Caméra injoignable -> 502 (la page masque le panneau)."""
+    import http.client
+    from urllib.parse import urlsplit
+    if VIDEO == "off":
+        h.send_error(404)
+        return
+    u = urlsplit(base or f"http://{h.client_address[0]}:8090")
+    conn = http.client.HTTPConnection(u.hostname or "127.0.0.1", u.port or 80, timeout=1.5)
+    try:
+        try:
+            conn.request("GET", path)
+            r = conn.getresponse()
+        except OSError:
+            body = b'{"images": null, "erreur": "camera injoignable"}'
+            h.send_response(502)
+            h.send_header("Content-Type", "application/json")
+            h.send_header("Content-Length", str(len(body)))
+            h.send_header("Cache-Control", "no-store")
+            h.end_headers()
+            h.wfile.write(body)
+            return
+        h.send_response(r.status)
+        h.send_header("Content-Type", r.getheader("Content-Type", "application/octet-stream"))
+        h.send_header("Cache-Control", "no-store")
+        if r.getheader("Content-Length"):
+            h.send_header("Content-Length", r.getheader("Content-Length"))
+        h.end_headers()
+        if conn.sock is not None:
+            conn.sock.settimeout(15)  # le flux renvoie la dernière image toutes les 5 s au plus
+        while True:
+            b = r.read1(65536)
+            if not b:
+                break
+            h.wfile.write(b)
+            h.wfile.flush()
+    except OSError:
+        pass  # page fermée ou caméra arrêtée
+    finally:
+        conn.close()
 
 
 def make_handler(scanner: Scanner, hub: Hub) -> type:
@@ -1311,6 +1356,8 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 self._json(scanner.configs())
             elif path == "/api/stream":
                 self._stream()
+            elif path in ("/video.mjpg", "/video/etat"):
+                proxy_video(self, "/etat" if path == "/video/etat" else path, None if VIDEO == "auto" else VIDEO)
             elif path == "/api/log":  # tail of the log file, readable from the Mac: http://phaser.local:8080/api/log
                 self._send(200, diag.tail().encode(), "text/plain; charset=utf-8")
             else:
@@ -1400,12 +1447,17 @@ def main() -> None:
     ap.add_argument("--sim-stale", action="store_true", help="with --sim: the first buffer after a beam change is stale")
     ap.add_argument("--steer", choices=["ram-seq", "ram-static", "spi"], default="ram-seq")
     ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--video", default="auto",
+                    help="caméra ZR30 + YOLO relayée sur /video.mjpg : auto (PC qui affiche la page, port 8090), "
+                         "URL http://hote:port, ou off")
     ap.add_argument("--sdr", default=sdr_ip, help=f"Pluto URI (default {sdr_ip})")
     ap.add_argument("--run-for", type=float, default=0, help="stop by itself after this many seconds (tests)")
     ap.add_argument("--configs", default=str(CONFIG_FILE), help="named configurations file (JSON)")
     ap.add_argument("--phaser", default=None, help=f"Phaser URI (default ip:localhost on the Pi, else {rpi_ip})")
     ap.add_argument("--logs", default=None, help="log directory (default: logs/ next to the configs file)")
     args = ap.parse_args()
+    global VIDEO
+    VIDEO = args.video
     log_file = diag.tee_logs(Path(args.logs) if args.logs else Path(args.configs).resolve().parent / "logs")
     print(f"journal : {log_file}  (aussi sur http://<pi>:{args.port}/api/log)", flush=True)
 
