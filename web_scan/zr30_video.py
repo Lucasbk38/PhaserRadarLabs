@@ -9,7 +9,11 @@ detection.py n'est pas modifié : cv2.imshow est remplacé par une publication d
 detection.main() est appelé. Les options inconnues (ex. --degres) lui sont passées telles quelles.
 
 Routes :  /video.mjpg  flux MJPEG      /image.jpg  dernière image
-          /etat        JSON d'état     /           petite page avec le flux
+          /etat        JSON d'état (avec "elevation")     /           petite page avec le flux
+          POST /commande   JSON {"mode": "radar"|"yolo"|"fixe", "elevation": deg, ...réglages}  -> état
+
+Élévation par YOLO (option, voir zr30_elevation.py) : --elevation-mode radar|yolo|fixe (défaut radar = comportement
+actuel inchangé), --elevation-fixe DEG, --elev-max, --saut-az, ... Ces options sont consommées ici.
 """
 import argparse
 import json
@@ -18,6 +22,8 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import zr30_elevation as elev
 
 import cv2
 import numpy as np
@@ -71,7 +77,7 @@ class Diffuseur:
                     "fenetre": self.fenetre}
 
 
-def serveur(diff, hote, port):
+def serveur(diff, hote, port, pilote=None):
     class H(BaseHTTPRequestHandler):
         timeout = 10   # un client lent ne bloque que son propre thread
 
@@ -97,7 +103,10 @@ def serveur(diff, hote, port):
                     self._entetes("image/jpeg", len(jpeg))
                     self.wfile.write(jpeg)
                 elif chemin == "/etat":
-                    corps = json.dumps(diff.etat()).encode()
+                    etat = diff.etat()
+                    if pilote is not None:
+                        etat["elevation"] = pilote.etat()
+                    corps = json.dumps(etat).encode()
                     self._entetes("application/json", len(corps))
                     self.wfile.write(corps)
                 elif chemin == "/":
@@ -107,6 +116,37 @@ def serveur(diff, hote, port):
                     self._entetes("text/plain; charset=utf-8", 9, 404)
                     self.wfile.write(b"introuvable")
             except OSError:   # client parti (reset, broken pipe, délai) : fin propre
+                pass
+
+        def _json(self, code, obj):
+            corps = json.dumps(obj).encode()
+            self._entetes("application/json", len(corps), code)
+            self.wfile.write(corps)
+
+        def do_OPTIONS(self):   # pré-requête CORS d'un navigateur
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_POST(self):
+            chemin = self.path.split("?")[0]
+            try:
+                if chemin != "/commande" or pilote is None:
+                    self._json(404, {"erreur": "introuvable"})
+                    return
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    n = -1
+                if not 0 < n <= 8192:
+                    self._json(400, {"erreur": "corps JSON absent ou trop gros"})
+                    return
+                code, rep = pilote.commande(self.rfile.read(n))
+                self._json(code, rep)
+            except OSError:
                 pass
 
         def _flux(self):
@@ -148,11 +188,16 @@ def main():
     ap.add_argument("--largeur", type=int, default=960, help="largeur max des images (0 = pas de redimensionnement)")
     ap.add_argument("--qualite", type=int, default=80)
     ap.add_argument("--test-mire", type=float, metavar="N", help="publie une mire pendant N s (sans detection)")
+    elev.ajouter_arguments(ap)
     args, reste = ap.parse_known_args()
+    try:
+        pilote = elev.Pilote(elev.reglages_depuis_args(args))
+    except ValueError as e:
+        sys.exit("Option d'élévation invalide : %s" % e)
 
     diff = Diffuseur(args.largeur, args.qualite, not args.sans_fenetre)
     try:
-        srv = serveur(diff, args.hote, args.port_video)
+        srv = serveur(diff, args.hote, args.port_video, pilote)
     except OSError as e:
         sys.exit("Serveur vidéo impossible sur %s:%d : %s" % (args.hote, args.port_video, e))
     print("Flux vidéo : http://%s:%d/video.mjpg" % (args.hote, args.port_video), flush=True)
@@ -184,6 +229,11 @@ def main():
             cv2.destroyAllWindows = lambda: None
 
         import detection
+        try:   # élévation par YOLO : sans effet tant que le mode est « radar » (défaut)
+            elev.installer(detection, pilote)
+            print("Élévation : mode %s (changeable par POST /commande)" % pilote.reglages.mode, flush=True)
+        except Exception as e:   # paquet différent de celui analysé : on garde le comportement d'origine
+            print("[elevation] désactivée : %s" % e, flush=True)
         sys.argv = [os.path.join(app, "detection.py")] + reste
         detection.main()
     except KeyboardInterrupt:
