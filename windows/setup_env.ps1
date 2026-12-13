@@ -20,14 +20,22 @@ if (-not (Test-Path $mamba)) {
 
 $req = Join-Path $repo 'requirements.txt'
 $py = Join-Path $m 'envs\phaser\python.exe'
-if (Test-Path $py) {
-  Write-Host '[2/3] Mise a jour de l env phaser'
-  & $mamba install -y -n phaser -c conda-forge --file $req
-} else {
-  Write-Host '[2/3] Creation de l env phaser'
-  & $mamba create -y -n phaser -c conda-forge --file $req
+# Wi-Fi instable : on reessaie, les paquets deja telecharges restent en cache.
+$env:CONDA_REMOTE_MAX_RETRIES = '10'
+$env:CONDA_REMOTE_BACKOFF_FACTOR = '2'
+for ($try = 1; $try -le 8; $try++) {
+  if (Test-Path $py) {
+    Write-Host "[2/3] Mise a jour de l env phaser (essai $try)"
+    & $mamba install -y -n phaser -c conda-forge --file $req
+  } else {
+    Write-Host "[2/3] Creation de l env phaser (essai $try)"
+    & $mamba create -y -n phaser -c conda-forge --file $req
+  }
+  if ($LASTEXITCODE -eq 0) { break }
+  Write-Host "mamba a echoue (code $LASTEXITCODE), nouvel essai dans 30 s"
+  Start-Sleep 30
 }
-if ($LASTEXITCODE -ne 0) { throw "mamba a echoue (code $LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { throw "mamba a echoue apres 8 essais" }
 
 Write-Host '[3/3] Verification des imports'
 & $py -c "import sys,numpy,scipy,matplotlib,pyqtgraph,PyQt5,adi,iio; print('OK python', sys.version.split()[0], 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'pyadi-iio', adi.__version__, 'libiio', iio.version[2])"
