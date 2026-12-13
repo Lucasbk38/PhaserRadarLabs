@@ -73,7 +73,16 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 ### 3.3 PC Windows 11 de traitement
 
 - Petit PC Windows 11 avec deux ports Ethernet, destiné au traitement. Accès SSH préparé par `windows/setup_ssh.ps1` (OpenSSH Server, port 22 et ping ouverts sur tous les profils, shell PowerShell, clé publique du Mac). Voir `windows/README.md`.
-- Utilisateur, nom et IP : pas encore connus (le script les écrit dans `aeris_ssh_info.txt` sur le Bureau du PC).
+- **Accès** : `ssh lrc@DESKTOP-R8JVEBS.local` (raccourci `ssh aeris-pc` dans le `~/.ssh/config` du Mac), administrateur, shell PowerShell. Wi-Fi OnePlus : `10.109.28.196` (DHCP). Pour un script PowerShell long : `powershell -NoProfile -EncodedCommand <base64 UTF-16LE>`, avec `$ProgressPreference='SilentlyContinue'` (sinon la sortie est polluée de CLIXML).
+- **Ports Ethernet (2026-12-13)** :
+
+  | Interface Windows | Carte | Relié à | IP du PC | IP en face |
+  |---|---|---|---|---|
+  | `Ethernet` | Realtek PCIe, 1 Gbit/s | **Pi** (`eth0`) | 169.254.80.169 (auto) | Pi 169.254.15.234 |
+  | `Ethernet 3` | ASIX AX88179 USB, 100 Mbit/s | **ZR30** | **192.168.144.100/24** (fixe, ajoutée le 2026-12-13) + 169.254.37.163 | ZR30 192.168.144.25 (ping, TCP 8554 et 37260 OK) |
+
+  Annuler l'IP fixe : `Remove-NetIPAddress -InterfaceAlias 'Ethernet 3' -IPAddress 192.168.144.100` (admin).
+- Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. **Pas de Python** (seul le raccourci Microsoft Store `WindowsApps\python.exe`), pas de WSL.
 - Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
 
 ### 3.4 Caméra ZR30 (SIYI)
