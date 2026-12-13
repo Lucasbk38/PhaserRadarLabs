@@ -82,3 +82,13 @@ dd{margin:0;text-align:right;font-family:var(--mono)}
 .spind b.ok{color:var(--ok)} .spind b.warn{color:var(--warn)} .spind b.bad{color:var(--red)}
 .hint{margin-top:3px;color:var(--dim);font-size:11px}
 .spside{flex:0 0 244px;overflow-y:auto;padding:6px 6px 0 0}
+
+/* fin de balayage, panneau caméra (élévation) */
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--dim);font-size:11px}
+details[open] summary{margin-bottom:3px}
+#fbParams .grid2 label,#camRegs label{margin-top:0}
+.note.warn{color:var(--warn)}
+#camModes{display:flex;flex-direction:column}
+#camCtl dl{margin-top:6px}
+.msg.ok{color:var(--ok)}

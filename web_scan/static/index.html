@@ -76,6 +76,29 @@
     <div class="hint">vis&eacute;e : recherche globale, puis seulement une bande de cette largeur autour de la cible ; retour &agrave; la recherche apr&egrave;s ce nombre de balayages sans d&eacute;tection</div>
   </fieldset>
 
+  <fieldset id="fbSet">
+    <legend>Fin de balayage</legend>
+    <label class="chk" title="À la fin de chaque balayage : regroupe les détections par distance, repère les fantômes (lobes secondaires du réseau) et calcule l'angle fin de chaque vraie source. Le pont caméra suit alors la source choisie au lieu de la détection la plus forte."><input type="checkbox" id="fbOn"> Écarter les fantômes, angle fin</label>
+    <details id="fbParams">
+      <summary title="Réglages de l'étape de fin de balayage (voir les bornes dans chaque champ)">Paramètres</summary>
+      <div class="grid2">
+        <label title="Tolérance de regroupement en distance (m). 0,5 pour un drone rapide.">Tol. distance (m)<input type="number" id="fbRtol" step="0.05" min="0.1" max="1"></label>
+        <label title="Demi-largeur des fenêtres de lobes secondaires, en sin θ.">Fenêtre lobes (sin θ)<input type="number" id="fbWin" step="0.01" min="0.02" max="0.2"></label>
+        <label title="Marge (dB) ajoutée au niveau théorique d'un lobe : au-dessus, ce n'est pas un fantôme.">Borne lobes (dB)<input type="number" id="fbBound" step="0.5" min="0" max="10"></label>
+        <label title="Marge de marquage (dB) des fantômes.">Marge marquage (dB)<input type="number" id="fbMargin" step="0.5" min="0" max="10"></label>
+        <label title="Angle fin : les faisceaux à moins de ce nombre de dB du plus fort entrent dans la parabole.">Faisceaux gardés (dB)<input type="number" id="fbTop" step="0.5" min="2" max="12"></label>
+        <label title="Garde-fou : l'angle fin doit rester à ce nombre de pas du faisceau le plus fort, sinon on garde ce faisceau. 1 = contrat, 2 est plus précis en simulation.">Garde-fou (pas)<input type="number" id="fbGuard" step="0.5" min="0.5" max="3"></label>
+        <label title="Porte de piste en distance (m) : la source suivie est gardée si elle reste dans cette porte.">Porte piste r (m)<input type="number" id="fbGateM" step="0.1" min="0.2" max="5"></label>
+        <label title="Porte de piste en angle (°).">Porte piste θ (°)<input type="number" id="fbGateDeg" step="1" min="1" max="45"></label>
+        <label title="Une autre source doit être plus forte de ce nombre de dB pour que la piste la quitte.">Garder piste (dB)<input type="number" id="fbKeepDb" step="1" min="0" max="20"></label>
+        <label class="full" title="1.67 : médiane des lectures + parabole pondérée. 1.5 : moyenne + parabole simple (imposée si une seule lecture par angle).">Méthode angle fin
+          <select id="fbMethod"><option value="1.67">1.67 médiane + parabole pondérée</option><option value="1.5">1.5 moyenne + parabole</option></select></label>
+      </div>
+    </details>
+    <div class="note" id="fbInfo"></div>
+    <div class="hint">cochée : les détections grisées sont des fantômes, les cercles verts des sources (jaune = choisie). Décochée : aucun changement.</div>
+  </fieldset>
+
   <fieldset>
     <legend>Chirp</legend>
     <label class="full"><span>Bande <output id="bwVal">500</output> MHz</span>
@@ -106,6 +129,30 @@
       <input type="range" id="bHi" min="-120" max="0" step="1" value="-25"></label>
     <canvas id="cbar" width="200" height="10"></canvas>
     <div class="row"><button id="btnSpec">Ouvrir le spectre / r&eacute;glages CFAR et gains</button></div>
+  </fieldset>
+
+  <fieldset id="camCtl" hidden>
+    <legend>Caméra : élévation</legend>
+    <div id="camModes">
+      <label class="chk" title="Comportement d'origine : la caméra suit l'élévation que lui donne le radar."><input type="radio" name="camMode" value="radar"> radar (comportement d'origine)</label>
+      <label class="chk" title="Recherche de 0° jusqu'à l'élévation max avec YOLO, puis suivi du drone en élévation. L'azimut reste celui du radar."><input type="radio" name="camMode" value="yolo"> yolo (recherche puis suivi)</label>
+      <label class="chk" title="Élévation constante envoyée à la main."><input type="radio" name="camMode" value="fixe"> fixe</label>
+    </div>
+    <label class="full" title="Mode fixe : élévation imposée à la caméra, de -90 à 90 degrés.">Élévation fixe (°)
+      <input type="number" id="camElev" step="1" min="-90" max="90" value="0"></label>
+    <div class="row"><button id="camSend" title="Passe en mode fixe avec cette élévation">Envoyer</button></div>
+    <dl>
+      <dt>Mode</dt><dd id="camIMode">--</dd>
+      <dt>État</dt><dd id="camIEtat">--</dd>
+      <dt>Tangage</dt><dd id="camITang">--</dd>
+      <dt>Zoom</dt><dd id="camIZoom">--</dd>
+      <dt>Azimut</dt><dd id="camIAz">--</dd>
+    </dl>
+    <details id="camRegD">
+      <summary title="Réglages de la recherche et du suivi (envoyés à la caméra à chaque modification)">Réglages caméra</summary>
+      <div class="grid2" id="camRegs"></div>
+    </details>
+    <div class="msg" id="camMsg"></div>
   </fieldset>
 
   <fieldset id="info">

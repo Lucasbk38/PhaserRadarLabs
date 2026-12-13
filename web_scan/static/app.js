@@ -51,6 +51,7 @@ const size = { top: { w: 300, h: 300 }, b: { w: 300, h: 200 } };
 let topHits = [];                    // screen positions of current closest dots
 let acRes = null, acPostedKey = null;   // known-points calibration: last result, key of the points it was asked for
 let topGeom = null;                   // top view geometry for click -> angle
+let cibles = null, ghostIdx = [];      // end-of-sweep "cibles" event; ghostIdx[i] = ghosts of the beam i
 let bGeom = null;                    // B-scan plot geometry for hover
 
 function fitCanvas(cv, wrap, key) {
@@ -101,6 +102,7 @@ function resetData(c) {
   grid = new Float32Array(NA * NR); grid.fill(NaN);
   curRec = new Array(NA).fill(null); prevRec = new Array(NA).fill(null);
   passId = 0; lastAngle = null; sweepS = null; sweepInfo = null; topHits = [];
+  cibles = null; ghostIdx = [];   // the server forgets its "cibles" on a new grid too
   stepByAngle = new Array(NA).fill(null); lastStep = null; spHist = [];
   off.width = Math.max(1, NA); off.height = Math.max(1, NR);
   offCtx = off.getContext('2d');
@@ -166,6 +168,7 @@ function dispatch(type, d) {
   if (type === 'config') resetData(d);
   else if (type === 'step') onStep(d);
   else if (type === 'sweep') { sweepS = d.sweep_s; sweepInfo = d; passId++; }
+  else if (type === 'cibles') onCibles(d);
   else if (type === 'settle_test') onSettleTest(d);
   else if (type === 'autocal') onAutocal(d);
   else if (type === 'status') {
@@ -261,7 +264,7 @@ function connect() {
     setConn('off', 'déconnecté, reconnexion...');
     if (es.readyState === 2) reconnectTimer = setTimeout(connect, 2000);  // CLOSED: retry by hand
   };
-  ['config', 'step', 'sweep', 'status', 'settle_test', 'autocal', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
+  ['config', 'step', 'sweep', 'status', 'cibles', 'settle_test', 'autocal', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
   es.onmessage = (ev) => { const d = parse(ev); if (d && d.type) dispatch(d.type, d); };
 }
 
@@ -281,7 +284,10 @@ const MAP = [['sStart', 'scan_start'], ['sStop', 'scan_stop'], ['sStep', 'scan_s
              ['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain'], ['spStareAng', 'stare_angle'],
              ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads'],
              ['sNSamples', 'n_samples'], ['sScanMode', 'scan_mode'], ['sCoarse', 'coarse_step'],
-             ['sAimWidth', 'aim_width'], ['sAimPersist', 'aim_persist']];
+             ['sAimWidth', 'aim_width'], ['sAimPersist', 'aim_persist'],
+             ['fbRtol', 'fb_rtol'], ['fbWin', 'fb_win'], ['fbBound', 'fb_bound'], ['fbMargin', 'fb_margin'], ['fbTop', 'fb_top'],
+             ['fbMethod', 'fb_method'], ['fbGateM', 'fb_gate_m'], ['fbGateDeg', 'fb_gate_deg'], ['fbKeepDb', 'fb_keep_db'],
+             ['fbGuard', 'fb_guard']];
 function updateCoarseEnabled() {
   const m = $('sScanMode').value;
   $('sCoarse').disabled = m !== 'adaptive';
@@ -305,8 +311,9 @@ function applySettings(s) {
   if (s.cfar_smallest != null) $('cSmall').checked = !!s.cfar_smallest;
   if (s.stare != null) $('spStare').checked = !!s.stare;
   if (s.auto_gain != null) $('gAuto').checked = !!s.auto_gain;
+  if (s.fin_balayage != null && $('fbOn') !== act) $('fbOn').checked = !!s.fin_balayage;
   if (s.paused != null) status.paused = !!s.paused;
-  updateCoarseEnabled(); syncOutputs(); updatePause();
+  updateCoarseEnabled(); syncOutputs(); updatePause(); updateFbInfo();
 }
 function syncOutputs() {
   $('bwVal').textContent = $('bw').value; $('cBiasV').textContent = $('cBias').value;
@@ -320,6 +327,110 @@ function updatePause() {
   b.classList.toggle('active', !!status.paused);
 }
 function num(id) { return parseFloat($(id).value); }
+
+// ---------- end-of-sweep step: ghosts, sources, fine angle (SSE "cibles", settings fin_balayage + fb_*) ----------
+// Event {taper, methode, pas, n_angles, sources: [{r, a_fin, a_faisceau, db, snr, fiable, n_pts, fantomes}],
+// fantomes: [{r, a, db, source_idx, zone: flanc|lobeN}], choix: index|null, piste, avert}. Angles in degrees, > 0 = left.
+// Nothing is drawn when fin_balayage is off or when the event is empty.
+const FB_GHOST_DR = 0.05;                       // m: a detection is a ghost if r matches within this
+const FB_PARAMS = [['fbRtol', 'fb_rtol', 0.1, 1], ['fbWin', 'fb_win', 0.02, 0.2], ['fbBound', 'fb_bound', 0, 10],
+                   ['fbMargin', 'fb_margin', 0, 10], ['fbTop', 'fb_top', 2, 12], ['fbGateM', 'fb_gate_m', 0.2, 5],
+                   ['fbGateDeg', 'fb_gate_deg', 1, 45], ['fbKeepDb', 'fb_keep_db', 0, 20], ['fbGuard', 'fb_guard', 0.5, 3]];
+function fbOn() { return !!settings.fin_balayage; }
+function fbActive() { return fbOn() && cibles != null; }
+function onCibles(d) {
+  cibles = (d && typeof d === 'object') ? d : null;
+  ghostIdx = [];
+  if (cibles && cfg && NA > 0) {
+    for (const g of cibles.fantomes || []) {   // every listed ghost is one, whatever its zone (flanc, lobe1..lobeN)
+      const i = Math.round((g.a - angles[0]) / aStep);
+      if (i >= 0 && i < NA && Math.abs(angles[i] - g.a) <= aStep / 2 + 1e-6) (ghostIdx[i] || (ghostIdx[i] = [])).push(g);
+    }
+  }
+  updateFbInfo(); requestRedraw();
+}
+// ghost matching the detection (beam index i, range r): same r within 5 cm and the same beam (angle to the nearest step)
+function ghostOf(i, r) {
+  const l = fbActive() ? ghostIdx[i] : null;
+  if (l) for (const g of l) if (Math.abs(g.r - r) <= FB_GHOST_DR + 1e-9) return g;
+  return null;
+}
+function updateFbInfo() {
+  const n = $('fbInfo'); if (!n) return;
+  if (!fbOn()) { n.textContent = ''; n.className = 'note'; return; }
+  if (!cibles) { n.textContent = 'en attente du premier balayage...'; n.className = 'note'; return; }
+  const s = cibles.sources || [], ch = (cibles.choix != null) ? s[cibles.choix] : null;
+  let t = s.length + ' source' + (s.length > 1 ? 's' : '') + ', ' + (cibles.fantomes || []).length + ' fantôme(s)';
+  t += ch ? '\nchoix : ' + ch.r.toFixed(2) + ' m, ' + signed(ch.a_fin, 1) + '°' + (cibles.piste ? ' (piste)' : '') + (ch.fiable === false ? ' [peu fiable]' : '')
+           : (s.length ? '\naucune source choisie' : '');
+  if (cibles.avert) t += '\n' + cibles.avert;
+  n.textContent = t; n.style.whiteSpace = 'pre-line';
+  n.className = 'note ' + (cibles.avert ? 'warn' : ch ? 'on' : '');
+}
+// sources: ring at (r, a_fin); the chosen one is bigger, yellow, labelled; unreliable ones are orange and dashed
+function drawCibles(c, px, py, R, W, H) {
+  const srcs = cibles.sources || [];
+  c.save(); c.font = FONT;
+  srcs.forEach((s, k) => {
+    if (!(s.r <= R) || typeof s.a_fin !== 'number') return;
+    const x = px(s.r, s.a_fin), y = py(s.r, s.a_fin), chosen = cibles.choix === k;
+    c.setLineDash(s.fiable === false && !chosen ? [3, 3] : []);
+    c.strokeStyle = chosen ? '#ffd93b' : (s.fiable === false ? '#e0a030' : '#5ee08a');
+    c.lineWidth = chosen ? 2.5 : 1.5;
+    c.beginPath(); c.arc(x, y, chosen ? 13 : 9, 0, 6.2832); c.stroke();
+    if (chosen) {
+      c.setLineDash([]); c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 4, 0, 6.2832); c.stroke();
+      c.beginPath(); c.moveTo(x - 20, y); c.lineTo(x - 15, y); c.moveTo(x + 15, y); c.lineTo(x + 20, y);
+      c.moveTo(x, y - 20); c.lineTo(x, y - 15); c.moveTo(x, y + 15); c.lineTo(x, y + 20); c.stroke();
+      const t = s.r.toFixed(1) + ' m  ' + signed(s.a_fin, 1) + '°';
+      c.textBaseline = 'bottom'; c.textAlign = x > W - 90 ? 'right' : 'left';
+      c.fillStyle = 'rgba(8,10,13,0.75)'; const tw = c.measureText(t).width;
+      c.fillRect(x > W - 90 ? x - 16 - tw - 2 : x + 16 - 2, y - 14 - 13, tw + 4, 14);
+      c.fillStyle = '#ffd93b'; c.fillText(t, x > W - 90 ? x - 16 : x + 16, y - 14);
+    }
+    topHits.push({ x, y, src: s, k, chosen });
+  });
+  c.setLineDash([]);
+  if (cibles.avert) {
+    c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#e0a030';
+    c.fillText('fin de balayage : ' + cibles.avert, 8, H - 6);
+  }
+  c.restore();
+}
+function srcTip(h) {
+  const s = h.src, gs = (cibles.fantomes || []).filter((g) => g.source_idx === h.k), z = {};
+  for (const g of gs) z[g.zone] = (z[g.zone] || 0) + 1;
+  const zt = Object.keys(z).sort().map((k) => k + ' ' + z[k]).join(', ');
+  return 'source ' + (h.k + 1) + (h.chosen ? ' (choisie)' : '') + (cibles.piste && h.chosen ? ' · piste' : '') +
+    '\nr       ' + s.r.toFixed(2) + ' m\nangle fin ' + signed(s.a_fin, 1) + '°' + sideTxt(s.a_fin) +
+    (s.a_faisceau != null ? '\nfaisceau ' + signed(s.a_faisceau, 1) + '°' : '') +
+    (s.snr != null ? '\nsnr     ' + Number(s.snr).toFixed(1) + ' dB' : '') + (s.db != null ? '\nniveau  ' + Number(s.db).toFixed(1) + ' dB' : '') +
+    '\nfiable  ' + (s.fiable ? 'oui' : 'non') + (s.n_pts != null ? ' (' + s.n_pts + ' pts)' : '') +
+    '\nfantômes ' + (gs.length || s.fantomes || 0) + (zt ? ' (' + zt + ')' : '');
+}
+function postFb(body) {
+  return post('/api/settings', body).then(async (j) => {
+    // re-read the real state (the server may have refused or clamped a value); no config event for these settings
+    try { const c = await (await fetch('/api/config', { cache: 'no-store' })).json(); if (c.settings) applySettings(c.settings); } catch (e) {}
+    return j;
+  });
+}
+function bindFb() {
+  $('fbOn').onchange = () => {
+    settings.fin_balayage = $('fbOn').checked;
+    if (!settings.fin_balayage) { cibles = null; ghostIdx = []; }
+    updateFbInfo(); requestRedraw();
+    postFb({ fin_balayage: $('fbOn').checked });
+  };
+  for (const [id, key, lo, hi] of FB_PARAMS) {
+    $(id).onchange = () => {
+      const v = num(id);
+      if (!isFinite(v) || v < lo || v > hi) { showMsg('Erreur : ' + key + ' doit être entre ' + lo + ' et ' + hi, true); if (settings[key] != null) $(id).value = settings[key]; return; }
+      postFb({ [key]: v });
+    };
+  }
+  $('fbMethod').onchange = () => postFb({ fb_method: $('fbMethod').value });
+}
 
 // ---------- known-points calibration (POST /api/autocal {points, tol_r, tol_a}) ----------
 // Format of the "Points connus" field: points separated by ';' or a line break, r and theta separated by
@@ -423,6 +534,7 @@ async function cfgDo(action, name, done, mkDefault) {
 }
 
 function bindControls() {
+  bindFb();
   $('btnApply').onclick = () => post('/api/settings', {
     scan_start: num('sStart'), scan_stop: num('sStop'), scan_step: num('sStep'),
     max_range: num('sMax'), min_range: num('sMin'), settle_reads: Math.round(num('sSettle')) });
@@ -570,6 +682,7 @@ function sideTxt(a) { return a > 0.05 ? ' (gauche)' : (a < -0.05 ? ' (droite)' :
 function passTxt(k) { return k === 'coarse' ? 'passe grossière' : (k === 'fine' ? 'passe fine' : (k === 'aim' ? 'visée' : '')); }
 
 // ---------- top view ----------
+const GHOST_COL = 'rgba(125,138,152,0.55)';   // detections recognised as ghosts (sidelobes) by the end-of-sweep step
 function drawTop() {
   const W = size.top.w, H = size.top.h, c = ctxT;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -624,11 +737,11 @@ function drawTop() {
       const p = prevRec[i]; if (!p) continue;
       for (const d of pointsOf(p)) {
         if (d.r > R) continue;
-        c.fillStyle = LUT_V.css[colorIndex(d.db)];
+        c.fillStyle = ghostOf(i, d.r) ? GHOST_COL : LUT_V.css[colorIndex(d.db)];
         c.beginPath(); c.arc(px(d.r, angles[i]), py(d.r, angles[i]), 2.2, 0, 6.2832); c.fill();
       }
       if (!p.c) continue;
-      c.fillStyle = LUT_V.css[colorIndex(p.c.db)];
+      c.fillStyle = ghostOf(i, p.c.r) ? GHOST_COL : LUT_V.css[colorIndex(p.c.db)];
       c.beginPath(); c.arc(px(p.c.r, angles[i]), py(p.c.r, angles[i]), 5, 0, 6.2832); c.fill();
     }
     c.globalAlpha = 1;
@@ -639,10 +752,10 @@ function drawTop() {
     c.globalAlpha = isStale(i) ? STALE_A : 1;
     for (const d of pointsOf(rec)) {
       if (d.r > R) continue;
-      const x = px(d.r, angles[i]), y = py(d.r, angles[i]);
-      c.fillStyle = LUT_V.css[colorIndex(d.db)];
-      c.beginPath(); c.arc(x, y, 2.6, 0, 6.2832); c.fill();
-      topHits.push({ x, y, i, r: d.r, db: d.db, kind: 'pic' });
+      const x = px(d.r, angles[i]), y = py(d.r, angles[i]), g = ghostOf(i, d.r);
+      c.fillStyle = g ? GHOST_COL : LUT_V.css[colorIndex(d.db)];
+      c.beginPath(); c.arc(x, y, g ? 2.2 : 2.6, 0, 6.2832); c.fill();
+      topHits.push({ x, y, i, r: d.r, db: d.db, kind: g ? 'fantôme' : 'pic', g });
     }
   }
   c.globalAlpha = 1;
@@ -651,12 +764,13 @@ function drawTop() {
   for (let i = 0; i < NA; i++) {
     const rec = curRec[i]; if (!rec || !rec.c) continue;
     c.globalAlpha = isStale(i) ? STALE_A : 1;
-    const x = px(rec.c.r, angles[i]), y = py(rec.c.r, angles[i]);
-    c.fillStyle = LUT_V.css[colorIndex(rec.c.db)];
+    const x = px(rec.c.r, angles[i]), y = py(rec.c.r, angles[i]), g = ghostOf(i, rec.c.r);
+    c.fillStyle = g ? GHOST_COL : LUT_V.css[colorIndex(rec.c.db)];
     c.beginPath(); c.arc(x, y, 5, 0, 6.2832); c.fill(); c.stroke();
-    topHits.push({ x, y, i, r: rec.c.r, db: rec.c.db, kind: 'plus proche' });
+    topHits.push({ x, y, i, r: rec.c.r, db: rec.c.db, kind: g ? 'plus proche (fantôme)' : 'plus proche', g });
   }
   c.globalAlpha = 1;
+  if (fbActive()) drawCibles(c, px, py, R, W, H);   // end-of-sweep step: rings on the sources (nothing when off or empty)
   // aim mode: band around the tracked target (nothing while searching)
   const aim = sweepInfo && sweepInfo.mode === 'aim' ? sweepInfo.aim : null;
   if (aimOn() && aim && aim.state === 'track' && aim.center != null && aim.width > 0) {
@@ -799,12 +913,17 @@ function showTip(ev, text) {
 }
 cvTop.addEventListener('mousemove', (ev) => {
   const rc = cvTop.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
-  let best = null, bd = 12 * 12;
-  for (const h of topHits) { const d = (h.x - mx) ** 2 + (h.y - my) ** 2; if (d < bd) { bd = d; best = h; } }
+  let best = null, bd = 16 * 16;
+  for (const h of topHits) { if (!h.src) continue; const d = (h.x - mx) ** 2 + (h.y - my) ** 2; if (d < bd) { bd = d; best = h; } }  // sources first
+  if (best) { showTip(ev, srcTip(best)); return; }
+  bd = 12 * 12;
+  for (const h of topHits) { if (h.src) continue; const d = (h.x - mx) ** 2 + (h.y - my) ** 2; if (d < bd) { bd = d; best = h; } }
   if (!best) { tip.hidden = true; return; }
   const n = pointsOf(curRec[best.i]).length;
+  const gt = best.g ? '\nfantôme · zone ' + best.g.zone + (best.g.source_idx != null && cibles && cibles.sources && cibles.sources[best.g.source_idx]
+    ? ' de la source ' + (best.g.source_idx + 1) + ' (' + cibles.sources[best.g.source_idx].r.toFixed(1) + ' m, ' + signed(cibles.sources[best.g.source_idx].a_fin, 1) + '°)' : '') : '';
   const kd = curRec[best.i] ? passTxt(curRec[best.i].kind) : '';
-  showTip(ev, best.kind + (isStale(best.i) ? ' (non visité ce cycle)' : '') + (kd ? ' · ' + kd : '') + '\nangle ' + signed(angles[best.i], 1) + '°' + sideTxt(angles[best.i]) + '\nr     ' + best.r.toFixed(2) + ' m\nniveau ' + best.db.toFixed(1) + ' dB' + (n ? '\npics à cet angle : ' + n : ''));
+  showTip(ev, best.kind + (isStale(best.i) ? ' (non visité ce cycle)' : '') + (kd ? ' · ' + kd : '') + '\nangle ' + signed(angles[best.i], 1) + '°' + sideTxt(angles[best.i]) + '\nr     ' + best.r.toFixed(2) + ' m\nniveau ' + best.db.toFixed(1) + ' dB' + (n ? '\npics à cet angle : ' + n : '') + gt);
 });
 cvTop.addEventListener('mouseleave', () => { tip.hidden = true; });
 cvB.addEventListener('mousemove', (ev) => {
@@ -1092,14 +1211,104 @@ cvB.addEventListener('click', (ev) => {
 // ---------- panneau caméra ZR30 + YOLO ----------
 // Le serveur relaie /video.mjpg depuis web_scan/zr30_video.py (PC qui affiche la page, port 8090).
 // Le panneau n'apparaît que si la caméra répond, et disparaît quand elle s'arrête.
+// Contrôles d'élévation (fieldset #camCtl) : seulement si /video/etat contient un bloc "elevation" (caméra récente) ;
+// commandes par POST /video/commande (relais du serveur vers le PC de la caméra), JSON {mode, elevation, <réglage>}.
+// Réglages connus de la caméra : [libellé, min, max, pas, aide] (mêmes bornes que zr30_elevation.CHAMPS ; la caméra reste juge : 400).
+const CAM_REG = {
+  elev_max: ['Élévation max (°)', 0, 90, 1, 'Plage de recherche : de 0° à cette élévation (bornée par la nacelle).'],
+  saut_az: ['Saut d\'azimut (°)', 1, 180, 1, 'Si l\'azimut radar saute de plus que ça (autre cible), la recherche reprend à 0°.'],
+  palier: ['Palier (champ)', 0.1, 1, 0.05, 'Pas de montée de la recherche, en fraction du champ vertical.'],
+  marge: ['Marge bord', 0, 0.3, 0.01, 'Marge minimale de la boîte du drone à chaque bord de l\'image (fraction).'],
+  marge_zoom: ['Marge après zoom', 0, 0.3, 0.01, 'Marge prévue après un zoom avant (doit rester au-dessus de la marge bord).'],
+  hauteur_max: ['Hauteur max boîte', 0.2, 0.95, 0.05, 'Hauteur maximale de la boîte du drone après zoom (fraction de l\'image).'],
+  pas_zoom: ['Pas de zoom (x)', 1.15, 3, 0.05, 'Facteur de zoom maximal par pas.'],
+  zoom_min: ['Zoom min', 1, 30, 0.5, ''], zoom_max: ['Zoom max', 1, 30, 0.5, ''],
+  vote: ['Détections requises', 1, 5, 1, 'Images avec drone nécessaires pour le confirmer.'],
+  perdu_apres: ['Perdu après (s)', 0.3, 10, 0.1, 'Secondes sans détection avant l\'état « perdu ».'],
+  latence: ['Latence vidéo (s)', 0, 2, 0.05, 'Retard de la vidéo ; vide = valeur de detection.py.'],
+  stabilite: ['Stabilité (s)', 0, 1, 0.05, 'Attitude stable avant de juger une image.'],
+  autour: ['Recherche autour (°)', 1, 90, 1, 'Après une perte : demi-amplitude de la recherche autour de la dernière élévation.'],
+  perte_reflexions: ['Demi-tours perte', 1, 10, 1, 'Demi-tours avant d\'élargir la recherche à toute la plage.'],
+  attente_max: ['Attente max (s)', 1, 30, 1, 'Temps maximal par palier sans image valable.'],
+  anticipation: ['Anticipation (s)', 0, 1, 0.05, 'Expérimental : avance ajoutée à la latence.'],
+  decentre: ['Décentrage max', 0.1, 0.5, 0.05, ''], zone_morte: ['Zone morte', 0, 0.2, 0.01, 'Pas de correction sous cette fraction du champ.'],
+  zoom_recherche: ['Zoom recherche', 1, 30, 0.5, 'Zoom de recherche imposé ; vide = selon la distance radar.'],
+};
+const CAM_REG_MIN = ['elev_max', 'saut_az'];                   // shown even if the camera sends no "reglages"
+const CAM_NOT_REG = new Set(['mode', 'elevation', 'elevation_fixe']);
 function initVideo() {
   const wrap = $('wrapVideo'), im = $('vidImg'), st = $('vidState'), big = $('vidBig');
   const setSt = (txt, cls) => { st.textContent = txt; st.className = 'vstate ' + cls; };
-  let actif = false, echecs = 0;
+  let actif = false, echecs = 0, regSig = '', elevTxt = '';
   big.addEventListener('click', () => {
     wrap.classList.toggle('big'); big.textContent = wrap.classList.contains('big') ? 'Réduire' : 'Agrandir';
   });
   im.addEventListener('error', () => { if (actif) setTimeout(() => { if (actif) im.src = '/video.mjpg?_=' + Date.now(); }, 3000); });
+
+  // ----- elevation controls -----
+  const ctl = $('camCtl'), camMsg = $('camMsg');
+  const setCamMsg = (t, err) => { camMsg.textContent = t; camMsg.className = 'msg' + (err ? ' err' : (t ? ' ok' : '')); };
+  const f1 = (v, u) => (v == null || !isFinite(v)) ? '--' : Number(v).toFixed(1) + u;
+  function buildRegs(keys) {
+    const box = $('camRegs'); box.innerHTML = '';
+    for (const k of keys) {
+      const m = CAM_REG[k] || [k, null, null, 'any', ''];
+      const lab = document.createElement('label'), inp = document.createElement('input');
+      lab.title = m[4] || k; lab.append(m[0]);
+      inp.type = 'number'; inp.id = 'camReg_' + k; inp.step = m[3];
+      if (m[1] != null) { inp.min = m[1]; inp.max = m[2]; }
+      inp.onchange = () => {
+        const v = parseFloat(inp.value);
+        if (!isFinite(v)) { setCamMsg(m[0] + ' : valeur illisible', true); return; }
+        camPost({ [k]: v });
+      };
+      lab.appendChild(inp); box.appendChild(lab);
+    }
+  }
+  function updateCam(e) {
+    ctl.hidden = false;
+    $('camIMode').textContent = e.mode || '--';
+    $('camIEtat').textContent = e.etat || '--';
+    $('camITang').textContent = f1(e.tangage, '°');
+    $('camIZoom').textContent = e.zoom == null ? '--' : Number(e.zoom).toFixed(1) + 'x';
+    $('camIAz').textContent = f1(e.azimut, '°');
+    elevTxt = (e.mode && e.mode !== 'radar' ? ' · élév. ' + e.mode + (e.etat && e.etat !== e.mode ? ' ' + e.etat : '') + ' ' + f1(e.tangage, '°') + ' ' + (e.zoom == null ? '' : Number(e.zoom).toFixed(1) + 'x') : '');
+    const act = document.activeElement;
+    for (const r of document.getElementsByName('camMode')) if (r !== act) r.checked = r.value === e.mode;
+    const rg = (e.reglages && typeof e.reglages === 'object') ? e.reglages : null;
+    if (rg && rg.elevation != null && $('camElev') !== act) $('camElev').value = rg.elevation;
+    else if (rg && rg.elevation_fixe != null && $('camElev') !== act) $('camElev').value = rg.elevation_fixe;
+    const keys = rg ? Object.keys(rg).filter((k) => !CAM_NOT_REG.has(k)) : CAM_REG_MIN;
+    const sig = keys.join(',');
+    if (sig !== regSig) { regSig = sig; buildRegs(keys); }
+    if (rg) for (const k of keys) { const inp = $('camReg_' + k); if (inp && inp !== act) inp.value = rg[k] == null ? '' : rg[k]; }
+  }
+  async function camPost(body) {
+    setCamMsg('envoi...');
+    try {
+      const r = await fetch('/video/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const txt = await r.text();
+      let j = null; try { j = JSON.parse(txt); } catch (e) {}
+      if (!r.ok) {
+        const why = r.status === 400 ? ' (valeur refusée par la caméra)' : r.status === 502 ? ' (caméra injoignable depuis le serveur)'
+          : r.status === 404 ? ' (vidéo désactivée sur le serveur)' : '';
+        setCamMsg('Erreur ' + r.status + why + ' : ' + ((j && (j.erreur || j.error)) || txt.slice(0, 120) || 'sans détail'), true);
+        etat();   // put the controls back to the camera's real state
+        return false;
+      }
+      const e = j && (j.elevation || (j.mode ? j : null));
+      if (e) updateCam(e);
+      setCamMsg('envoyé : ' + JSON.stringify(body) + (j && j.ignores && j.ignores.length ? ' (ignoré : ' + j.ignores.join(', ') + ')' : ''));
+      return true;
+    } catch (e) { setCamMsg('Erreur réseau : ' + e, true); return false; }
+  }
+  for (const r of document.getElementsByName('camMode')) r.onchange = () => { if (r.checked) camPost({ mode: r.value }); };
+  $('camSend').onclick = () => {
+    const v = parseFloat($('camElev').value);
+    if (!isFinite(v) || v < -90 || v > 90) { setCamMsg('Élévation : un nombre entre -90 et 90°', true); return; }
+    camPost({ mode: 'fixe', elevation: v });
+  };
+
   async function etat() {
     try {
       const r = await fetch('/video/etat', { cache: 'no-store' });
@@ -1107,13 +1316,15 @@ function initVideo() {
       const j = await r.json();
       echecs = 0;
       if (!actif) { actif = true; wrap.hidden = false; im.src = '/video.mjpg?_=' + Date.now(); }
-      if (!j.images) setSt('en attente de la première position radar', 'wait');
-      else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s', 'ok');
+      if (j.elevation && typeof j.elevation === 'object') updateCam(j.elevation);
+      else { ctl.hidden = true; elevTxt = ''; }   // old camera without elevation: no controls
+      if (!j.images) setSt('en attente de la première position radar' + elevTxt, 'wait');
+      else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s' + elevTxt, 'ok');
     } catch (e) {
-      if (++echecs >= 2 && actif) { actif = false; wrap.hidden = true; im.removeAttribute('src'); }
+      if (++echecs >= 2 && actif) { actif = false; wrap.hidden = true; ctl.hidden = true; im.removeAttribute('src'); }
     }
   }
-  etat(); setInterval(etat, 2000);
+  etat(); setInterval(etat, 1000);
 }
 
 // ---------- start ----------
