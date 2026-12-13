@@ -40,7 +40,16 @@ if (-not $legacy) {
 
 $PI = if ($v.pi) { $v.pi } elseif ($env:PI) { $env:PI } else { 'analog@phaser.local' }
 $piIp = $PI.Split('@')[-1]
-$url = "http://$($piIp):8080"
+# IPv4 pour le script et le pont : phaser.local donne d'abord une IPv6 lien-local ou le serveur
+# (0.0.0.0) n'ecoute pas, et Invoke-WebRequest y attend jusqu'au delai a chaque essai. Le navigateur, lui, se rabat seul.
+$piHttp = $piIp
+try {
+  $v4 = @([System.Net.Dns]::GetHostAddresses($piIp) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } |
+          Sort-Object { -not $_.IPAddressToString.StartsWith('169.254.') })   # le cable d'abord
+  if ($v4.Count -gt 0) { $piHttp = $v4[0].IPAddressToString }
+} catch { }
+$url = "http://$($piHttp):8080"
+$pageBase = "http://$($piIp):8080"   # adresse de la page dans le navigateur (phaser.local)
 $camUrl = 'http://127.0.0.1:8090'
 $sshO = @('-o', 'BatchMode=yes')   # pas de mot de passe : echec immediat si la cle manque
 
@@ -68,7 +77,7 @@ if ($legacy) {
     'serveur' {
       Copy-ToPi
       Stop-PiServer
-      Write-Host "page : $url  (Ctrl-C ici arrete le radar)"
+      Write-Host "page : $pageBase  (Ctrl-C ici arrete le radar)"
       ssh -t @sshO $PI "cd aeris_scan && python3 -u web_scan/server.py $($rest -join ' ')"
     }
     'pont'    {
@@ -76,7 +85,7 @@ if ($legacy) {
       if (-not ($rest -contains '--pc')) { $args2 += @('--pc', '127.0.0.1') }  # camera pilotee depuis ce PC
       & (Get-Python $bridgePy 'env mamba phaser') @args2 @rest
     }
-    'page'    { Start-Process $url }
+    'page'    { Start-Process $pageBase }
   }
   return
 }
@@ -84,7 +93,7 @@ if ($legacy) {
 # --- Mode drapeaux ---
 if ($f.serveur -and $f.cam) { $f.pont = $true; $f.page = $true; if (-not $f.fenetre) { $f['sans-fenetre'] = $true } }
 if ($f.serveur -or $f.cam) { $f.page = $true }
-$pageUrl = if ($f.cam -and -not ($f.serveur -or $f.pont)) { "$camUrl/" } else { $url }   # la page du Pi affiche la camera toute seule
+$pageUrl = if ($f.cam -and -not ($f.serveur -or $f.pont)) { "$camUrl/" } else { $pageBase }   # la page du Pi affiche la camera toute seule
 if ($f.cam) {
   $zr = if ($env:ZR30) { $env:ZR30 } else { Join-Path $env:USERPROFILE 'aeris\zr30_windows' }
   $camPy = Get-Python (Join-Path $zr '.venv\Scripts\python.exe') 'venv du paquet ZR30'
