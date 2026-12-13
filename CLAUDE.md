@@ -262,6 +262,12 @@ Où tourne le serveur :
 - Résultat : statut + événement SSE `autocal` `{points: [{r, a, seen, n, r_mes, a_mes}], bias, smooth, false}` ; Δr/Δθ mesurés donnent aussi l'écart angulaire (rapport 02 : −7 à −15°). Tolérance θ large par défaut pour cette raison.
 - Testé seulement sur grilles synthétiques (2 cibles + 1 fouillis, blob fusionné, scène vide) ; pas encore sur le matériel.
 
+**Mode de balayage « visée »** (`scan_mode: "aim"`, demande de Lucas du 2026-12-13) : réglages `aim_width` = « Précision » (largeur de la bande, défaut 20°) et `aim_persist` = « Persistance » (défaut 3).
+- Recherche globale (tous les angles) ; à la fin de chaque cycle, le fil matériel attend le traitement (`_aim_update`) puis suit la meilleure détection du cycle, au sens niveau + 40·log10(r) (écho le plus fort pour sa distance).
+- En suivi, seuls les angles à ±`aim_width`/2 du centre sont balayés (passe `aim`), et le centre devient l'angle de la meilleure détection de la bande. Après `aim_persist` balayages de bande sans aucune détection : retour à la recherche globale.
+- Événement `sweep` : `mode: "aim"` et `aim: {state: search|track, center, width, r, miss, persist}` (état après ce balayage). Messages de statut seulement aux changements d'état.
+- Pas de suivi en distance : la bande prend la détection la plus forte (corrigée) qu'elle voit. Logique testée sur un objet factice, pas sur le matériel.
+
 **Configurations nommées** (cadre « Configurations » en haut de la barre latérale ; `GET /api/configs`, `POST /api/configs {action: save|load|delete|default, name, default}`) :
 - tous les réglages sauf pause, stockés dans `~/aeris_scan/configs.json` sur le Pi (hors de `web_scan/`, donc conservés par `deploy.sh`) ;
 - la configuration « par défaut » (★) est chargée au démarrage du serveur ;

@@ -280,8 +280,13 @@ const MAP = [['sStart', 'scan_start'], ['sStop', 'scan_stop'], ['sStep', 'scan_s
              ['cBias', 'cfar_bias'], ['cGuard', 'cfar_guard'], ['cRef', 'cfar_ref'],
              ['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain'], ['spStareAng', 'stare_angle'],
              ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads'],
-             ['sNSamples', 'n_samples'], ['sScanMode', 'scan_mode'], ['sCoarse', 'coarse_step']];
-function updateCoarseEnabled() { $('sCoarse').disabled = $('sScanMode').value !== 'adaptive'; }
+             ['sNSamples', 'n_samples'], ['sScanMode', 'scan_mode'], ['sCoarse', 'coarse_step'],
+             ['sAimWidth', 'aim_width'], ['sAimPersist', 'aim_persist']];
+function updateCoarseEnabled() {
+  const m = $('sScanMode').value;
+  $('sCoarse').disabled = m !== 'adaptive';
+  $('sAimWidth').disabled = $('sAimPersist').disabled = m !== 'aim';
+}
 function applySettings(s) {
   settings = Object.assign(settings, s);
   const act = document.activeElement;
@@ -427,6 +432,8 @@ function bindControls() {
     post('/api/settings', { scan_mode: $('sScanMode').value });
   };
   $('sCoarse').onchange = () => { const v = num('sCoarse'); if (v > 0) post('/api/settings', { coarse_step: v }); };
+  $('sAimWidth').onchange = () => { const v = num('sAimWidth'); if (v >= 2 && v <= 120) post('/api/settings', { aim_width: v }); };
+  $('sAimPersist').onchange = () => { const v = Math.round(num('sAimPersist')); if (v >= 1 && v <= 50) post('/api/settings', { aim_persist: v }); };
   $('btnSettle').onclick = () => {
     setSettleRes('test en cours...', null); showMsg('test du tampon écarté en cours...');
     post('/api/settle_test', {}).then((j) => { if (!j.ok) setSettleRes('', null); });
@@ -519,6 +526,7 @@ function updateInfo() {
   let cy = '--';
   if (sweepInfo) {
     if (sweepInfo.mode === 'adaptive' && sweepInfo.n_coarse != null) cy = sweepInfo.n_coarse + ' gros + ' + (sweepInfo.n_fine != null ? sweepInfo.n_fine : '?') + ' fins';
+    else if (sweepInfo.mode === 'aim') cy = aimTxt(sweepInfo.aim) + (sweepInfo.n_angles != null ? ' · ' + sweepInfo.n_angles + ' pas' : '');
     else if (sweepInfo.n_angles != null) cy = sweepInfo.n_angles + ' pas';
   }
   $('iCycle').textContent = cy;
@@ -542,13 +550,24 @@ function niceStep(raw, cands) { for (const c of cands) if (c >= raw) return c; r
 const RAD = Math.PI / 180;
 const FONT = '10px ui-monospace,Menlo,Consolas,monospace';
 // Angle convention: > 0 = LEFT (counter-clockwise seen from above), < 0 = right, 0 = straight ahead.
-const STALE_A = 0.38;                 // alpha of angles not visited in the last cycle (adaptive mode)
-function adaptiveOn() { return (settings.scan_mode || (sweepInfo && sweepInfo.mode) || 'full') === 'adaptive'; }
-// adaptive: an angle whose last visit is older than the previous cycle keeps its value but is shown faded
-function isStale(i) { const r = curRec[i]; return !!r && adaptiveOn() && r.pass < passId - 1; }
+const STALE_A = 0.38;                 // alpha of angles not visited in the last cycle (adaptive / aim modes)
+const AIM_COL = '#c77dff';            // aim mode: band around the tracked target
+function scanModeNow() { return settings.scan_mode || (sweepInfo && sweepInfo.mode) || 'full'; }
+function adaptiveOn() { return scanModeNow() === 'adaptive'; }
+function aimOn() { return scanModeNow() === 'aim'; }
+// partial scan (adaptive or aim): an angle whose last visit is older than the previous cycle keeps its value but is shown faded
+function partialOn() { const m = scanModeNow(); return m === 'adaptive' || m === 'aim'; }
+function isStale(i) { const r = curRec[i]; return !!r && partialOn() && r.pass < passId - 1; }
+// aim state of the last sweep -> info line text
+function aimTxt(a) {
+  if (!a || a.state !== 'track' || a.center == null) return 'visée : recherche globale';
+  let t = 'visée ' + signed(a.center, 0) + '° ±' + (Math.round(a.width / 2 * 10) / 10) + '°' + (a.r != null ? ' · ' + a.r.toFixed(1).replace('.', ',') + ' m' : '');
+  if (a.miss > 0) t += ' (manqué ' + a.miss + '/' + a.persist + ')';
+  return t;
+}
 function signed(a, d) { const t = (Math.round(a * 100) / 100).toFixed(d == null ? 0 : d); return a > 0 ? '+' + t : t; }
 function sideTxt(a) { return a > 0.05 ? ' (gauche)' : (a < -0.05 ? ' (droite)' : ''); }
-function passTxt(k) { return k === 'coarse' ? 'passe grossière' : (k === 'fine' ? 'passe fine' : ''); }
+function passTxt(k) { return k === 'coarse' ? 'passe grossière' : (k === 'fine' ? 'passe fine' : (k === 'aim' ? 'visée' : '')); }
 
 // ---------- top view ----------
 function drawTop() {
@@ -638,6 +657,16 @@ function drawTop() {
     topHits.push({ x, y, i, r: rec.c.r, db: rec.c.db, kind: 'plus proche' });
   }
   c.globalAlpha = 1;
+  // aim mode: band around the tracked target (nothing while searching)
+  const aim = sweepInfo && sweepInfo.mode === 'aim' ? sweepInfo.aim : null;
+  if (aimOn() && aim && aim.state === 'track' && aim.center != null && aim.width > 0) {
+    const b0 = aim.center - aim.width / 2, b1 = aim.center + aim.width / 2;
+    c.beginPath(); c.moveTo(ox, oy);
+    for (let a = b0; a < b1; a += 1) c.lineTo(px(R, a), py(R, a));
+    c.lineTo(px(R, b1), py(R, b1)); c.closePath();
+    c.fillStyle = 'rgba(199,125,255,0.10)'; c.fill();
+    c.strokeStyle = 'rgba(199,125,255,0.75)'; c.lineWidth = 1; c.stroke();
+  }
   // current beam
   if (lastAngle != null) {
     c.strokeStyle = '#ff3b3b'; c.lineWidth = 1.5; c.beginPath();
@@ -657,7 +686,7 @@ function drawTop() {
     c.fillStyle = '#ffd9a0'; c.fillText(t, W - 15, 10); c.font = FONT;
   }
   c.font = FONT; c.fillStyle = '#566472'; c.textAlign = 'right'; c.textBaseline = 'bottom';
-  c.fillText('angle + = gauche' + (adaptiveOn() ? ' · estompé = non visité' : ''), W - 8, H - 6);
+  c.fillText('angle + = gauche' + (partialOn() ? ' · estompé = non visité' : ''), W - 8, H - 6);
   drawAcPoints(c, px, py, R);
   // radar marker
   c.fillStyle = '#3fb6c9'; c.beginPath(); c.arc(ox, oy, 4, 0, 6.2832); c.fill();
@@ -688,8 +717,8 @@ function drawB() {
   if (flip) { c.translate(ML + pw, 0); c.scale(-1, 1); c.drawImage(off, 0, yTop, pw, yBot - yTop); }
   else c.drawImage(off, ML, yTop, pw, yBot - yTop);
   c.restore();
-  const adaptive = adaptiveOn(), cw = pw / NA;
-  if (adaptive) {   // fade the columns not visited in the last cycle
+  const adaptive = adaptiveOn(), partial = partialOn(), cw = pw / NA;
+  if (partial) {   // fade the columns not visited in the last cycle
     c.fillStyle = 'rgba(8,10,13,0.55)';
     for (let i = 0; i < NA; i++) {
       if (!isStale(i)) continue;
@@ -720,10 +749,10 @@ function drawB() {
     c.beginPath(); c.arc(xOf(angles[i]), yOf(rec.c.r), 2.5, 0, 6.2832); c.fill();
   }
   c.globalAlpha = 1;
-  if (adaptive) {   // pass of the last visit of each angle: blue = coarse, orange = fine
+  if (partial) {   // pass of the last visit of each angle: blue = coarse, orange = fine, violet = aim
     for (let i = 0; i < NA; i++) {
       const rec = curRec[i]; if (!rec || !rec.kind || isStale(i)) continue;
-      c.fillStyle = rec.kind === 'fine' ? '#ffb03b' : '#6fa8ff';
+      c.fillStyle = rec.kind === 'fine' ? '#ffb03b' : (rec.kind === 'aim' ? AIM_COL : '#6fa8ff');
       c.fillRect(xOf(angles[i]) - cw / 2, MT + ph - 4, Math.max(1, cw), 4);
     }
   }
@@ -746,9 +775,9 @@ function drawB() {
     c.fillText(signed(a, 0).replace(/\.0+$/, ''), x, MT + ph + 6);
   }
   c.fillText('angle (°)   + = gauche', ML + pw / 2, MT + ph + 19);
-  if (adaptive) {
+  if (partial) {
     c.textAlign = 'right'; c.textBaseline = 'top'; c.fillStyle = '#9aa7b5';
-    c.fillText('adaptatif : bleu = grossier, orange = fin, estompé = non visité', ML + pw, 6);
+    c.fillText(adaptive ? 'adaptatif : bleu = grossier, orange = fin, estompé = non visité' : 'visée : bleu = recherche, violet = bande visée, estompé = non visité', ML + pw, 6);
   }
   const rStepT = niceStep(R / Math.max(1, ph / 26), [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50]);
   c.textAlign = 'right'; c.textBaseline = 'middle';

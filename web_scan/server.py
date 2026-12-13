@@ -38,8 +38,10 @@ can be different machines. Every item carries the grid generation (Scanner.gen) 
 under; an item whose generation is no longer current (grid, buffer size, background changed) is
 dropped by the processing thread.
 
-Scan modes: "full" (every angle, one direction) or "adaptive" (coarse pass every k-th angle, then
-a fine pass around the coarse angles that had a detection). The ADAR1000 sequencer only steps
+Scan modes: "full" (every angle, one direction), "adaptive" (coarse pass every k-th angle, then
+a fine pass around the coarse angles that had a detection) or "aim" (full search until a target is
+found, then only a band of aim_width degrees around it, re-centred after every band sweep; back to
+the full search after aim_persist band sweeps without any detection). The ADAR1000 sequencer only steps
 forward, so jumps use the static RAM load (see RamSteer.goto).
 
 Run from anywhere: the script moves to the folder with fmcw_core.py and the
@@ -95,9 +97,11 @@ DEFAULTS: dict[str, Any] = {
     "n_samples": 4096,   # samples per RX buffer / FFT size: 4096, 8192 or 16384 (6.8 / 13.7 / 27.3 ms)
     "scan_mode": "full", # "full" (every angle) or "adaptive" (coarse pass, then fine pass near detections)
     "coarse_step": 8.0,  # adaptive: angular step of the coarse pass (deg)
+    "aim_width": 20.0,   # aim: width of the band swept around the target (deg), the "précision"
+    "aim_persist": 3,    # aim: band sweeps without detection before the full search resumes, the "persistance"
 }
 N_SAMPLES_CHOICES = (4096, 8192, 16384)
-SCAN_MODES = ("full", "adaptive")
+SCAN_MODES = ("full", "adaptive", "aim")
 BASE_SAMPLES = 4096    # cfar_guard / cfar_ref / cfar_smooth are in bins of a 4096-sample FFT: scaled by n_samples / 4096
 PIPE_DEPTH = 4         # raw captures waiting for the processing thread (bounded: no growing lag)
 PROFILE_MAX_POINTS = 1000  # the SSE profile / thr / ranges are decimated (max of each group) above this
@@ -110,7 +114,7 @@ CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.js
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
 GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples"}
-CYCLE_KEYS = {"scan_mode", "coarse_step"}  # restart the scan cycle (no new grid)
+CYCLE_KEYS = {"scan_mode", "coarse_step", "aim_width", "aim_persist"}  # restart the scan cycle (no new grid)
 SETTLE_BAND_M = (0.4, 1.5)  # settle test: the TX -> RX leakage is searched in this range window
 SETTLE_GAP_DB = 6.0         # settle test: beams A and B must differ by more than this to conclude
 SETTLE_SAME_DB = 1.0        # ... and two buffers closer than this are "the same level"
@@ -541,6 +545,11 @@ class Scanner(threading.Thread):
         self.n_coarse = self.n_fine = 0
         self.hits: dict[int, bool] = {}  # coarse angle index -> detection in [min_range, max_range] (processing thread)
         self.hits_lock = threading.Lock()
+        # aim mode: followed target ({center, r, db, miss}) or None (full search); best detection of each
+        # step of the current cycle (cycle id, score, angle, r, db), filled by the processing thread
+        self.aim: dict[str, float] | None = None
+        self.aim_cycle = 0
+        self.aim_hits: list[tuple[int, float, float, float, float]] = []
         self.config_file = CONFIG_FILE
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
@@ -597,8 +606,9 @@ class Scanner(threading.Thread):
                 cfg = data["configs"].get(name)
                 if cfg is None:
                     return f"configuration inconnue : {name}"
-                # configurations saved before n_samples / scan_mode / coarse_step existed: their defaults
-                err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step")},
+                # configurations saved before n_samples / scan_mode / coarse_step / aim_* existed: their defaults
+                err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step", "aim_width",
+                                                               "aim_persist")},
                                    **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}})
                 if err:
                     return err
@@ -653,6 +663,10 @@ class Scanner(threading.Thread):
             return f"n_samples doit valoir {', '.join(map(str, N_SAMPLES_CHOICES))}"
         if "coarse_step" in clean and not 0 < clean["coarse_step"] <= 60:
             return "coarse_step hors de 0..60 degrés"
+        if "aim_width" in clean and not 2 <= clean["aim_width"] <= 120:
+            return "précision (aim_width) hors de 2..120 degrés"
+        if "aim_persist" in clean and not 1 <= clean["aim_persist"] <= 50:
+            return "persistance (aim_persist) hors de 1..50 balayages"
         for k, (lo, hi) in GAIN_LIMITS.items():
             if k in clean and not lo <= clean[k] <= hi:
                 return f"{k} hors de {lo}..{hi}"
@@ -789,7 +803,8 @@ class Scanner(threading.Thread):
         st = self.active_steer
         t0 = time.perf_counter()
         if seq is None:
-            seq = not self.settings["stare"] and self.cycle_mode == "full"
+            seq = not self.settings["stare"] and (self.cycle_mode == "full"
+                                                  or (self.cycle_mode == "aim" and self.phase == "full"))
         if seq and i == 0:
             st.start_sweep()
         st.goto(i)
@@ -1171,8 +1186,22 @@ class Scanner(threading.Thread):
         forces a full cycle."""
         s = self.settings
         n = len(self.angles)
-        self.cycle_mode = "adaptive" if s["scan_mode"] == "adaptive" and not self.bgs.recording else "full"
-        if self.cycle_mode == "adaptive":
+        self.cycle_mode = s["scan_mode"] if s["scan_mode"] in ("adaptive", "aim") and not self.bgs.recording else "full"
+        if self.cycle_mode != "aim":
+            self.aim = None  # leaving the aim mode (or a background sweep): the next aim starts with a search
+        if self.cycle_mode == "aim":
+            self.aim_cycle += 1  # detections of an interrupted cycle still in flight carry the old id
+            if self.aim is None:  # full search
+                self.coarse, self.phase = list(range(n)), "full"
+                self.plan = [(c, "full") for c in range(n)]
+            else:  # band of aim_width degrees around the followed target
+                half = float(s["aim_width"]) / 2
+                band = [j for j in range(n) if abs(float(self.angles[j]) - self.aim["center"]) <= half + 1e-9]
+                if not band:
+                    band = [int(np.argmin(np.abs(self.angles - self.aim["center"])))]
+                self.coarse, self.phase = band, "aim"
+                self.plan = [(c, "aim") for c in band]
+        elif self.cycle_mode == "adaptive":
             k = max(1, int(round(float(s["coarse_step"]) / float(s["scan_step"]))))
             coarse = list(range(0, n, k))
             if coarse[-1] != n - 1:
@@ -1243,6 +1272,7 @@ class Scanner(threading.Thread):
             diag.log("PLUTO", f"lecture lente : {t_rx:.0f} ms pour l'angle {i} (normal : < 100 ms)")
         item = {"kind": "step", "gen": self.gen, "gain_gen": self.gain_gen, "grid": self.grid, "s": dict(s),
                 "bg": bgs, "rec": rec, "i": i, "pass": pas, "stare": stare, "raw": raw,
+                "aim_cyc": self.aim_cycle if not stare and self.cycle_mode == "aim" else None,
                 "t_steer": t_steer, "t_rx": (t2 - t1) * 1e3}
         end = None
         if not stare:
@@ -1250,7 +1280,8 @@ class Scanner(threading.Thread):
             nxt = None
             if self.pos < len(self.plan):
                 nxt = self.plan[self.pos][0]
-            elif self.phase != "coarse":  # last angle of the cycle: the next cycle starts at once
+            elif self.phase != "coarse" and self.cycle_mode != "aim":  # last angle: the next cycle starts at once
+                # (aim: the next cycle depends on this one's detections, planned after they are processed)
                 end = (len(self.plan) if self.phase == "full" else self.n_coarse + self.n_fine,
                        self.cycle_mode, self.n_coarse, self.n_fine)
                 self._new_cycle()
@@ -1268,13 +1299,40 @@ class Scanner(threading.Thread):
             if n_adc >= AUTO_STARE_STEPS:
                 self._auto_gain()
 
+    def _aim_update(self) -> dict:
+        """End of an aim cycle (all its steps queued): wait until they are processed, then follow the
+        best detection of the cycle (level corrected for range, + 40 log10 r: the strongest echo for
+        its distance), or count a miss; after aim_persist misses in a row, back to the full search.
+        Returns the state after this cycle (sweep event)."""
+        self._drain()
+        with self.hits_lock:
+            hits = [h for h in self.aim_hits if h[0] == self.aim_cycle]
+            self.aim_hits = []
+        s, was = self.settings, self.aim
+        if hits:
+            _, score, a, r, db = max(hits, key=lambda h: h[1])
+            self.aim = {"center": a, "r": r, "db": db, "miss": 0}
+            if was is None:
+                self._status(f"visée : cible à {r:.2f} m, {a:+g}° ({db:.1f} dB, {score:.1f} dB ramené à 1 m)")
+        elif was is not None:
+            was["miss"] += 1
+            if was["miss"] >= int(s["aim_persist"]):
+                self.aim = None
+                self._status(f"visée : plus rien dans la bande depuis {int(was['miss'])} balayages, recherche globale")
+        st = self.aim
+        return {"state": "track" if st else "search", "center": round(st["center"], 3) if st else None,
+                "width": float(s["aim_width"]), "r": round(st["r"], 3) if st else None,
+                "miss": int(st["miss"]) if st else 0, "persist": int(s["aim_persist"])}
+
     def _finish_cycle(self, n_angles: int, mode: str, n_coarse: int, n_fine: int, new_cycle: bool = True) -> None:
         """The cycle's last step is queued: queue the sweep marker (the processing thread emits the
         sweep event after the steps), then the auto gain, and restart the sweep clock."""
+        data = {"sweep_s": round(time.monotonic() - self.sweep_t0, 3), "n_angles": int(n_angles), "dir": 1,
+                "mode": mode, "n_coarse": int(n_coarse), "n_fine": int(n_fine)}
+        if mode == "aim":
+            data["aim"] = self._aim_update()
         now = time.monotonic()
-        self._submit({"kind": "sweep", "gen": self.gen, "data": {
-            "sweep_s": round(now - self.sweep_t0, 3), "n_angles": int(n_angles), "dir": 1,
-            "mode": mode, "n_coarse": int(n_coarse), "n_fine": int(n_fine)}})
+        self._submit({"kind": "sweep", "gen": self.gen, "data": data})
         if new_cycle:
             self.plan = None
         self.diag_stats["sweeps"] += 1
@@ -1373,6 +1431,11 @@ class Scanner(threading.Thread):
             if it["pass"] == "coarse":
                 with self.hits_lock:
                     self.hits[i] = bool(targets)
+            if it.get("aim_cyc") is not None and targets:
+                best = max(targets, key=lambda t: t.level_db + 40 * np.log10(max(t.range_m, 0.1)))
+                with self.hits_lock:
+                    self.aim_hits.append((it["aim_cyc"], best.level_db + 40 * float(np.log10(max(best.range_m, 0.1))),
+                                          float(grid.angles[i]), float(best.range_m), float(best.level_db)))
             with self.adc_lock:
                 if it["gain_gen"] == self.gain_gen:
                     self.adc_max, self.adc_n = max(self.adc_max, adc), self.adc_n + 1

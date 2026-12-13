@@ -67,9 +67,13 @@
       <select id="sScanMode">
         <option value="full">Complet</option>
         <option value="adaptive">Adaptatif (grossier puis fin)</option>
+        <option value="aim">Vis&eacute;e (bande autour de la cible)</option>
       </select></label>
     <label class="full">Pas grossier (&deg;)<input type="number" id="sCoarse" step="0.5" min="0.5" value="8" disabled></label>
     <div class="hint">adaptatif : balayage grossier, puis fin autour des d&eacute;tections</div>
+    <label class="full">Pr&eacute;cision (&deg;)<input type="number" id="sAimWidth" step="1" min="2" max="120" value="20" disabled></label>
+    <label class="full">Persistance (balayages)<input type="number" id="sAimPersist" step="1" min="1" max="50" value="3" disabled></label>
+    <div class="hint">vis&eacute;e : recherche globale, puis seulement une bande de cette largeur autour de la cible ; retour &agrave; la recherche apr&egrave;s ce nombre de balayages sans d&eacute;tection</div>
   </fieldset>
 
   <fieldset>
