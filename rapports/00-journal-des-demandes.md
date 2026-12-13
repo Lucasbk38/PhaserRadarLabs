@@ -538,3 +538,24 @@ Les décisions qui en découlent sont résumées dans [CLAUDE.md](../CLAUDE.md),
 - **23:10** j'ai déco la ZR, est ce que la pi est up
 - **23:15** Là c'est branché. En plus j'ai la lumière qui s'affiche, la lumière verte, pas d'orange, mais la lumière verte sur le port Ethernet et tu peux te connecter à la Pi en Wi-Fi. Ça, ça marche. Normalement je suis sur le bon Wi-Fi. Du coup la Pi est connectée avec l'adaptateur Dell, qui s'allume en vert solide, et à côté il y a rien, pas l'orange.
 - **23:30** Pousse tout sur Git, y compris nos demandes et tout, tout, tout, tout. Fais-en partiel et il faut que le Claude.md soit vraiment, vraiment carré. Merci.
+
+## 2026-12-13
+
+### Session PC Windows de traitement (heures approximatives)
+
+- **≈00:00** [chemin du zip]\zr30_windows.zip vérifie, tu as une pi 4 et une zr 30 connectée en ethernet, vérifie que tu vois les deux, je vais tu faire installer ce qu'il faut pour la partie pi4/pluto/phaser mais installe tout ce qu'il faut pour la zr30 à l'aide du zip, pose moi des questions si tu en as
+- **≈00:15** (sortie collée de `vc_redist` et de `configurer_reseau_windows.ps1`, refusé par la politique d'exécution des scripts)
+- **≈00:20** 1 sur ce pc bientot / 2. oui / 3. oui (le pont ZR30 tournera bientôt sur ce PC ; ce PC est le PC Windows de traitement ; paquet installé à côté du dépôt)
+- **≈00:30** on ne va plus utiliser le mac / tu peux donner les commandes avec des adresses *.local ?
+
+### Session Mac (heures approximatives, UTC)
+
+- **≈00:05** now do it, also use conda/mamba to install things, and use a requirements.txt
+- **≈00:16** ça avance ?
+- **≈00:18** continue
+- **≈00:19** how long still ?
+- **≈00:23** update ?
+- **≈00:28** Tu as à nouveau connecté, relance.
+- **≈00:35** La connexion fait que sauter. Elle a à nouveau sauté. Vous êtes à nouveau connecté sur le même réseau.
+- **≈00:38** Le réseau du hackathon semble plus stable donc je change de réseau. On passe tous les deux sur le réseau hackathon 54.
+- **≈00:45** donc je dois faire quoi maintenant pour avoir tout qui marche là bas, quelles commandes (pluto/cn + zr30 + liaison)

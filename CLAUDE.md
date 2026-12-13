@@ -37,6 +37,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Git | **Seulement quand Lucas le demande.** Alors : commits partiels, par étape, puis push sur `origin/main`. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
 | Économie de tokens | Le modèle principal orchestre ; déléguer à des sous-agents `haiku` (`sonnet` si la tâche demande de la fiabilité), courts, en parallèle, qui écrivent leur rapport dans `rapports/`. |
 | VM | **Aucune** (Docker, Lima, UTM, Cowork, etc.) sans demande très explicite. |
+| Machine de travail | **Plus de Mac** (décidé le 2026-12-13) : tout se fait depuis le PC Windows de traitement (3.3). Adresses en `.local` : `phaser.local` (passe par le câble Ethernet depuis ce PC), `localhost` pour le pont → caméra. |
 
 ## 3. Banc et réseau
 
@@ -83,11 +84,15 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
   | `Ethernet 3` | ASIX AX88179 USB, 100 Mbit/s | **ZR30** | **192.168.144.100/24** (fixe, ajoutée le 2026-12-13) + 169.254.37.163 | ZR30 192.168.144.25 (ping, TCP 8554 et 37260 OK) |
 
   Annuler l'IP fixe : `Remove-NetIPAddress -InterfaceAlias 'Ethernet 3' -IPAddress 192.168.144.100` (admin).
-- Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. Pas de WSL.
+- Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. Pas de WSL. Les scripts `.ps1` sont bloqués par défaut (`powershell -ExecutionPolicy Bypass -File ...`) ; `setup_env.ps1` met `RemoteSigned` pour l'utilisateur.
 - **Python (2026-12-13)** : Miniforge dans `C:\Users\LRC\miniforge3`, env `phaser` créé depuis `requirements.txt` par `windows/setup_env.ps1` (python 3.11.18, numpy 2.4.6, scipy 1.17.1, pyadi-iio 0.0.21, libiio 0.26, PyQt5, pyqtgraph). Dépôt cloné dans `C:\Users\LRC\aeris\PhaserRadarLabs`. Dans un nouveau PowerShell : `mamba activate phaser` (profil PowerShell initialisé, politique `RemoteSigned` pour l'utilisateur).
   - **Sans activation, `import adi` plante** (`TypeError: argument of type 'NoneType'`) : `libiio.dll` est dans `envs\phaser\Library\bin`, mis dans le PATH seulement par l'activation. Depuis ssh : `powershell -Command "mamba activate phaser; python ..."` ou `mamba run -n phaser python ...`.
   - Vérifié : depuis le PC, `iio.Context("ip:169.254.15.234")` voit le Phaser du Pi par le câble Ethernet (ad7291, adar1000_0/1, adf4159…). Un premier essai a échoué une fois (`OSError(0)` au bout de 5 s) pendant un changement de réseau, puis tout a marché.
 - **Wi-Fi instable** : le partage de connexion du téléphone coupe souvent (le PC puis le Pi ont disparu pendant l'installation). Le réseau du hackathon est plus stable. Accès de secours au PC par le câble Ethernet, en rebond sur le Pi : `ssh -J analog@<ip du Pi> lrc@169.254.80.169`. Pour une commande longue, la lancer **détachée** (`Invoke-CimMethod Win32_Process Create`) : une coupure ssh tue les processus de la session.
+- **Paquet ZR30** (`zr30_windows.zip`, hors de ce dépôt), installé le 2026-12-13 à côté du dépôt, dans `..\zr30_windows`. Il a son propre `CLAUDE.md` complet et son Python 3.12 autonome (`.venv`). `verifier_windows.bat` : tout OK (YOLO 37 ms par image, caméra jointe, firmware 0.1.8, montage non relu : « None »).
+  - Piège : le runtime Visual C++ du PC était en 14.29, onnxruntime 1.32 plantait à l'import (code `-1073741819`). L'installateur ne le met pas à jour s'il en existe un. Réglé par `vendor\vc_redist.x64.exe` (14.44, administrateur).
+  - Avec deux cartes filaires branchées, `configurer_reseau_windows.ps1` refuse de choisir : `-Carte "Ethernet 3"`.
+- **Radar + pont depuis ce PC : `windows/radar.ps1`** (voir `windows/README.md`) : `serveur` copie le code sur le Pi par scp et lance `server.py` par ssh à travers le câble (plus de SIGHUP dû au Wi-Fi), `pont` lance `zr30_bridge.py --radar http://phaser.local:8080 --pc 127.0.0.1` (UDP 5005, écouté par `..\zr30_windows\lancer_detection.bat --degres`), `page` ouvre la page. Depuis ce PC, `phaser.local` résout d'abord l'IPv6 lien-local de la carte « Ethernet » puis 169.254.15.234 : on passe par le câble, pas par le Wi-Fi. ssh PC → Pi : demande le mot de passe du Pi tant que la clé du PC n'est pas dans `~/.ssh/authorized_keys` du Pi.
 - Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
 
 ### 3.4 Caméra ZR30 (SIYI)
@@ -95,7 +100,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 - Ethernet, IP fixe `192.168.144.25` (MAC `7c:85:1e:15:da:e8`). Ping 0,3–0,6 ms.
 - Ports TCP ouverts : 23 (telnet), 8554 (RTSP, probablement `rtsp://192.168.144.25:8554/main.264`, non testé), 37260 (SDK SIYI).
 - Pour la joindre, le Mac a besoin d'une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement), ou IPv4 manuel dans Réglages Système.
-- Le pont `zr30_bridge.py` envoie au **PC FOND015** (UDP 5005), pas à la caméra directement.
+- Le pont `zr30_bridge.py` envoie au PC qui pilote la caméra (UDP 5005), pas à la caméra directement : désormais le PC de traitement lui-même (`127.0.0.1`, 3.3) ; avant, le PC FOND015.
 
 ### 3.5 Chaîne du signal
 

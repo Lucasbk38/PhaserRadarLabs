@@ -33,13 +33,14 @@ Accès de secours depuis le Mac si le PC perd le Wi-Fi : par le câble Ethernet 
 
 ## Radar + pont ZR30 depuis ce PC : `radar.ps1`
 
-Câblage : port `Ethernet` du PC ↔ `eth0` du Pi (Pi en `169.254.15.234`), port `Ethernet 3` ↔ ZR30 (`192.168.144.25`, PC en `192.168.144.100`). La Pluto reste sur l'USB du Pi.
+Câblage : port `Ethernet` du PC ↔ `eth0` du Pi (`phaser.local`, sinon `169.254.15.234` avec `$env:PI="analog@169.254.15.234"`), port `Ethernet 3` ↔ ZR30 (`192.168.144.25`, PC en `192.168.144.100`). La Pluto reste sur l'USB du Pi.
 
 ```powershell
 cd C:\Users\LRC\aeris\PhaserRadarLabs ; git pull
 .\windows\radar.ps1 serveur        # fenêtre 1 : copie le code sur le Pi et lance le radar (Ctrl-C l'arrête)
-.\windows\radar.ps1 page           # ouvre http://169.254.15.234:8080
+.\windows\radar.ps1 page           # ouvre http://phaser.local:8080
 .\windows\radar.ps1 pont           # fenêtre 2 : pont radar -> caméra, UDP vers 127.0.0.1:5005
+..\zr30_windows\lancer_detection.bat --degres   # fenêtre 3 : pilotage caméra (paquet ZR30, écoute UDP 5005)
 .\windows\radar.ps1 pont --pc FOND015.local   # si la caméra est pilotée par un autre PC
 ```
 

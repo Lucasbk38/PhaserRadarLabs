@@ -3,12 +3,13 @@
 #   .\windows\radar.ps1 copie                          copie seulement
 #   .\windows\radar.ps1 pont [options zr30_bridge.py]  pont radar -> camera (autre fenetre PowerShell)
 #   .\windows\radar.ps1 page                           ouvre la page du radar
-# Variables : $env:PI (defaut analog@169.254.15.234, l'eth0 du Pi en adresse automatique).
+# Variables : $env:PI (defaut analog@phaser.local : depuis ce PC, passe par le cable Ethernet ;
+#   secours analog@169.254.15.234, l'eth0 du Pi en adresse automatique).
 param([ValidateSet('serveur','copie','pont','page')][string]$action = 'serveur',
       [Parameter(ValueFromRemainingArguments = $true)][string[]]$rest = @())
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$PI = if ($env:PI) { $env:PI } else { 'analog@169.254.15.234' }
+$PI = if ($env:PI) { $env:PI } else { 'analog@phaser.local' }
 $piIp = $PI.Split('@')[-1]
 $url = "http://$($piIp):8080"
 Set-Location $repo
