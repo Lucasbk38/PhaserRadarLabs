@@ -38,7 +38,11 @@ for ($try = 1; $try -le 8; $try++) {
 if ($LASTEXITCODE -ne 0) { throw "mamba a echoue apres 8 essais" }
 
 Write-Host '[3/3] Verification des imports'
-& $py -c "import sys,numpy,scipy,matplotlib,pyqtgraph,PyQt5,adi,iio; print('OK python', sys.version.split()[0], 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'pyadi-iio', adi.__version__, 'libiio', iio.version[2])"
-& $mamba init powershell | Out-Null
+# Via "mamba run" : libiio.dll est dans envs\phaser\Library\bin, mis dans le PATH seulement par l'activation.
+& $mamba run -n phaser python -c "import sys,numpy,scipy,matplotlib,pyqtgraph,PyQt5,adi,iio; print('OK python', sys.version.split()[0], 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'pyadi-iio', adi.__version__, 'libiio', iio.version[2])"
+if ($LASTEXITCODE -ne 0) { throw 'imports en echec' }
+# "mamba activate" passe par le profil PowerShell, qui ne se charge pas avec la politique Windows par defaut (Restricted).
+if ((Get-ExecutionPolicy -Scope CurrentUser) -in 'Undefined','Restricted') { Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force }
+& $mamba shell init --shell powershell | Out-Null
 Write-Host 'Termine. Ouvrir un nouveau PowerShell puis : mamba activate phaser'
 Stop-Transcript | Out-Null
