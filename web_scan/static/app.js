@@ -961,7 +961,38 @@ cvB.addEventListener('click', (ev) => {
   pickAngle(angles[Math.min(NA - 1, Math.max(0, Math.floor(u * NA)))]);
 });
 
+// ---------- panneau vidéo (?video=<url du flux MJPEG>, ex. caméra ZR30 + YOLO sur le PC) ----------
+function initVideo() {
+  const src = new URLSearchParams(location.search).get('video');
+  if (!src) return;
+  let etatUrl;
+  try { etatUrl = new URL('/etat', src).href; } catch (e) { return; }
+  const wrap = $('wrapVideo'), im = $('vidImg'), st = $('vidState'), big = $('vidBig');
+  const setSt = (txt, cls) => { st.textContent = txt; st.className = 'vstate ' + cls; };
+  const charge = () => { im.src = src + (src.includes('?') ? '&' : '?') + '_=' + Date.now(); };
+  let hs = false;
+  wrap.hidden = false;
+  big.addEventListener('click', () => {
+    wrap.classList.toggle('big'); big.textContent = wrap.classList.contains('big') ? 'Réduire' : 'Agrandir';
+  });
+  im.addEventListener('error', () => { hs = true; setSt('flux vidéo indisponible', 'off'); });
+  charge();
+  async function etat() {
+    try {
+      const r = await fetch(etatUrl, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      if (hs) { hs = false; charge(); }
+      if (!j.images) setSt('en attente de la première position radar', 'wait');
+      else setSt(j.images + ' images, dernière il y a ' + (j.age_s == null ? '--' : j.age_s.toFixed(1)) + ' s', 'ok');
+    } catch (e) { hs = true; setSt('flux vidéo indisponible', 'off'); }
+  }
+  etat(); setInterval(etat, 2000);
+  setInterval(() => { if (hs) charge(); }, 3000);
+}
+
 // ---------- start ----------
+initVideo();
 bindControls();
 setSpOpen(!!winSt.open || /[?&]spectre=1/.test(location.search));
 resizeAll();

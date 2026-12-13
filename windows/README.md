@@ -31,18 +31,24 @@ Ensuite, dans un nouveau PowerShell : `mamba activate phaser`.
 
 Accès de secours depuis le Mac si le PC perd le Wi-Fi : par le câble Ethernet Pi ↔ PC, en rebond sur le Pi : `ssh -J analog@phaser.local lrc@169.254.80.169`.
 
-## Radar + pont ZR30 depuis ce PC : `radar.ps1`
+## Tout lancer depuis ce PC : `radar.ps1`
 
-Câblage : port `Ethernet` du PC ↔ `eth0` du Pi (`phaser.local`, sinon `169.254.15.234` avec `$env:PI="analog@169.254.15.234"`), port `Ethernet 3` ↔ ZR30 (`192.168.144.25`, PC en `192.168.144.100`). La Pluto reste sur l'USB du Pi.
+Câblage : port `Ethernet` du PC ↔ `eth0` du Pi (`phaser.local`, sinon `169.254.15.234` avec `$env:PI="analog@169.254.15.234"`), port `Ethernet 3` ↔ ZR30 (`192.168.144.25`, PC en `192.168.144.100`). La Pluto reste sur l'USB du Pi. La clé SSH du PC doit être dans `~/.ssh/authorized_keys` du Pi (aucun mot de passe : la commande échoue vite sinon).
+
+Une seule commande, selon les drapeaux (`--x` ou `-x`) :
 
 ```powershell
 cd C:\Users\LRC\aeris\PhaserRadarLabs ; git pull
-.\windows\radar.ps1 serveur        # fenêtre 1 : copie le code sur le Pi et lance le radar (Ctrl-C l'arrête)
-.\windows\radar.ps1 page           # ouvre http://phaser.local:8080
-.\windows\radar.ps1 pont           # fenêtre 2 : pont radar -> caméra, UDP vers 127.0.0.1:5005
-..\zr30_windows\lancer_detection.bat --degres   # fenêtre 3 : pilotage caméra (paquet ZR30, écoute UDP 5005)
-.\windows\radar.ps1 pont --pc FOND015.local   # si la caméra est pilotée par un autre PC
+.\windows\radar.ps1                       # = --serveur : copie le code, lance le radar sur le Pi, ouvre la page
+.\windows\radar.ps1 --serveur --cam       # + détection YOLO, pont radar -> caméra, flux vidéo dans la page web
+.\windows\radar.ps1 --cam                 # détection seule, ouvre http://127.0.0.1:8090/
+.\windows\radar.ps1 --serveur --cam --sans-fenetre --serveur-args "--steer spi"
+.\windows\radar.ps1 --pont --pont-args "--dry-run"
 ```
 
-Les options après l'action passent à `server.py` ou `zr30_bridge.py` (ex. `serveur --steer spi`, `pont --dry-run`). Le serveur tourne par le câble : une coupure Wi-Fi ne l'arrête plus.
+Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--sans-fenetre` (pas de fenêtre OpenCV), `--pi user@hote`, `--serveur-args`, `--cam-args`, `--pont-args` (options passées au composant). Alias : `--server`, `--camera`, `--bridge`. Avec `--serveur --cam`, le pont et la page (`?video=http://127.0.0.1:8090/video.mjpg`) sont ajoutés. La caméra utilise le paquet ZR30 (`$env:ZR30`, défaut `%USERPROFILE%\aeris\zr30_windows`) et `web_scan\zr30_video.py`.
+
+Le script reste au premier plan ; **Ctrl-C arrête tout** (uniquement ce qu'il a lancé, y compris le serveur sur le Pi). Si un composant s'arrête, le script le dit et arrête le reste. Le serveur tourne par le câble : une coupure Wi-Fi ne l'arrête plus.
+
+Anciens appels toujours acceptés, au premier plan : `serveur | copie | pont | page [options]` (ex. `serveur --steer spi`, `pont --dry-run`).
 Depuis le Mac, voir la page à travers le PC : `ssh -N -L 8080:169.254.15.234:8080 aeris-pc` puis http://localhost:8080.
