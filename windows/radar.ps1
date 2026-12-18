@@ -1,21 +1,16 @@
-# Aeris : tout lancer depuis le PC Windows de traitement (Pi par le cable Ethernet, ZR30 sur l'autre port).
-#   .\windows\radar.ps1 [--serveur] [--cam] [--pont] [--page] [--copie] [--sans-fenetre] [--pi user@hote]
-#                       [--forward] [--forward-port N]
-#                       [--serveur-args "..."] [--cam-args "..."] [--pont-args "..."]
+# Aeris : tout lancer depuis le PC Windows de traitement (Pi par le cable Ethernet).
+#   .\windows\radar.ps1 [--serveur] [--page] [--copie] [--pi user@hote] [--forward] [--forward-port N]
+#                       [--serveur-args "..."]
 #   Sans option : --serveur (copie + radar sur le Pi + page web).
-#   --serveur --cam : en plus detection YOLO, pont radar -> camera ; la page du Pi montre la camera a cote du radar
-#                     (pas de fenetre OpenCV locale, sauf avec --fenetre).
-#   --cam seul : detection + ouvre http://127.0.0.1:8090/ (flux annote).
 #   --forward (alias --relais) [--forward-port N, defaut 8080] : relais pour les autres PC du reseau du PC (Wi-Fi) :
 #                     http://<IP du PC>:N/ affiche la page du Pi. Tunnel ssh -L 0.0.0.0:N:127.0.0.1:8080, relance s'il
 #                     meurt. Avec --serveur, il demarre une fois le serveur pret. --forward seul : tunnel uniquement.
 #                     Pare-feu : regle entrante 'Aeris - page radar (forward)' creee si possible, sinon la commande
-#                     a lancer dans un PowerShell administrateur est affichee. Avec --serveur --cam, server.py recoit
-#                     --video http://<IP du PC cote cable>:8090 (a travers le tunnel, le Pi voit le client en 127.0.0.1).
-#   Alias anglais : --server, --camera, --bridge. Ctrl-C arrete uniquement ce qui a ete lance ici.
-#   Anciens appels : serveur | copie | pont | page [options du composant], au premier plan comme avant.
+#                     a lancer dans un PowerShell administrateur est affichee.
+#   Alias anglais : --server. Ctrl-C arrete uniquement ce qui a ete lance ici.
+#   Anciens appels : serveur | copie | page [options du composant], au premier plan comme avant.
 # Variables : $env:PI (defaut analog@phaser.local : depuis ce PC, passe par le cable Ethernet ;
-#   secours analog@169.254.15.234, l'eth0 du Pi en adresse automatique), $env:ZR30 (paquet ZR30).
+#   secours analog@169.254.15.234, l'eth0 du Pi en adresse automatique).
 # SSH sans mot de passe : la cle du PC doit etre dans ~/.ssh/authorized_keys du Pi (BatchMode : echec rapide sinon).
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -24,26 +19,24 @@ $a = @($args | ForEach-Object { [string]$_ })
 
 # --- Arguments : anciens appels positionnels ou drapeaux (--x ou -x) ---
 $legacy = $null; $rest = @()
-if ($a.Count -gt 0 -and $a[0] -in 'serveur', 'copie', 'pont', 'page') {
+if ($a.Count -gt 0 -and $a[0] -in 'serveur', 'copie', 'page') {
   $legacy = $a[0]; $rest = @($a | Select-Object -Skip 1)
 }
-$alias = @{ server = 'serveur'; camera = 'cam'; bridge = 'pont'; 'no-window' = 'sans-fenetre'; window = 'fenetre'
-            'server-args' = 'serveur-args'; 'camera-args' = 'cam-args'; 'bridge-args' = 'pont-args'
-            relais = 'forward'; 'relais-port' = 'forward-port' }
+$alias = @{ server = 'serveur'; 'server-args' = 'serveur-args'; relais = 'forward'; 'relais-port' = 'forward-port' }
 $f = @{}; $v = @{}
 if (-not $legacy) {
   for ($i = 0; $i -lt $a.Count; $i++) {
     $k = $a[$i].TrimStart('-').ToLower()
     if ($alias.ContainsKey($k)) { $k = $alias[$k] }
-    if ($k -in 'serveur', 'cam', 'pont', 'page', 'copie', 'sans-fenetre', 'fenetre', 'forward') { $f[$k] = $true }
-    elseif ($k -in 'pi', 'serveur-args', 'cam-args', 'pont-args', 'forward-port') {
+    if ($k -in 'serveur', 'page', 'copie', 'forward') { $f[$k] = $true }
+    elseif ($k -in 'pi', 'serveur-args', 'forward-port') {
       if ($i + 1 -ge $a.Count) { throw "valeur manquante apres $($a[$i])" }
       $i++; $v[$k] = $a[$i]
     }
-    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 16 | Write-Host; return }
+    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 13 | Write-Host; return }
     else { throw "option inconnue : $($a[$i])  (voir --aide)" }
   }
-  if (-not ($f.serveur -or $f.cam -or $f.pont -or $f.page -or $f.copie -or $f.forward)) { $f.serveur = $true }
+  if (-not ($f.serveur -or $f.page -or $f.copie -or $f.forward)) { $f.serveur = $true }
 }
 $fwdPort = 8080
 if ($v['forward-port']) {
@@ -60,7 +53,7 @@ if (-not ($v.pi -or $env:PI)) {
   if (-not $ok) { $PI = 'analog@169.254.15.234'; Write-Host "phaser.local introuvable : $PI" }
 }
 $piIp = $PI.Split('@')[-1]
-# IPv4 pour le script et le pont : phaser.local donne d'abord une IPv6 lien-local ou le serveur
+# IPv4 pour le script : phaser.local donne d'abord une IPv6 lien-local ou le serveur
 # (0.0.0.0) n'ecoute pas, et Invoke-WebRequest y attend jusqu'au delai a chaque essai. Le navigateur, lui, se rabat seul.
 $piHttp = $piIp
 try {
@@ -70,7 +63,6 @@ try {
 } catch { }
 $url = "http://$($piHttp):8080"
 $pageBase = "http://$($piIp):8080"   # adresse de la page dans le navigateur (phaser.local)
-$camUrl = 'http://127.0.0.1:8090'
 $sshO = @('-o', 'BatchMode=yes')   # pas de mot de passe : echec immediat si la cle manque
 
 function Copy-ToPi {
@@ -121,12 +113,6 @@ function Show-ForwardUrls {
   } catch { }
   Write-Host "  http://$($env:COMPUTERNAME.ToLower()).local:$($fwdPort)/"
 }
-function Get-Python($chemin, $quoi) {
-  if (-not (Test-Path $chemin)) { throw "python introuvable ($quoi) : $chemin" }
-  $chemin
-}
-$bridgePy = Join-Path $env:USERPROFILE 'miniforge3\envs\phaser\python.exe'   # bibliotheque standard seulement
-
 # --- Ancien mode : un seul composant, au premier plan ---
 if ($legacy) {
   switch ($legacy) {
@@ -137,32 +123,20 @@ if ($legacy) {
       Write-Host "page : $pageBase  (Ctrl-C ici arrete le radar)"
       ssh -t @sshO $PI "cd aeris_scan && python3 -u web_scan/server.py $($rest -join ' ')"
     }
-    'pont'    {
-      $args2 = @('web_scan\zr30_bridge.py', '--radar', $url)
-      if (-not ($rest -contains '--pc')) { $args2 += @('--pc', '127.0.0.1') }  # camera pilotee depuis ce PC
-      & (Get-Python $bridgePy 'env mamba phaser') @args2 @rest
-    }
     'page'    { Start-Process $pageBase }
   }
   return
 }
 
 # --- Mode drapeaux ---
-if ($f.serveur -and $f.cam) { $f.pont = $true; $f.page = $true; if (-not $f.fenetre) { $f['sans-fenetre'] = $true } }
-if ($f.serveur -or $f.cam) { $f.page = $true }
-$pageUrl = if ($f.cam -and -not ($f.serveur -or $f.pont)) { "$camUrl/" } else { $pageBase }   # la page du Pi affiche la camera toute seule
-if ($f.cam) {
-  $zr = if ($env:ZR30) { $env:ZR30 } else { Join-Path $env:USERPROFILE 'aeris\zr30_windows' }
-  $camPy = Get-Python (Join-Path $zr '.venv\Scripts\python.exe') 'venv du paquet ZR30'
-}
-if ($f.pont) { $bridgePy = Get-Python $bridgePy 'env mamba phaser' }
+if ($f.serveur) { $f.page = $true }
+$pageUrl = $pageBase
 
-$liste = @(); if ($f.serveur) { $liste += "serveur (Pi $PI)" }; if ($f.cam) { $liste += 'camera + YOLO' }
-if ($f.pont) { $liste += 'pont radar->camera' }; if ($f.page) { $liste += "page $pageUrl" }
+$liste = @(); if ($f.serveur) { $liste += "serveur (Pi $PI)" }; if ($f.page) { $liste += "page $pageUrl" }
 if ($f.copie -and -not $f.serveur) { $liste += 'copie' }
 if ($f.forward) { $liste += "relais (port $fwdPort -> Pi)" }
 Write-Host ("lance : " + ($liste -join ', '))
-if ($f.serveur -or $f.cam -or $f.pont -or $f.forward) { Write-Host 'Ctrl-C pour tout arreter' }
+if ($f.serveur -or $f.forward) { Write-Host 'Ctrl-C pour tout arreter' }
 
 $procs = @(); $code = 0
 try {
@@ -170,16 +144,6 @@ try {
   if ($f.serveur) {
     Stop-PiServer
     $srv = "$($v['serveur-args'])"
-    if ($f.cam -and $srv -notmatch '--video') {
-      # a travers le tunnel le Pi voit le client en 127.0.0.1 : on lui donne l'adresse du PC cote cable
-      $pcIp = ''
-      try {
-        $rt = Find-NetRoute -RemoteIPAddress $piHttp | Where-Object { $_.IPAddress } | Select-Object -First 1
-        if ($rt) { $pcIp = [string]$rt.IPAddress }
-      } catch { $pcIp = '' }
-      if ($pcIp) { $srv = "$srv --video http://$($pcIp):8090".Trim(); Write-Host "video : le Pi ira chercher la camera sur http://$($pcIp):8090" }
-      else { Write-Host 'attention : IP du PC cote cable introuvable, --video reste en auto (la camera ne passera pas par le relais)' }
-    }
     $cmd = "cd aeris_scan && python3 -u web_scan/server.py $srv"
     $p = Start-Process ssh -ArgumentList "-n -o BatchMode=yes $PI ""$cmd""" -NoNewWindow -PassThru
     $null = $p.Handle; $procs += @{ nom = 'serveur'; p = $p }
@@ -196,19 +160,6 @@ try {
     $p = Start-Tunnel
     $procs += @{ nom = 'tunnel'; p = $p; essai = (Get-Date) }
     Show-ForwardUrls
-  }
-  if ($f.cam) {
-    $env:PYTHONIOENCODING = 'utf-8'
-    $sf = if ($f['sans-fenetre']) { ' --sans-fenetre' } else { '' }
-    $al = """$repo\web_scan\zr30_video.py"" --zr30 ""$zr"" --port-video 8090 --hote 0.0.0.0$sf --degres $($v['cam-args'])"
-    $p = Start-Process $camPy -ArgumentList $al -WorkingDirectory "$zr\app" -NoNewWindow -PassThru
-    $null = $p.Handle; $procs += @{ nom = 'camera'; p = $p }
-  }
-  if ($f.pont) {
-    $al = "web_scan\zr30_bridge.py --radar $url"
-    if ($v['pont-args'] -notmatch '--pc') { $al += ' --pc 127.0.0.1' }
-    $p = Start-Process $bridgePy -ArgumentList "$al $($v['pont-args'])" -WorkingDirectory $repo -NoNewWindow -PassThru
-    $null = $p.Handle; $procs += @{ nom = 'pont'; p = $p }
   }
   if ($f.page) { Start-Process $pageUrl }
   $fini = $false
@@ -231,6 +182,6 @@ try {
 } finally {
   if ($f.serveur) { Stop-PiServer }   # le ssh -n local ne transmet pas Ctrl-C : on tue le serveur cote Pi
   foreach ($x in $procs) { Stop-Process -Id $x.p.Id -Force -ErrorAction SilentlyContinue }
-  if ($f.cam -or $f.pont -or $f.serveur -or $f.forward) { Write-Host 'arret' }
+  if ($f.serveur -or $f.forward) { Write-Host 'arret' }
 }
 exit $code

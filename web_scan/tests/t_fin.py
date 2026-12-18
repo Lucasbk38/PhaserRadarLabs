@@ -335,31 +335,6 @@ q = hub.subscribe(); msgs = []
 while not q.empty(): msgs.append(q.get_nowait())
 check("5 hub forgets cibles at a config event", not any(m.startswith("event: cibles") for m in msgs))
 
-# relay
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-got = {}
-class Cam(BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
-    def do_POST(self):
-        n = int(self.headers.get("Content-Length", 0)); got["path"] = self.path; got["body"] = json.loads(self.rfile.read(n))
-        b = json.dumps({"mode": got["body"].get("mode"), "etat": "ok"}).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-cam = ThreadingHTTPServer(("127.0.0.1", 0), Cam); threading.Thread(target=cam.serve_forever, daemon=True).start()
-srv = ThreadingHTTPServer(("127.0.0.1", 0), S.make_handler(None, S.Hub())); threading.Thread(target=srv.serve_forever, daemon=True).start()
-import http.client
-def post(body):
-    c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
-    c.request("POST", "/video/commande", body=json.dumps(body), headers={"Content-Type": "application/json"})
-    r = c.getresponse(); d = r.read(); c.close(); return r.status, d
-S.VIDEO = "http://127.0.0.1:%d" % cam.server_address[1]
-st, d = post({"mode": "yolo", "elevation": 12.5})
-check("5 relay POST: camera got /commande + JSON", st == 200 and got.get("path") == "/commande" and got["body"] == {"mode": "yolo", "elevation": 12.5} and json.loads(d)["mode"] == "yolo", f"{st} {got} {d}")
-cam.shutdown(); cam.server_close()
-t0 = time.time(); st, d = post({"mode": "radar"})
-check("5 relay POST unreachable -> 502 JSON, quickly", st == 502 and json.loads(d)["ok"] is False and time.time() - t0 < 5, f"{st} {d} {time.time()-t0:.1f}s")
-S.VIDEO = "off"; st, d = post({"mode": "radar"}); check("5 relay POST --video off -> 404", st == 404, str(st))
-srv.shutdown(); srv.server_close()
-
 # configs
 cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "configs.example.json")))["configs"]
 d1, d2 = dict(cfg["drone"]), dict(cfg["drone uniforme"])

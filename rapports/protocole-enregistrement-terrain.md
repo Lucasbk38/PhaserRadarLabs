@@ -11,7 +11,7 @@ Rien n'est réglé pendant l'essai : on enregistre, c'est tout. Les réglages se
 
 ## 0. Avant de partir
 
-1. **Code** : il faut les commits « Serveur : --record DIR … » et « Config « cornet 90 m » … ». Vérifier avec `git log --oneline -6`. S'ils ne sont pas sur GitHub, les appliquer depuis les fichiers `.patch` fournis : `git am <dossier>/*.patch`.
+1. **Code** : il faut les commits « Serveur : --record DIR … » et « Config « cornet 90 m » … ». Vérifier avec `git log --oneline -6`. Ils sont dans le dépôt du PC FOND015 (commits locaux) : lancer depuis ce PC.
 2. **Place sur le Pi** : `ssh phaser "df -h ~"`. Il faut au moins 3 Go libres : environ 100 Mo par minute avec « cornet 90 m ».
 3. **Matériel** : un mètre ruban ou un télémètre laser, des piquets pour marquer 10 / 20 / 30 / 45 / 60 / 90 m dans l'axe, et une plaque métallique plate d'au moins 30 × 30 cm (plaque de cuisson, tôle) ou un réflecteur en coin si vous en avez un.
 4. **Montage** :

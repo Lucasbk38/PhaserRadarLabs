@@ -86,7 +86,7 @@
 
   <fieldset id="fbSet">
     <legend>Fin de balayage</legend>
-    <label class="chk" title="À la fin de chaque balayage : regroupe les détections par distance, repère les fantômes (lobes secondaires du réseau) et calcule l'angle fin de chaque vraie source. Le pont caméra suit alors la source choisie au lieu de la détection la plus forte."><input type="checkbox" id="fbOn"> Écarter les fantômes, angle fin</label>
+    <label class="chk" title="À la fin de chaque balayage : regroupe les détections par distance, repère les fantômes (lobes secondaires du réseau) et calcule l'angle fin de chaque vraie source."><input type="checkbox" id="fbOn"> Écarter les fantômes, angle fin</label>
     <details id="fbParams">
       <summary title="Réglages de l'étape de fin de balayage (voir les bornes dans chaque champ)">Paramètres</summary>
       <div class="grid2">
@@ -139,30 +139,6 @@
     <div class="row"><button id="btnSpec">Ouvrir le spectre / r&eacute;glages CFAR et gains</button></div>
   </fieldset>
 
-  <fieldset id="camCtl" hidden>
-    <legend>Caméra : élévation</legend>
-    <div id="camModes">
-      <label class="chk" title="Comportement d'origine : la caméra suit l'élévation que lui donne le radar."><input type="radio" name="camMode" value="radar"> radar (comportement d'origine)</label>
-      <label class="chk" title="Recherche de 0° jusqu'à l'élévation max avec YOLO, puis suivi du drone en élévation. L'azimut reste celui du radar."><input type="radio" name="camMode" value="yolo"> yolo (recherche puis suivi)</label>
-      <label class="chk" title="Élévation constante envoyée à la main."><input type="radio" name="camMode" value="fixe"> fixe</label>
-    </div>
-    <label class="full" title="Mode fixe : élévation imposée à la caméra, de -90 à 90 degrés.">Élévation fixe (°)
-      <input type="number" id="camElev" step="1" min="-90" max="90" value="0"></label>
-    <div class="row"><button id="camSend" title="Passe en mode fixe avec cette élévation">Envoyer</button></div>
-    <dl>
-      <dt>Mode</dt><dd id="camIMode">--</dd>
-      <dt>État</dt><dd id="camIEtat">--</dd>
-      <dt>Tangage</dt><dd id="camITang">--</dd>
-      <dt>Zoom</dt><dd id="camIZoom">--</dd>
-      <dt>Azimut</dt><dd id="camIAz">--</dd>
-    </dl>
-    <details id="camRegD">
-      <summary title="Réglages de la recherche et du suivi (envoyés à la caméra à chaque modification)">Réglages caméra</summary>
-      <div class="grid2" id="camRegs"></div>
-    </details>
-    <div class="msg" id="camMsg"></div>
-  </fieldset>
-
   <fieldset id="info">
     <legend>Info</legend>
     <dl>
@@ -183,12 +159,6 @@
 <section id="views">
   <div id="rowTop">
     <div class="view" id="wrapTop"><canvas id="cvTop"></canvas><div class="vtitle">Vue de dessus</div></div>
-    <div class="view" id="wrapVideo" hidden>
-      <img id="vidImg" alt="">
-      <div class="vtitle">Cam&eacute;ra ZR30 + YOLO</div>
-      <span id="vidState" class="vstate">...</span>
-      <button id="vidBig" title="Agrandir / r&eacute;duire l'image">Agrandir</button>
-    </div>
   </div>
   <div class="view" id="wrapB"><canvas id="cvB"></canvas><div class="vtitle">B-scan (angle / distance)</div></div>
 </section>

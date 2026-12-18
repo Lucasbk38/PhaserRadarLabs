@@ -17,7 +17,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 - Le LO du Phaser vaut `my_phaser.frequency × 4`. Dans les labs ChirpSync, il vaut `output_freq + signal_freq + center_freq`. **Ne jamais dépasser 12.55 GHz** sur cette carte.
 - TDD : le canal 1 contrôle le RX, le canal 2 le TX ; les deux doivent être à polarité 1 hors TDD (`reset_tdd()`).
 - **RAM des ADAR1000 active = labs en SPI ignorés sans erreur** (voir section 8.3).
-- Vérifier sans matériel (seulement si Lucas le demande, voir section 2) : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 90, "phi": 20` (axe azimut par défaut).
+- Vérifier sans matériel (seulement si Lucas le demande, voir section 2) : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul). Banc de détection : section 8.2 (« Simulateur réaliste et banc »).
 - Les erreurs pyright `Import "adi" could not be resolved` viennent de l'interpréteur choisi dans l'IDE. Ce ne sont pas des bugs.
 
 ## 2. Décisions et préférences de Lucas
@@ -28,7 +28,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Tests en simulation | **Aucun** (`--sim`, dry-run) sauf demande explicite. Rapide plutôt qu'exhaustif. |
 | Appli Qt `FMCW_Radar_Scan.py` | **Abandonnée : ne plus y toucher.** Tout se fait dans `web_scan`. |
 | Grille d'angle | Pas de grille en sin θ : **pas constant en degrés**. |
-| Convention d'angle | Repère trigonométrique vu de dessus : **angle > 0 = gauche**, 0 = droit devant (`fmcw_core.Radar.phase_diff`, sim, UI web, pont ZR30). |
+| Convention d'angle | Repère trigonométrique vu de dessus : **angle > 0 = gauche**, 0 = droit devant (`fmcw_core.Radar.phase_diff`, sim, UI web). |
 | Config « drone » | **Ne pas la modifier.** On peut en créer d'autres (ex. « drone rapide »). |
 | Monopulse | Plus tard (décidé le 2026-12-12), voir `goals.md`. |
 | Matériel | Un seul processus à la fois. Ne jamais arrêter un processus lancé par Lucas. Ne rien laisser tourner : lancer, tester, arrêter. Lucas lance `deploy.sh` lui-même. |
@@ -37,6 +37,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Git | **Toujours** (demande du 2026-12-18) : après chaque modification, commits partiels, par étape, puis push sur `origin/main`. Depuis FOND015 (3.3 bis), le push est **refusé** (403 : le compte de ce PC n'a pas les droits sur le dépôt) : commits locaux seulement, à pousser quand un accès ou un fork existera. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
 | Économie de tokens | Le modèle principal orchestre ; déléguer à des sous-agents `haiku` (`sonnet` si la tâche demande de la fiabilité), courts, en parallèle, qui écrivent leur rapport dans `rapports/`. |
 | VM | **Aucune** (Docker, Lima, UTM, Cowork, etc.) sans demande très explicite. |
+| Caméra ZR30 | **Abandonnée** (2026-12-18) : code, pont, relais vidéo et rapports retirés du dépôt. |
 | Machine de travail | **FOND015** depuis le 2026-12-18 (3.3 bis) : Lucas n'est plus disponible, tout tourne depuis ce PC. Avant : PC Windows de traitement (3.3), et plus de Mac depuis le 2026-12-13. |
 
 ## 3. Banc et réseau
@@ -50,8 +51,6 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Accès au Pi | `ssh analog@phaser.local` (clé déjà installée). `sudo` demande un mot de passe (pas de `sudo -n`) : les commandes `sudo` sont à faire par Lucas. |
 | Réseau du Pi | `dhcpcd` + `wpa_supplicant` (**pas NetworkManager, pas `nmcli`**). |
 | Adresses dans le code | Centralisées dans `utils.py` (`rpi_ip`, `sdr_ip`). |
-| Caméra ZR30 (SIYI) | Ethernet, IP fixe `192.168.144.25` (voir 3.4). |
-| PC caméra | `FOND015` (Windows), reçoit les messages du pont en UDP 5005. |
 
 ### 3.2 Réseau au 2026-12-13 (adresses DHCP, à revérifier)
 
@@ -59,7 +58,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 |---|---|---|
 | Pi (`wlan0`) | 10.109.28.80 | 192.168.21.253 |
 | Mac | 10.109.28.131 | 192.168.21.82 |
-| PC caméra FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 |
+| PC FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 |
 | PC Windows de traitement DESKTOP-R8JVEBS | 10.109.28.196 | 192.168.21.5 (2026-12-13) |
 
 - `phaser.local` ne marche que si le Mac et le Pi sont sur le **même Wi-Fi**.
@@ -69,7 +68,6 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
   - `ssh analog@169.254.15.234`
   - page http://169.254.15.234:8080
   - `PI=analog@169.254.15.234 ./web_scan/deploy.sh`
-  - `python3 web_scan/zr30_bridge.py --radar http://169.254.15.234:8080`
 - **Hub Dell DA310** branché derrière un hub USB 2.0 Frescologic : le Mac ne voit pas sa carte réseau (aucune interface) même si la LED verte du port est allumée côté Pi. **Le brancher directement en USB-C sur le Mac.**
 
 ### 3.3 PC Windows 11 de traitement
@@ -81,35 +79,23 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
   | Interface Windows | Carte | Relié à | IP du PC | IP en face |
   |---|---|---|---|---|
   | `Ethernet` | Realtek PCIe, 1 Gbit/s | **Pi** (`eth0`) | 169.254.80.169 (auto) | Pi 169.254.15.234 |
-  | `Ethernet 3` | ASIX AX88179 USB, 100 Mbit/s | **ZR30** | **192.168.144.100/24** (fixe, ajoutée le 2026-12-13) + 169.254.37.163 | ZR30 192.168.144.25 (ping, TCP 8554 et 37260 OK) |
 
-  Annuler l'IP fixe : `Remove-NetIPAddress -InterfaceAlias 'Ethernet 3' -IPAddress 192.168.144.100` (admin).
 - Aussi : ZeroTier One installé (réseau virtuel), Bluetooth PAN. Pas de WSL. Les scripts `.ps1` sont bloqués par défaut (`powershell -ExecutionPolicy Bypass -File ...`) ; `setup_env.ps1` met `RemoteSigned` pour l'utilisateur.
 - **Python (2026-12-13)** : Miniforge dans `C:\Users\LRC\miniforge3`, env `phaser` créé depuis `requirements.txt` par `windows/setup_env.ps1` (python 3.11.18, numpy 2.4.6, scipy 1.17.1, pyadi-iio 0.0.21, libiio 0.26, PyQt5, pyqtgraph). Dépôt cloné dans `C:\Users\LRC\aeris\PhaserRadarLabs`. Dans un nouveau PowerShell : `mamba activate phaser` (profil PowerShell initialisé, politique `RemoteSigned` pour l'utilisateur).
   - **Sans activation, `import adi` plante** (`TypeError: argument of type 'NoneType'`) : `libiio.dll` est dans `envs\phaser\Library\bin`, mis dans le PATH seulement par l'activation. Depuis ssh : `powershell -Command "mamba activate phaser; python ..."` ou `mamba run -n phaser python ...`.
   - Vérifié : depuis le PC, `iio.Context("ip:169.254.15.234")` voit le Phaser du Pi par le câble Ethernet (ad7291, adar1000_0/1, adf4159…). Un premier essai a échoué une fois (`OSError(0)` au bout de 5 s) pendant un changement de réseau, puis tout a marché.
 - **Wi-Fi instable** : le partage de connexion du téléphone coupe souvent (le PC puis le Pi ont disparu pendant l'installation). Le réseau du hackathon est plus stable. Accès de secours au PC par le câble Ethernet, en rebond sur le Pi : `ssh -J analog@<ip du Pi> lrc@169.254.80.169`. Pour une commande longue, la lancer **détachée** (`Invoke-CimMethod Win32_Process Create`) : une coupure ssh tue les processus de la session.
-- **Paquet ZR30** (`zr30_windows.zip`, hors de ce dépôt), installé le 2026-12-13 à côté du dépôt, dans `..\zr30_windows`. Il a son propre `CLAUDE.md` complet et son Python 3.12 autonome (`.venv`). `verifier_windows.bat` : tout OK (YOLO 37 ms par image, caméra jointe, firmware 0.1.8, montage non relu : « None »).
-  - Piège : le runtime Visual C++ du PC était en 14.29, onnxruntime 1.32 plantait à l'import (code `-1073741819`). L'installateur ne le met pas à jour s'il en existe un. Réglé par `vendor\vc_redist.x64.exe` (14.44, administrateur).
-  - Avec deux cartes filaires branchées, `configurer_reseau_windows.ps1` refuse de choisir : `-Carte "Ethernet 3"`.
-- **Tout lancer depuis ce PC : `.\windows\radar.ps1 --serveur --cam`** (voir `windows/README.md`) : copie le code sur le Pi (scp), lance `server.py` par ssh à travers le câble (plus de SIGHUP dû au Wi-Fi), lance `web_scan/zr30_video.py` (Python du paquet ZR30 : `detection.py` + publication MJPEG des images YOLO sur le port 8090 du PC, ouvert à tous (`--hote 0.0.0.0`, pare-feu déjà ouvert pour ce Python), sans modifier le paquet), le pont `zr30_bridge.py --pc 127.0.0.1` (UDP 5005), et ouvre http://phaser.local:8080/. **Pas de paramètre dans l'URL** (demande de Lucas) : `server.py` relaie `/video.mjpg` et `/video/etat` depuis `http://<IP du client>:8090` (`--video auto|URL|off`) et la page montre la caméra à côté de la vue de dessus seulement si elle répond. Ctrl-C arrête tout ce que le script a lancé, plus le serveur du Pi. Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--fenetre`/`--sans-fenetre`, `--pi`, `--serveur-args`, `--cam-args`, `--pont-args` ; les anciens appels `serveur|copie|pont|page` marchent encore. Depuis ce PC, `phaser.local` résout d'abord l'IPv6 lien-local de la carte « Ethernet » puis 169.254.15.234 : on passe par le câble, pas par le Wi-Fi. **Mais** le serveur n'écoute qu'en IPv4 : PowerShell 5.1 attendait 2 s par essai sur l'IPv6 et `radar.ps1` abandonnait au bout de 2 min sans lancer la caméra. Il résout donc `phaser.local` en IPv4 (169.254.x d'abord) pour ses requêtes (2026-12-13).
+- **Tout lancer depuis ce PC : `.\windows\radar.ps1`** (voir `windows/README.md`) : copie le code sur le Pi (scp), lance `server.py` par ssh à travers le câble (plus de SIGHUP dû au Wi-Fi) et ouvre la page. Ctrl-C arrête tout ce que le script a lancé, plus le serveur du Pi. Drapeaux : `--serveur`, `--page`, `--copie`, `--pi`, `--serveur-args`, `--forward`. Le script résout le Pi en IPv4 (169.254.x d'abord) : le serveur n'écoute qu'en IPv4. (La caméra ZR30, le pont et le relais vidéo ont été retirés le 2026-12-18.)
 - **ssh PC → Pi sans mot de passe** (2026-12-13) : clé `~/.ssh/id_ed25519` du PC dans `authorized_keys` du Pi, `~/.ssh/config` du PC : `ssh phaser`, `ssh phaser.local` ou `ssh 169.254.15.234` (utilisateur analog). `radar.ps1` utilise `BatchMode=yes` : il échoue tout de suite si la clé manque.
 - Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
 
 ### 3.3 bis PC FOND015 (machine de travail depuis le 2026-12-18)
 
-- PC portable Windows 11, **un seul port Ethernet** (« Ethernet », Intel I219-V) : pour le Pi **et** la ZR30 en même temps, il faut un **switch** (ou un adaptateur USB-Ethernet). Adresses fixes déjà sur « Ethernet » : `169.254.80.10/16` (Pi) et `192.168.144.100/24` (ZR30).
+- PC portable Windows 11, **un seul port Ethernet** (« Ethernet », Intel I219-V), relié au Pi. Adresse fixe `169.254.80.10/16` (plus une ancienne `192.168.144.100/24` de la caméra, inutile).
 - **`phaser.local` ne se résout pas ici** : `~/.ssh/config` envoie `phaser` / `phaser.local` vers `169.254.15.234` (clé déjà sur le Pi), et `radar.ps1` passe tout seul sur `analog@169.254.15.234` si `phaser.local` ne répond pas.
 - Python : Miniforge dans `%USERPROFILE%\miniforge3`, env `phaser` (`mamba activate phaser` dans PowerShell). **Sans activation, `import adi` plante** (`libiio.dll` hors du PATH) : dans Git Bash, ajouter `envs/phaser` et `envs/phaser/Library/bin` au PATH.
-- Dépôt : `%USERPROFILE%\Documents\Aeris-10\PhaserRadarLabs`. Paquet ZR30 : `%USERPROFILE%\aeris\zr30_windows` (chemin par défaut de `radar.ps1`), installé et vérifié le 2026-12-18 (`verifier_windows.bat` : YOLO 0,88 en 258 ms ; runtime Visual C++ 14.51, rien à mettre à jour).
+- Dépôt : `%USERPROFILE%\Documents\Aeris-10\PhaserRadarLabs`.
 - `server.py --sim` tourne sous Windows (SIGHUP absent, corrigé).
-
-### 3.4 Caméra ZR30 (SIYI)
-
-- Ethernet, IP fixe `192.168.144.25` (MAC `7c:85:1e:15:da:e8`). Ping 0,3–0,6 ms.
-- Ports TCP ouverts : 23 (telnet), 8554 (RTSP, probablement `rtsp://192.168.144.25:8554/main.264`, non testé), 37260 (SDK SIYI).
-- Pour la joindre, le Mac a besoin d'une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement), ou IPv4 manuel dans Réglages Système.
-- Le pont `zr30_bridge.py` envoie au PC qui pilote la caméra (UDP 5005), pas à la caméra directement : désormais le PC de traitement lui-même (`127.0.0.1`, 3.3) ; avant, le PC FOND015.
 
 ### 3.5 Chaîne du signal
 
@@ -227,7 +213,7 @@ Fichiers :
 
 | Fichier | Rôle |
 |---|---|
-| `server.py` | Bibliothèque standard seulement. Le balayage tourne dans un thread, chaque angle part en SSE (`/api/stream`). Réglages par `POST /api/settings` et `/api/background`. Options : `--sim`, `--sim-stale`, `--steer ram-seq\\|ram-static\\|spi`, `--port`, `--sdr`, `--phaser`, `--configs`, `--logs`, `--run-for`. |
+| `server.py` | Bibliothèque standard seulement. Le balayage tourne dans un thread, chaque angle part en SSE (`/api/stream`). Réglages par `POST /api/settings` et `/api/background`. Options : `--sim`, `--sim-stale`, `--steer ram-seq\\|ram-static\\|spi`, `--port`, `--record`, `--sdr`, `--phaser`, `--configs`, `--logs`, `--run-for`. |
 | `static/` | HTML, CSS et JS sans dépendance (le Pi n'a pas Internet). |
 | `sim.py` | Sert à `--sim`. |
 | `deploy.sh` | rsync vers `$PI:~/aeris_scan` (`PI` vaut `analog@phaser.local` par défaut, `DEST` `aeris_scan`), puis `ssh -t` qui lance le serveur ; les options sont transmises à `server.py`. Ctrl-C ou une coupure ssh (SIGHUP) désactive la RAM. `COPY_ONLY=1` copie seulement. |
@@ -235,7 +221,6 @@ Fichiers :
 | `capture_scene.py` | Capture une scène en `.npz` pour régler hors ligne (tourne sur le Pi, serveur arrêté). |
 | `diag.py` | Journal et chien de garde (voir « Diagnostic »). |
 | `configs.example.json` | Configurations de départ (« drone », « drone rapide », « extérieur 12-12 »). |
-| `zr30_bridge.py` | Pont vers la caméra (voir « Pont ZR30 »). |
 
 Où tourne le serveur :
 - **Pour tourner sur le Pi, la Pluto doit être branchée sur l'USB du Pi.**
@@ -323,20 +308,10 @@ Où tourne le serveur :
 - Le serveur envoie un événement SSE `ping` par seconde.
 - Constaté le 2026-12-12 : power save Wi-Fi du Pi activé (voir 3.2).
 
-**Pont ZR30** (`zr30_bridge.py`, tourne **sur le Mac**, bibliothèque standard) :
-- Lit `/api/stream` du serveur (`--radar`, défaut `http://phaser.local:8080`), garde une seule cible (la détection la plus forte du dernier balayage, avec une préférence pour la piste suivie et un angle affiné par moyenne pondérée sur les faisceaux voisins) et l'envoie en UDP JSON au PC Windows qui pilote la caméra (`{"r", "theta" depuis le zénith, "unite": "deg", "t"}`, port 5005, 5 msg/s au plus).
-- Il charge la config « drone » au démarrage (`--config`).
-- `--axis azimuth` (défaut : φ = angle, θ = 90 = horizon) ou `elevation` (θ = 90 − angle, pas de φ) ; `--sign`, `--offset`, `--elevation`, `--dry-run`, `--run-for`.
-- Radar supposé au même endroit que la caméra. Plage caméra θ 0…115°, au-delà rien n'est envoyé.
-- PC cible par défaut : `FOND015.local` (résolu une fois au démarrage puis toutes les 30 s, car il est en DHCP). `--pc` accepte un nom ou une IP. Adresses actuelles : section 3.2.
-
-**Fin de balayage** (demande de Lucas du 2026-12-13, spec `rapports/fin-balayage-spec.md`, implémentation `rapports/fin-balayage-impl.md`, `rapports/ui-pont-impl.md`) : case « Fin de balayage » (`fin_balayage`, décochée par défaut) et réglages `fb_*` repliés dessous.
+**Fin de balayage** (demande de Lucas du 2026-12-13, spec `rapports/fin-balayage-spec.md`, implémentation `rapports/fin-balayage-impl.md`) : case « Fin de balayage » (`fin_balayage`, décochée par défaut) et réglages `fb_*` repliés dessous.
 - Au marqueur de fin de cycle : regroupement des détections par distance (`fb_rtol`), marquage des fantômes (flanc et lobes `lobeN`, fenêtres ±`fb_win` en sin θ calculées sur le diagramme de la pondération active, borne `fb_bound` + `fb_margin`), angle fin par parabole en sin θ (`fb_method` 1.67 = médiane des lectures + poids, 1.5 forcée si une lecture), garde-fou `fb_guard` pas, choix avec porte de piste (`fb_gate_m`, `fb_gate_deg`, `fb_keep_db`). Événement SSE `cibles` (rejoué), page : fantômes grisés, sources entourées, cible choisie marquée, avertissement si la pondération n'est pas Uniforme. En mode visée, recentrage sur la source choisie.
-- Le pont suit `sources[choix]` quand la case est cochée (lue via `/api/config` toutes les 2 s), rien si `choix` est null, renvoi à 5 Hz jusqu'à `--cibles-age` (6 s) ou `--cibles-miss` balayages sans choix ; case décochée : Tracker comme avant.
 - Config « drone uniforme » (= « drone » + Uniforme + fin_balayage) dans `configs.example.json` ; absente du `configs.json` du Pi tant qu'elle n'est pas enregistrée depuis la page.
 - Simulation (`web_scan/tests/t_fin.py`, 102/104) : garde-fou ±1 pas (spec) → erreur moyenne 1,07°, p95 3,3° ; ±2 pas → 0,32° / 0,61° (les 2 échecs). `fb_win` 0,07 laisse des trous entre lobes (fantômes non marqués à fort SNR), 0,2 les marque tous. Non validé sur le matériel.
-
-**Élévation caméra par YOLO** (demande de Lucas du 2026-12-13, `rapports/camera-elevation-impl.md`) : `web_scan/zr30_elevation.py`, branché par `zr30_video.py` sur `detection.py` du paquet sans le modifier. **YOLO ne règle que le tangage et le zoom ; l'azimut vient toujours du radar.** Modes `radar` (défaut, inchangé), `yolo` (recherche depuis 0° jusqu'à `elev_max` puis aller-retour ; saut d'azimut > `saut_az` 20° → reprise à 0° ; suivi vertical + zoom max avec le drone entier ; perte → zoom de recherche, recherche autour puis toute la plage), `fixe` (élévation imposée). `POST /commande` (port 8090, relais `POST /video/commande` du Pi) et bloc `elevation` de `/etat` ; panneau caméra de la page. Options `--cam-args "--elevation-mode yolo --elev-max 60 --saut-az 20"`. À vérifier d'abord sur un objet fixe : signe de l'écart vertical en montage inversé. Tests : `web_scan/tests/t_elev.py`, `t_video.py`.
 
 **RAM de faisceaux des ADAR1000** (mesuré sur notre carte le 2026-12-12, avec le niveau reçu et non la relecture des registres) :
 - `beam_pos_save` = `"k, atten, gain, phase"` : atten vaut 1 quand l'atténuateur est contourné (gain > 0). **La phase doit avoir 6 décimales**, car le driver lit `%d.%d` en micro-degrés. Il y a 121 positions (0…120).
@@ -349,7 +324,7 @@ Où tourne le serveur :
   - Réarmer (enable 0 puis 1) remet l'index à `start`.
 - Les profils sont identiques au pointage SPI (corrélation 0.97–0.99, écart de puissance médian 0.1 dB).
 - **Si la RAM reste active, les labs qui pointent en SPI sont ignorés sans aucune erreur.**
-- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `cibles`, `autocal`, `status`, `ping`), `POST /video/commande`, `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `/api/settle_test`, `/api/clientlog`, `GET /api/log`, `GET|POST /api/configs`.
+- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `cibles`, `autocal`, `status`, `ping`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `/api/settle_test`, `/api/clientlog`, `GET /api/log`, `GET|POST /api/configs`.
 
 ## 9. Mesures de référence
 

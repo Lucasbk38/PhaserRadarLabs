@@ -38,8 +38,7 @@ Adresses relevées le 2026-12-13 (DHCP : à revérifier).
 |---|---|---|---|
 | Raspberry Pi (Phaser) | 10.109.28.80 | 192.168.21.253 | 169.254.15.234 (`eth0`) |
 | Mac | 10.109.28.131 | 192.168.21.82 | 169.254.204.218 (`en5`) |
-| PC caméra FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 | |
-| Caméra ZR30 (SIYI) | | | 192.168.144.25 (fixe) |
+| PC FOND015 (Windows) | 10.109.28.46 | 192.168.21.120 | |
 | Pluto sur l'USB du Pi | `192.168.2.1` (le Pi est en `192.168.2.10` sur `eth1`) | | |
 
 - `phaser.local` ne marche que si le Mac et le Pi sont sur le **même Wi-Fi**. Le Wi-Fi est irrégulier (ping 40–150 ms) ; le Pi a l'économie d'énergie Wi-Fi activée (à couper : `sudo iw dev wlan0 set power_save off`).
@@ -48,11 +47,9 @@ Adresses relevées le 2026-12-13 (DHCP : à revérifier).
 ```bash
 ssh analog@169.254.15.234
 PI=analog@169.254.15.234 ./web_scan/deploy.sh           # puis http://169.254.15.234:8080
-python3 web_scan/zr30_bridge.py --radar http://169.254.15.234:8080
 ```
 
 - Un hub Dell DA310 branché derrière un hub USB 2.0 n'apparaît pas sur le Mac : le brancher directement en USB-C.
-- **Caméra ZR30** : Ethernet, IP fixe `192.168.144.25`. Pour la joindre, le Mac doit avoir une adresse `192.168.144.x` : `sudo ifconfig en5 alias 192.168.144.100 255.255.255.0` (perdue au débranchement) ou IPv4 manuel dans Réglages Système. Ports ouverts : 23, 8554 (RTSP), 37260 (SDK SIYI). Le pont envoie au PC FOND015 (UDP 5005), pas à la caméra.
 
 ## En cas de bug : `python health_check.py`
 
@@ -113,23 +110,6 @@ Sans matériel, en simulation (trois cibles fixes) : `python web_scan/server.py 
 
 Un seul programme à la fois doit parler au matériel : arrêter le serveur avant de lancer un lab ou `health_check.py`.
 
-## Pont vers la caméra ZR30 (`web_scan/zr30_bridge.py`)
-
-Envoie la cible radar à un PC Windows qui pointe une caméra ZR30 (projet séparé, `detection.py` côté PC). Tourne **sur le Mac** (bibliothèque standard seulement), pendant que le serveur `web_scan` tourne sur le Pi :
-
-```bash
-python3 web_scan/zr30_bridge.py                             # PC FOND015.local (défaut), nom résolu par Bonjour/mDNS
-python3 web_scan/zr30_bridge.py --pc <nom.local ou IP>       # autre PC (ipconfig sur le PC : « Adresse IPv4 » Wi-Fi)
-python3 web_scan/zr30_bridge.py --radar http://<IP du Pi>:8080   # serveur web_scan joint par une autre adresse (câble)
-python3 web_scan/zr30_bridge.py --dry-run                    # affiche les messages sans rien envoyer
-```
-
-- Protocole : UDP port 5005, un JSON par datagramme : `{"r": m, "theta": degrés depuis le zénith, "unite": "deg", "t": horodatage}`. Au plus 5 messages par seconde. Le Mac et le PC doivent être sur le même réseau.
-- Au démarrage, il charge la configuration radar « drone » (`--config` pour une autre, `--config ""` pour garder l'actuelle).
-- Cible : l'écho le plus fort du dernier balayage, en restant sur la cible suivie sauf si un autre écho est plus fort de 6 dB. L'angle est affiné par moyenne pondérée sur les faisceaux voisins.
-- **Le Phaser ne mesure qu'un angle** (trigonométrique vu de dessus : > 0 = gauche). `--axis azimuth` (défaut) : balayage horizontal, φ = angle (φ positif à gauche) et θ = 90° − `--elevation`. `--axis elevation` : le réseau balaie verticalement, θ = 90° − angle, pas de φ. `--sign -1` inverse le sens, `--offset` ajoute l'inclinaison de l'axe du radar.
-- Le radar est supposé au même endroit que la caméra. La caméra accepte θ de 0 à 115° ; au-delà rien n'est envoyé.
-
 ## Fichiers ajoutés
 
 - `tdd_reset.py` : `reset_tdd(uri)` remet la Pluto en mode normal (TDD coupé, portes RX/TX ouvertes). Peut aussi se lancer seul.
@@ -137,7 +117,7 @@ python3 web_scan/zr30_bridge.py --dry-run                    # affiche les messa
 - `fmcw_core.py` : réglages FMCW, `setup_hardware()`, `Radar`, CFAR (`ca_cfar`) et extraction des cibles (`find_targets`). Sans Qt, compatible python 3.9 (tourne aussi sur le Pi). Le traitement s'importe sans matériel.
 - `FMCW_Radar_CFAR.py` : lab FMCW propre, sans TDD, avec CFAR et distance des cibles.
 - `FMCW_Radar_Scan.py` : « radar lidar » en Qt piloté depuis le Mac (balayage du faisceau, vue de dessus). Abandonné (lent en Wi-Fi) : utiliser `web_scan`.
-- `web_scan/` : radar à balayage servi par le Pi, et pont vers la caméra ZR30 (sections ci-dessus).
+- `web_scan/` : radar à balayage servi par le Pi (section ci-dessus), simulateur `web_scan/simu/` et banc `web_scan/banc.py`.
 - `rapports/` : comptes rendus (problèmes de `web_scan` et leurs solutions, essai extérieur et calibration auto, diagnostic) et `00-journal-des-demandes.md` (toutes les demandes faites aux agents). `rapports/figures.py` régénère les figures.
 - `goals.md` : objectifs finaux du pipeline radar (fond glissant, suivi Kalman).
 
@@ -160,13 +140,13 @@ Du plus ancien au plus récent, depuis `73f318a` (dernier commit upstream) :
 13. **fmcw_core + FMCW_Radar_CFAR** : traitement FMCW commun (CFAR, distance des cibles), utilisable sans matériel.
 14. **FMCW_Radar_Scan** : balayage du faisceau en Qt depuis le Mac.
 15. **web_scan** : serveur sur le Pi, pointage par la RAM des ADAR1000 (0.5 ms par angle), page web, gain auto, calibration auto, configurations nommées.
-16. **Pont ZR30** : envoi de la cible à la caméra.
+16. **Pont ZR30** : envoi de la cible à la caméra (retiré le 2026-12-18 avec tout le code caméra : la ZR30 n'est plus utilisée).
 17. Rapports et objectifs.
 
 ## Notes pour un agent (Claude)
 
 - **Lire `CLAUDE.md` en premier** : banc, erreurs déjà rencontrées et leurs causes, mesures faites, détails de `web_scan` (RAM des ADAR1000, séquenceur, API HTTP). Puis `goals.md` pour la suite, et `rapports/` pour l'historique des essais.
-- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul), puis `python3 web_scan/zr30_bridge.py --radar http://127.0.0.1:8091 --dry-run --run-for 15`. La cible simulée à 20° doit sortir à `"theta": 90, "phi": 20` (axe azimut par défaut).
+- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul). Banc de détection : `python web_scan/banc.py web_scan/scenarios/clairiere_approche.json --set mti=true`.
 - API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `GET|POST /api/configs`.
 - Ne pas laisser tourner de serveur ou de lab après un test : lancer, tester, arrêter. Un serveur oublié sur le Pi bloque la Pluto (`Device or resource busy`) ; `deploy.sh` l'arrête avant de relancer.
 - Un seul script à la fois doit parler au matériel : deux processus qui écrivent sur la Pluto ou le PLL faussent leurs mesures.

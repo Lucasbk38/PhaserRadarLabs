@@ -17,12 +17,11 @@ const mkEl = (id) => { const e = { id, value: '', checked: false, hidden: false,
   getContext() { return ctx; }, getBoundingClientRect() { return { left: 0, top: 0, width: 600, height: 400 }; },
   set innerHTML(v) { this.children = []; }, get innerHTML() { return ''; } }; return e; };
 const getEl = (id) => els[id] || (els[id] = mkEl(id));
-const radios = ['radar', 'yolo', 'fixe'].map((v) => Object.assign(mkEl('r_' + v), { value: v }));
 let fetchLog = [], FETCH = null;
 const sandbox = {
   console, Math, JSON, Date, Array, Object, Set, Map, Number, String, Boolean, Float32Array, Uint8ClampedArray, parseFloat, isFinite, Promise, Error, setTimeout: () => 0, clearTimeout() {},
   setInterval: () => 0, performance: { now: () => 1000 }, navigator: { userAgent: 'node' }, localStorage: { getItem() { return null; }, setItem() {} }, location: { search: '' },
-  document: { getElementById: getEl, createElement: (t) => { const e = mkEl(t); let _id = t; Object.defineProperty(e, 'id', { get() { return _id; }, set(v) { _id = v; els[v] = e; } }); return e; }, getElementsByName: () => radios, activeElement: null, addEventListener() {}, hidden: false },
+  document: { getElementById: getEl, createElement: (t) => { const e = mkEl(t); let _id = t; Object.defineProperty(e, 'id', { get() { return _id; }, set(v) { _id = v; els[v] = e; } }); return e; }, getElementsByName: () => [], activeElement: null, addEventListener() {}, hidden: false },
   window: { devicePixelRatio: 1, addEventListener() {} }, requestAnimationFrame: () => 0, Blob: function () {}, URL: {},
   EventSource: function () { this.addEventListener = () => {}; this.close = () => {}; },
   fetch: (url, o) => { fetchLog.push({ url, body: o && o.body ? JSON.parse(o.body) : null }); return FETCH(url, o); },
@@ -111,46 +110,5 @@ const sleep = (ms) => new Promise((r) => setTimeout === undefined ? r() : global
   run('dispatch')('config', { angles, ranges, max_range: 10, settings: { fin_balayage: true } });
   ok(run('cibles') === null, 'nouveau config : cibles oubliees');
 
-  // ---- camera panel
-  const etat = (extra) => ({ images: 12, age_s: 0.3, ...extra });
-  const EL = { mode: 'yolo', etat: 'recherche', tangage: 12.34, zoom: 2.1, azimut: 5, reglages: { mode: 'yolo', elevation: 0, elevation_fixe: 0, elev_max: 60, saut_az: 20, palier: 0.6, latence: null, zoom_recherche: null } };
-  let etatBody = etat({ elevation: EL });
-  FETCH = async (url, o) => url === '/video/etat' ? { ok: true, status: 200, json: async () => etatBody } : { ok: false, status: 404, json: async () => ({}), text: async () => '' };
-  // re-run initVideo to refresh with new stub (it was run at load with 404)
-  run('initVideo')(); await sleep(30);
-  ok(els.camCtl.hidden === false && els.camIEtat.textContent === 'recherche' && els.camITang.textContent === '12.3°' && els.camIZoom.textContent === '2.1x' && els.camIMode.textContent === 'yolo', 'bloc elevation affiche : ' + els.camIEtat.textContent + ' ' + els.camITang.textContent);
-  ok(radios[1].checked && !radios[0].checked, 'radio yolo coche');
-  ok(els.camRegs.children.length === 5 && els.camReg_elev_max && els.camReg_elev_max.value === 60 && els.camReg_saut_az.value === 20, 'champs de reglages construits (' + els.camRegs.children.length + ') : elev_max, saut_az');
-  ok(/élév\. yolo recherche/.test(els.vidState.textContent), 'etat sur la video : ' + els.vidState.textContent);
-  // POST fixed
-  fetchLog = []; FETCH = async (url, o) => url === '/video/commande' ? { ok: true, status: 200, text: async () => JSON.stringify({ ...EL, mode: 'fixe', etat: 'fixe' }) } : { ok: true, status: 200, json: async () => etatBody };
-  els.camElev.value = '35'; els.camSend.onclick(); await sleep(20);
-  ok(fetchLog[0].url === '/video/commande' && fetchLog[0].body.mode === 'fixe' && fetchLog[0].body.elevation === 35, 'POST /video/commande {mode:fixe, elevation:35}');
-  ok(els.camIMode.textContent === 'fixe' && /envoyé/.test(els.camMsg.textContent), 'reponse affichee (etat nu) : ' + els.camMsg.textContent);
-  // radio
-  fetchLog = []; radios[0].checked = true; radios[0].onchange(); await sleep(10);
-  ok(fetchLog[0].body.mode === 'radar' && Object.keys(fetchLog[0].body).length === 1, 'radio radar -> {mode}');
-  // reglage
-  fetchLog = []; els.camReg_elev_max.value = '45'; els.camReg_elev_max.onchange(); await sleep(10);
-  ok(fetchLog[0].body.elev_max === 45, 'reglage elev_max envoye');
-  // invalid elevation
-  fetchLog = []; els.camElev.value = '120'; els.camSend.onclick(); await sleep(5);
-  ok(fetchLog.length === 0 && /entre -90 et 90/.test(els.camMsg.textContent) && els.camMsg.className.includes('err'), 'elevation hors bornes : refusee localement');
-  // 400 and 502
-  FETCH = async (url) => url === '/video/commande' ? { ok: false, status: 400, text: async () => '{"erreur":"elev_max hors bornes [0, 90] (reçu 200)"}' } : { ok: true, status: 200, json: async () => etatBody };
-  els.camReg_elev_max.value = '200'; els.camReg_elev_max.onchange(); await sleep(20);
-  ok(/Erreur 400/.test(els.camMsg.textContent) && /hors bornes/.test(els.camMsg.textContent) && els.camMsg.className.includes('err'), '400 lisible : ' + els.camMsg.textContent);
-  FETCH = async (url) => url === '/video/commande' ? { ok: false, status: 502, text: async () => '{"ok": false, "erreur": "camera injoignable"}' } : { ok: true, status: 200, json: async () => etatBody };
-  els.camElev.value = '10'; els.camSend.onclick(); await sleep(20);
-  ok(/Erreur 502/.test(els.camMsg.textContent) && /injoignable/.test(els.camMsg.textContent), '502 lisible : ' + els.camMsg.textContent);
-  FETCH = async (url) => { throw new Error('offline'); };
-  els.camSend.onclick(); await sleep(10); ok(/réseau/.test(els.camMsg.textContent), 'erreur reseau lisible');
-  // old camera: no elevation block -> controls hidden
-  etatBody = etat({}); FETCH = async () => ({ ok: true, status: 200, json: async () => etatBody });
-  run('initVideo')(); await sleep(30);
-  ok(els.camCtl.hidden === true && els.wrapVideo.hidden === false, 'ancienne camera sans bloc elevation : controles masques, video visible');
-  // reglages absent -> at least elev_max, saut_az
-  etatBody = etat({ elevation: { mode: 'radar', etat: 'radar', tangage: null, zoom: null, azimut: null } }); run('initVideo')(); await sleep(30);
-  ok(els.camCtl.hidden === false && els.camRegs.children.length === 2 && els.camIEtat.textContent === 'radar' && els.camITang.textContent === '--', 'sans reglages : elev_max + saut_az seulement, null -> --');
   console.log(fails ? 'ECHECS: ' + fails : 'TOUT OK'); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log('EXC', e); process.exit(2); });
