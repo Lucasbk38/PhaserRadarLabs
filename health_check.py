@@ -205,6 +205,14 @@ def phaser_tests() -> None:
     report("OK" if not missing else "FAIL", "Phaser IIO devices",
            "ADAR1000 x2, ADF4159, AD7291, GPIO" if not missing else f"missing {sorted(missing)}")
     mon = ctx.find_device("ad7291")
+    # After a Pi boot VCTRL_1 = 0: PLL, VCO and the ~13.8 V amplifier rail are off, which would read
+    # as "amplifier supply 4.9 V" and "LO unlocked". Turn them on as the labs and server.py do (no RF).
+    gpio = ctx.find_device("one-bit-adc-dac")
+    for c in gpio.channels if gpio else []:
+        if c.output and "label" in c.attrs and c.attrs["label"].value.upper() == "VCTRL_1":
+            if c.attrs["raw"].value.strip() != "1":
+                c.attrs["raw"].value = "1"
+                time.sleep(0.5)  # let the rail come up
 
     def volts(ch: int) -> float:
         c = mon.find_channel(f"voltage{ch}")
