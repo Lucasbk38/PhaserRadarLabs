@@ -329,6 +329,71 @@ class Hub:
 
 
 # ============================================================================ scanner
+class Recorder:
+    """--record DIR: raw IQ of every step (ADC counts, int16), for offline replay and tuning (web_scan/banc.py).
+    One .npz per sweep: t (wall clock, s), i (beam index), angle (deg), iq (steps, reads, 2 channels, n, I/Q),
+    rx_gain / tx_gain per step, meta (JSON: settings, chirp, tone). Markers (POST /api/mark) go to marks.jsonl.
+    Written by a thread of its own: the radar never waits for the SD card (a sweep is dropped if it lags)."""
+
+    def __init__(self, folder: str, radar: core.Radar, max_mb: float):
+        self.dir = Path(folder).expanduser() / time.strftime("%Y%m%d-%H%M%S")
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.radar, self.max_bytes = radar, max_mb * 1e6
+        self.bytes, self.k, self.on = 0, 0, True
+        self.buf: list = []
+        self.meta: dict = {}
+        self.q: queue.Queue = queue.Queue(maxsize=8)
+        threading.Thread(target=self._writer, daemon=True, name="record").start()
+        print(f"enregistrement des IQ bruts dans {self.dir} (max {max_mb:g} Mo)", flush=True)
+
+    def add(self, i: int, angle: float, raw: list, s: dict) -> None:
+        if not self.on:
+            return
+        iq = np.asarray([[np.asarray(x[0]), np.asarray(x[1])] for x in raw])  # reads, 2, n (complex)
+        a = np.empty(iq.shape + (2,), np.int16)
+        a[..., 0], a[..., 1] = np.rint(iq.real), np.rint(iq.imag)
+        r = self.radar
+        self.meta = {"settings": dict(s), "bw": r.bw, "ramp_time_s": r.ramp_time_s, "tone_freq": r.tone_freq,
+                     "range_offset": r.range_offset, "sample_rate": core.sample_rate,
+                     "output_freq": core.output_freq, "center_freq": core.center_freq}
+        if self.buf and self.buf[-1][3].shape != a.shape:
+            self.flush()  # other buffer size / number of reads: new file
+        self.buf.append((time.time(), i, angle, a, int(s["rx_gain"]), int(s["tx_gain"])))
+        if len(self.buf) >= 128:  # stare mode has no sweeps
+            self.flush()
+
+    def flush(self) -> None:
+        if not self.buf:
+            return
+        buf, self.buf = self.buf, []
+        try:
+            self.q.put_nowait((buf, self.meta))
+        except queue.Full:
+            print("enregistrement : écriture trop lente, un balayage perdu", flush=True)
+
+    def mark(self, text: str) -> None:
+        with open(self.dir / "marks.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": time.time(), "text": text}, ensure_ascii=False) + "\n")
+
+    def _writer(self) -> None:
+        while True:
+            buf, meta = self.q.get()
+            path = self.dir / f"sweep_{self.k:05d}.npz"
+            self.k += 1
+            try:
+                np.savez(path, t=np.array([b[0] for b in buf]), i=np.array([b[1] for b in buf]),
+                         angle=np.array([b[2] for b in buf]), iq=np.stack([b[3] for b in buf]),
+                         rx_gain=np.array([b[4] for b in buf]), tx_gain=np.array([b[5] for b in buf]),
+                         meta=np.array(json.dumps(meta)))
+                self.bytes += path.stat().st_size
+            except Exception as e:  # noqa: BLE001  never stop the radar for the recording
+                print(f"enregistrement : échec d'écriture ({e!r}), arrêt de l'enregistrement", flush=True)
+                self.on = False
+            if self.on and self.bytes > self.max_bytes:
+                self.on = False
+                print(f"enregistrement : limite de {self.max_bytes / 1e6:g} Mo atteinte, arrêt", flush=True)
+
+
 def read_raw(radar: core.Radar, reads: int = 1) -> list:
     """Raw RX buffers (hardware thread: nothing is computed here)."""
     return [radar.sdr.rx() for _ in range(reads)]
@@ -906,6 +971,7 @@ class Scanner(threading.Thread):
         self.fb_cycle = 0                        # id of the scan cycle being planned (hardware thread)
         self.fb_epoch = 0                        # bumped when fin_balayage is switched off: queued results are dropped
         self.config_file = CONFIG_FILE
+        self.recorder: Recorder | None = None  # --record: raw IQ of every step
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
         # --- diagnostics (read by diag.Watchdog)
@@ -1770,6 +1836,8 @@ class Scanner(threading.Thread):
         rec = bgs.recording and bgs.arr is not None
         raw = read_raw(r, BG_READS if rec else int(s["avg_reads"]))
         t2 = time.perf_counter()
+        if self.recorder is not None:
+            self.recorder.add(i, float(self.grid.angles[i]), raw, s)
         t_rx = (t2 - t1) * 1e3
         ds = self.diag_stats
         ds["n"] += 1
@@ -1858,6 +1926,8 @@ class Scanner(threading.Thread):
             data["aim"] = self._aim_update(cyc, fb)
         now = time.monotonic()
         self._submit({"kind": "sweep", "gen": self.gen, "data": data, "fb": fb})
+        if self.recorder is not None:
+            self.recorder.flush()
         if new_cycle:
             self.plan = None
         self.diag_stats["sweeps"] += 1
@@ -2291,6 +2361,12 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 err = scanner.update(body)
             elif self.path == "/api/background":
                 err = scanner.background(str(body.get("action")))
+            elif self.path == "/api/mark":  # field note, saved with the recording (--record)
+                text = str(body.get("text", ""))[:500]
+                diag.log("REPERE", text)
+                if scanner.recorder is not None:
+                    scanner.recorder.mark(text)
+                err = None
             elif self.path == "/api/settle_test":
                 err = scanner.settle_test()
             elif self.path == "/api/clientlog":  # problems seen by the browser (app.js)
@@ -2334,6 +2410,8 @@ def main() -> None:
                     help="caméra ZR30 + YOLO relayée sur /video.mjpg : auto (PC qui affiche la page, port 8090), "
                          "URL http://hote:port, ou off")
     ap.add_argument("--sdr", default=sdr_ip, help=f"Pluto URI (default {sdr_ip})")
+    ap.add_argument("--record", default=None, help="enregistre les IQ bruts de chaque angle dans ce dossier (rejeu : web_scan/banc.py)")
+    ap.add_argument("--record-max-mb", type=float, default=3000, help="arrête l'enregistrement au-delà (Mo)")
     ap.add_argument("--run-for", type=float, default=0, help="stop by itself after this many seconds (tests)")
     ap.add_argument("--configs", default=str(CONFIG_FILE), help="named configurations file (JSON)")
     ap.add_argument("--phaser", default=None, help=f"Phaser URI (default ip:localhost on the Pi, else {rpi_ip})")
@@ -2365,6 +2443,8 @@ def main() -> None:
 
     scanner = Scanner(radar, steer, hub, fallback)
     scanner.config_file = Path(args.configs)
+    if args.record:
+        scanner.recorder = Recorder(args.record, radar, args.record_max_mb)
     if not scanner.config_file.exists() and CONFIG_EXAMPLE.exists():
         shutil.copyfile(CONFIG_EXAMPLE, scanner.config_file)
         print(f"{scanner.config_file} créé à partir de {CONFIG_EXAMPLE.name}", flush=True)
