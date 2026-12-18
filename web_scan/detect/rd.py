@@ -1,0 +1,92 @@
+"""Software chirp sync + range-Doppler + MTI, for captures NOT synchronised with the ramps.
+
+The Phaser runs a continuous triangle (up 500 us, down 500 us) and the Pluto captures at any time. The TX -> RX
+leakage is a huge, close echo: after removing the tone, its frequency is +fb on the up ramps and -fb on the
+down ramps, a square wave of period 2 T. Folding its instantaneous frequency modulo 2 T gives the position of
+the ramps inside the capture (sync_offset). Each ramp is then a range profile (FFT over the ramp = beat
+frequency = range) and the ramps together give the Doppler (FFT across ramps). Everything that does not move
+(leakage, ground, tree trunks) sits at zero Doppler and is removed (MTI = mean over the ramps subtracted).
+
+Only the up ramps are used for now (the down ramps carry the same information mirrored: 2x more data later).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass
+class RDParams:
+    fs: float               # sample rate (Hz)
+    tone: float             # transmitted tone offset (Hz)
+    ramp_s: float           # duration of one ramp (s)
+    slope: float            # Hz/s of the chirp
+    range_offset: float     # m (cable + correction), subtracted
+    nfft_r: int = 512       # range FFT (zero-padded) per ramp
+    nfft_d: int = 64        # Doppler FFT across ramps
+    leak_lp_hz: float = 15e3  # low-pass to isolate the leakage for the sync
+    mti: str = "mean"       # "mean": subtract the mean over ramps (removes everything static); "none"
+    notch_bins: int = 1     # Doppler bins on each side of 0 also discarded after the FFT (slow clutter)
+
+
+def baseband(x: np.ndarray, p: RDParams, i0: int = 0) -> np.ndarray:
+    """Remove the tone (the beat of a target at range R is then +fb on the up ramps)."""
+    n = np.arange(len(x)) + i0
+    return x * np.exp(-2j * np.pi * p.tone * n / p.fs)
+
+
+def sync_offset(y: np.ndarray, p: RDParams) -> tuple[int, float]:
+    """Start index of the first up ramp in y, and a quality (0..1: contrast of the folded square wave)."""
+    per = int(round(2 * p.ramp_s * p.fs))
+    half = per // 2
+    # low-pass: keep the leakage (strongest close echo), reject the far scene
+    k = max(3, int(p.fs / p.leak_lp_hz))
+    yl = np.convolve(y, np.ones(k) / k, mode="same")
+    d = np.angle(yl[1:] * np.conj(yl[:-1]))  # instantaneous frequency (rad / sample)
+    nf = (len(d) // per) * per
+    fold = d[:nf].reshape(-1, per).mean(0)   # one period: +w on the up ramp, -w on the down ramp
+    # the up ramp is the half period with the largest sum: circular window sum, best start
+    c = np.concatenate([fold, fold])
+    cs = np.concatenate([[0], np.cumsum(c)])
+    win = cs[half:half + per] - cs[:per]
+    start = int(np.argmax(win))
+    q = float((win.max() - win.min()) / (2 * np.sum(np.abs(fold)) + 1e-12))
+    return start % per, q
+
+
+def range_doppler(y: np.ndarray, p: RDParams, start: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Power map (Doppler bins, range bins) of the up ramps, MTI applied. Returns (power, ranges m, doppler Hz)."""
+    per = int(round(2 * p.ramp_s * p.fs))
+    half = per // 2
+    guard = 6  # samples skipped at each end of a ramp (turnaround transient, filter settling)
+    L = half - 2 * guard
+    starts = np.arange(start, len(y) - half, per)
+    ramps = np.stack([y[s + guard:s + guard + L] for s in starts])  # (n_ramps, L)
+    w_r = np.hanning(L)
+    R = np.fft.fft(ramps * w_r, p.nfft_r, axis=1)  # range: positive frequencies = targets
+    if p.mti == "mean":
+        R = R - R.mean(0, keepdims=True)
+    nr = R.shape[0]
+    w_d = np.hanning(nr)[:, None]
+    D = np.fft.fftshift(np.fft.fft(R * w_d, p.nfft_d, axis=0), axes=0)
+    P = np.abs(D) ** 2 / (np.sum(w_r) ** 2 * np.sum(w_d) ** 2)
+    f_r = np.fft.fftfreq(p.nfft_r, 1 / p.fs)
+    ranges = f_r * 3e8 / (2 * p.slope) - p.range_offset
+    fd = np.fft.fftshift(np.fft.fftfreq(p.nfft_d, 2 * p.ramp_s))
+    if p.notch_bins > 0 and p.mti != "none":
+        z = np.argmin(np.abs(fd))
+        P[max(0, z - p.notch_bins):z + p.notch_bins + 1] = 0.0
+    return P, ranges, fd
+
+
+def mti_profile(x: np.ndarray, p: RDParams, i0: int = 0) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Range profile of moving things: max over Doppler of the MTI range-Doppler map. x: sum channel (complex)."""
+    y = baseband(x, p, i0)
+    start, q = sync_offset(y, p)
+    P, ranges, fd = range_doppler(y, p, start)
+    keep = ranges > 0
+    prof = P[:, keep].max(0)
+    dop = fd[P[:, keep].argmax(0)]
+    return prof, ranges[keep], {"start": start, "q": q, "doppler": dop}

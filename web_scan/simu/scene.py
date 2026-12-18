@@ -30,6 +30,8 @@ class Static:
     el: np.ndarray      # deg, > 0 up
     rcs: np.ndarray     # m^2 (already random: exponential draw around the mean)
     jitter: np.ndarray  # rad, std of the phase jitter per capture (wind: grass, leaves)
+    ac: np.ndarray = field(default_factory=lambda: np.zeros(0))  # power fraction that moves (wind), 0..1
+    ac_v: np.ndarray = field(default_factory=lambda: np.zeros(0))  # speed scale of that part (m/s, Laplace)
     kind: list[str] = field(default_factory=list)
 
 
@@ -67,16 +69,18 @@ class Scene:
 
     # ------------------------------------------------------------ static scatterers
     def _build_static(self, cfg: dict) -> Static:
-        R, az, el, rcs, jit, kind = [], [], [], [], [], []
+        R, az, el, rcs, jit, kind, ac, acv = [], [], [], [], [], [], [], []
         rng, h = self.rng, self.h
 
-        def add(p: np.ndarray, sigma: np.ndarray, jitter_deg: float, k: str) -> None:
+        def add(p: np.ndarray, sigma: np.ndarray, jitter_deg: float, k: str, ac_db: float = -99, ac_v: float = 0.1) -> None:
             rr = np.linalg.norm(p, axis=1)
             R.append(rr)
             az.append(np.degrees(np.arctan2(p[:, 1], p[:, 0])))
             el.append(np.degrees(np.arcsin(p[:, 2] / rr)))
             rcs.append(sigma)
             jit.append(np.full(len(rr), np.radians(jitter_deg)))
+            ac.append(np.full(len(rr), min(1.0, 10 ** (ac_db / 10))))
+            acv.append(np.full(len(rr), ac_v))
             kind.extend([k] * len(rr))
 
         g = cfg.get("ground")
@@ -91,7 +95,7 @@ class Scene:
             p = np.stack([rho * np.cos(np.radians(a)), rho * np.sin(np.radians(a)), np.full(n, -h)], 1)
             gamma = 10 ** (float(g.get("gamma_db", -15)) / 10)
             sigma = gamma * np.sin(np.arctan2(h, rho)) * area / n * rng.exponential(1, n)
-            add(p, sigma, float(g.get("jitter_deg", 5)), "sol")
+            add(p, sigma, float(g.get("jitter_deg", 5)), "sol", float(g.get("ac_db", -25)), float(g.get("ac_v", 0.05)))
 
         for ln in cfg.get("lines", []):  # tree line / hedge / wall: a band of scatterers at some range
             r0, depth = float(ln["r"]), float(ln.get("depth", 5))
@@ -104,16 +108,17 @@ class Scene:
             z = rng.uniform(0, hgt, n) - h
             p = np.stack([rho * np.cos(np.radians(a)), rho * np.sin(np.radians(a)), z], 1)
             sigma = float(ln.get("rcs_per_m", 0.5)) * arc / n * rng.exponential(1, n)
-            add(p, sigma, float(ln.get("jitter_deg", 40)), ln.get("kind", "lisiere"))
+            add(p, sigma, float(ln.get("jitter_deg", 40)), ln.get("kind", "lisiere"), float(ln.get("ac_db", -12)),
+                float(ln.get("ac_v", 0.15)))
 
         for pt in cfg.get("points", []):  # discrete fixed objects (post, car, corner reflector)
             p = _cart(float(pt["r"]), float(pt.get("az", 0)), float(pt.get("alt", self.h)), h)[None, :]
             add(p, np.array([float(pt["rcs"])]), float(pt.get("jitter_deg", 1)), pt.get("kind", "point"))
 
         if not R:
-            return Static(np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0), [])
+            return Static(np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0), kind=[], ac=np.zeros(0), ac_v=np.zeros(0))
         return Static(np.concatenate(R), np.concatenate(az), np.concatenate(el), np.concatenate(rcs),
-                      np.concatenate(jit), kind)
+                      np.concatenate(jit), kind=kind, ac=np.concatenate(ac), ac_v=np.concatenate(acv))
 
     # ------------------------------------------------------------ movers
     def _mover(self, m: dict) -> Mover:

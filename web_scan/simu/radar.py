@@ -84,6 +84,8 @@ class SceneSDR:
         self.leak_counts = 2**11 * 10 ** (float(rc.get("leak_dbfs_30", -16.0)) / 20)
         self.leak_r = float(rc.get("leak_range_m", 0.8))
         self.leak_slope = float(rc.get("leak_slope_db", 6.0))
+        self.leak_ramp_jitter = np.radians(float(rc.get("leak_ramp_jitter_deg", 0.3)))  # ramp-to-ramp phase wobble
+        self.n_ac = int(rc.get("wind_representatives", 200))
         self.rng = np.random.default_rng(seed)
         self.err = np.exp(1j * np.radians(self.rng.normal(0, float(rc.get("phase_err_deg", 5)), 8))) \
             * 10 ** (self.rng.normal(0, float(rc.get("gain_err_db", 0.5)), 8) / 20)
@@ -150,17 +152,27 @@ class SceneSDR:
             fb = self._fb(st.R)
             G = np.arange(Gi_max + 1) / m.sample_rate
             self._E = np.exp(2j * np.pi * np.outer(G, fb))
-            self._base = (np.sqrt(st.rcs) / st.R**2 * self._pattern(st.az, st.el) * self._rolloff(fb)
-                          * np.exp(-4j * np.pi * st.R / self.lam))
+            full = (np.sqrt(st.rcs) / st.R**2 * self._pattern(st.az, st.el) * self._rolloff(fb)
+                    * np.exp(-4j * np.pi * st.R / self.lam))
+            ac = st.ac if len(st.ac) == len(st.R) else np.zeros(len(st.R))
+            self._base = full * np.sqrt(1 - ac)
+            pw = np.abs(full) ** 2 * ac  # moving (wind) part: N representatives drawn by power, same total power
+            self._ac_sel = None
+            if pw.sum() > 0 and self.n_ac > 0:
+                sel = self.rng.choice(len(pw), self.n_ac, p=pw / pw.sum())
+                self._ac_sel = sel
+                self._ac_amp = np.sqrt(pw.sum() / self.n_ac) * np.exp(1j * np.angle(full[sel]))
+                self._ac_v = st.ac_v[sel]
+                self._E_ac = self._E[:, sel]
             self._E_key, self._af_cache = key, {}
         ak = (round(float(self.r.phaser.phase), 6), tuple(np.asarray(self.r.phaser.gain).tolist()))
         af = self._af_cache.get(ak)
         if af is None:
             if len(self._af_cache) > 256:
                 self._af_cache.clear()
-            af = self._af_cache[ak] = self._af(st.az)
-        c = self._base * np.exp(1j * self.rng.standard_normal(len(st.R)) * st.jitter)  # wind
-        return self._E, (af * c).T  # (G, K), (K, 2)
+            af = self._af_cache[ak] = (self._af(st.az), self._af(st.az[self._ac_sel]) if self._ac_sel is not None else None)
+        c = self._base * np.exp(1j * self.rng.standard_normal(len(st.R)) * st.jitter)  # wind (between captures)
+        return self._E, (af[0] * c).T, af[1]  # (G, K), (K, 2), AF of the wind representatives
 
     # ------------------------------------------------------------ one capture
     def _capture(self, i0: int, n: int, movers: list[dict], static: bool = True, leak: bool = True) -> np.ndarray:
@@ -176,8 +188,17 @@ class SceneSDR:
         if static:
             st = self._static(half)
             if st is not None:
-                E, X = st
+                E, X, af_ac = st
                 sig += (E @ X)[Gi].T
+                if af_ac is not None:  # wind: random radial speed per capture, phase advanced per half ramp
+                    seg = (idx - i0 + (i0 % half)) // half
+                    nseg = int(seg[-1]) + 1
+                    t_seg = (np.arange(nseg) * half + half / 2 - (i0 % half)) / fs
+                    v = self.rng.laplace(0, self._ac_v)
+                    ph = np.exp(-4j * np.pi * np.outer(v, t_seg) / self.lam + 1j * self.rng.uniform(0, 2 * np.pi, len(v))[:, None])
+                    for c in range(2):
+                        S = self._E_ac @ ((af_ac[c] * self._ac_amp)[:, None] * ph)  # (G, nseg)
+                        sig[c] += S[Gi, seg]
         for o in movers:
             fb = float(self._fb(o["R"]))
             a = (np.sqrt(o["rcs"]) / o["R"] ** 2 * float(self._pattern(o["az"], o["el"])) * float(self._rolloff(fb))
@@ -189,7 +210,9 @@ class SceneSDR:
             sin_beam = float(np.clip(-self.r.phaser.phase * self.lam / (360 * m.ELEMENT_SPACING), -1, 1))
             fb = float(self._fb(self.leak_r))
             a = self.leak_counts * 10 ** (-self.leak_slope * sin_beam / 20) / 2
-            sig += a * np.exp(1j * (2 * np.pi * fb * G + self.leak_phase + 0.05 * self.rng.standard_normal()))[None, :]
+            seg = (idx - i0 + (i0 % half)) // half
+            wob = self.rng.standard_normal(int(seg[-1]) + 1) * self.leak_ramp_jitter
+            sig += a * np.exp(1j * (2 * np.pi * fb * G + self.leak_phase + wob[seg]))[None, :]
         return sig * np.exp(2j * np.pi * self.r.tone_freq * idx / fs)[None, :]
 
     def _calibrate(self) -> None:
