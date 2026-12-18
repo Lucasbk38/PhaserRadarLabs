@@ -1,0 +1,30 @@
+{"t": 1797603376.4727101, "text": "a vide"}
+{"t": 1797603436.8127108, "text": "a fin"}
+{"t": 1797603442.162289, "text": "b fond"}
+{"t": 1797621662.3348277, "text": "c humain 10 m 0 deg"}
+{"t": 1797621692.9170923, "text": "c fin"}
+{"t": 1797621734.9970531, "text": "d humain 20 m 0 deg"}
+{"t": 1797621765.5852666, "text": "d fin"}
+{"t": 1797621824.772278, "text": "e humain 40 m 0 deg"}
+{"t": 1797621855.4958673, "text": "e fin"}
+{"t": 1797621931.548879, "text": "f vide 2"}
+{"t": 1797621961.841886, "text": "f fin"}
+{"t": 1797622113.9089148, "text": "g drone 30 m 0 deg alt 3.7 m"}
+{"t": 1797622159.4534767, "text": "g fin"}
+{"t": 1797622209.782566, "text": "h drone 45 m 0 deg alt 3.7 m"}
+{"t": 1797622255.3768134, "text": "h fin"}
+{"t": 1797622305.3751347, "text": "i drone 60 m 0 deg alt 3.7 m"}
+{"t": 1797622340.5504713, "text": "i annule (repere envoye trop tot, ignorer)"}
+{"t": 1797622368.474389, "text": "i2 drone 60 m 0 deg alt 3.7 m"}
+{"t": 1797622414.0090024, "text": "i2 fin"}
+{"t": 1797622579.6794775, "text": "k drone stationnaire 20 m 0 deg alt 3 m"}
+{"t": 1797622610.2389798, "text": "k fin"}
+{"t": 1797622654.8279347, "text": "l allers-retours 15-25 m 0 deg depart 25 m"}
+{"t": 1797622700.4131632, "text": "l fin"}
+{"t": 1797622763.2105222, "text": "m approche 60 a 10 m 0 deg 2 m/s"}
+{"t": 1797622782.4609694, "text": "m annule (mesure faussee, ignorer)"}
+{"t": 1797622799.5176532, "text": "m2 approche 60 a 10 m 0 deg 2 m/s"}
+{"t": 1797622834.8613174, "text": "m2 fin"}
+{"t": 1797622859.9115374, "text": "m2 correction : vitesse reelle ~1 m/s"}
+{"t": 1797623073.5082273, "text": "n lateral ligne 20 m, depart 0 deg, va-et-vient +-20 deg"}
+{"t": 1797623119.1881926, "text": "n fin"}
