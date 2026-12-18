@@ -4,6 +4,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 
 - Journal de **toutes** les demandes de Lucas : [rapports/00-journal-des-demandes.md](rapports/00-journal-des-demandes.md).
 - Autres comptes rendus dans `rapports/` : `01-web-scan-problemes.md` (problèmes de `web_scan` et solutions), `02-essai-exterieur-autocal.md`, `03-verif-angle-centre.md`, `04-diag-page.md`, `05-claude-md.md` (réorganisation de ce fichier). `rapports/figures.py` régénère les figures.
+- **Essai terrain du 2026-12-18** (cornet, drone, calibration, enregistrement, premiers résultats) : [rapports/terrain-2026-12-18.md](rapports/terrain-2026-12-18.md) ; données brutes dans `donnees/terrain-2026-12-18/`, dépouillement `web_scan/analyse_terrain.py`.
 - Objectifs de la suite : `goals.md` (pipeline fond glissant + suivi Kalman, monopulse plus tard).
 
 ## 1. Règles de travail
@@ -362,4 +363,5 @@ Autres mesures :
 - **Monopulse** : plus tard (`goals.md`).
 - Pipeline final (fond glissant, suivi Kalman) : `goals.md`.
 - **Enregistrement terrain** (protocole `rapports/protocole-enregistrement-terrain.md`) : caler la simulation (fuite avec et sans mousse, plaque à 10/20/40 m), puis régler le MTI et le CFAR sur données réelles.
-- **MTI jamais essayé sur le matériel** : vérifier `mti_q` (qualité de la synchro, dans les événements `step`) et que la fuite disparaît.
+- **MTI en échec sur le matériel** (essai du 2026-12-18) : `sync_offset` ne se recale pas sur la fuite réelle (qualité bloquée à 0,50, pic parasite fixe à 12,3 m). À corriger sur les enregistrements `donnees/terrain-2026-12-18/` (séquences `l`, `n`) avant tout réglage MTI.
+- **Calibration à 100 MHz** : pas sous ~8 m (le CFAR englobe la fuite). Objet à 10 m mesuré à 10,35 m, −2,7° : correction distance 1,05 m à confirmer.
