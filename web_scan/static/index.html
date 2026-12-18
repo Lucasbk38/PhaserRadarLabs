@@ -67,6 +67,8 @@
         <option value="4096">4096 (6,8 ms)</option>
         <option value="8192">8192 (13,7 ms)</option>
         <option value="16384">16384 (27,3 ms)</option>
+        <option value="32768">32768 (54,6 ms)</option>
+        <option value="65536">65536 (109 ms)</option>
       </select></label>
     <div class="hint">un tampon long remplace plusieurs petits tampons moyenn&eacute;s (avec Lectures moyenn&eacute;es = 1)</div>
     <label class="full">Mode de balayage
@@ -228,6 +230,7 @@
       <label class="full"><span>R&eacute;f&eacute;rence <output id="cRefV">0</output></span>
         <input type="range" id="cRef" min="1" max="64" step="1" value="16"></label>
       <label class="chk"><input type="checkbox" id="cSmall"> Smallest-of</label>
+      <label class="chk"><input type="checkbox" id="cMti"> MTI : cibles en mouvement seulement (retire fuite, sol, arbres)</label>
       <label class="full"><span>Lissage <output id="cSmoothV">0</output> cases</span>
         <input type="range" id="cSmooth" min="0" max="31" step="1" value="0"></label>
       <div class="hint">moyenne glissante avant le CFAR ; ~7 cases = un &eacute;cart entre raies du chirp (0 = off)</div>

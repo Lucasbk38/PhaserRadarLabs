@@ -84,7 +84,7 @@ def run_one(job: dict) -> dict:
 
     ready = False
     sweeps: list[dict] = []
-    cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": []}
+    cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": [], "dets": []}
     dwells = radar.sdr.dwells
     t_wall = _time.perf_counter()
     while clock.t < duration:
@@ -99,7 +99,7 @@ def run_one(job: dict) -> dict:
         if ev == "config":
             d = json.loads(data)
             ready = abs(d["settings"]["bw_mhz"] - want_bw) < 1e-6
-            cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": []}
+            cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": [], "dets": []}
             continue
         if not ready or ev not in ("step", "sweep", "cibles"):
             continue
@@ -125,6 +125,7 @@ def run_one(job: dict) -> dict:
                     if abs(o["az"] - ang) <= tol_a and abs(det["r"] - o["R"]) <= tol_r:
                         match = o
                         break
+                cur["dets"].append((det["r"], ang, t_obs, "fa" if match is None else match["kind"]))
                 if match is None:
                     cur["fa"] += 1
                 elif match["kind"] == "drone":
@@ -135,7 +136,7 @@ def run_one(job: dict) -> dict:
         elif ev == "sweep":
             cur["mode"] = d.get("mode")
             sweeps.append(cur)
-            cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": []}
+            cur = {"drone_hit": False, "fa": 0, "other": 0, "truth_r": [], "hits": [], "t": [], "dets": []}
         elif ev == "cibles" and sweeps:
             last = sweeps[-1]
             ch = d.get("choix")
@@ -178,6 +179,32 @@ def score(sw: list[dict], job: dict, bin_m: float, wall: float, sim_t: float, se
     hits = [h for s in sw for h in s["hits"]]
     if hits:
         out["err_r_med_m"] = round(float(np.median([h[0] for h in hits])), 2)
+    mn = job.get("mn")
+    if mn:  # confirmation: a detection counts only if m of the last n sweeps have one close to it
+        m_, n_ = (int(v) for v in str(mn).split("/"))
+        vmax = float(job.get("vmax", 20.0))
+        conf_hit, conf_fa = [], []
+        for k, s in enumerate(sw):
+            hit, fa = False, 0
+            for r, a, t, kind in s["dets"]:
+                votes = 1
+                for prev in sw[max(0, k - n_ + 1):k]:
+                    if any(abs(a2 - a) <= 10 and abs(r2 - r) <= 2.5 + vmax * abs(t - t2) for r2, a2, t2, _ in prev["dets"]):
+                        votes += 1
+                if votes >= m_:
+                    hit |= kind == "drone"
+                    fa += kind == "fa"
+            conf_hit.append(hit)
+            conf_fa.append(fa)
+        cb: dict[int, list[bool]] = {}
+        for s, h in zip(sw, conf_hit):
+            if s["truth_r"]:
+                cb.setdefault(int(np.mean(s["truth_r"]) // bin_m), []).append(h)
+        ok = [k for k, v in cb.items() if np.mean(v) >= 0.5]
+        out["mn"] = {"regle": mn, "pd": round(float(np.mean([h for s, h in zip(sw, conf_hit) if s["truth_r"]] or [0])), 3),
+                     "fa_par_balayage": round(float(np.mean(conf_fa)), 3),
+                     "portee_pd50_m": (max(ok) + 1) * bin_m if ok else 0,
+                     "pd_par_distance": {f"{k * bin_m:g}-{(k + 1) * bin_m:g}": round(float(np.mean(v)), 2) for k, v in sorted(cb.items())}}
     ch = [s.get("choix") for s in sw if "choix" in s]
     if ch:
         out["choix"] = {k: round(ch.count(k) / len(ch), 2) for k in ("drone", "intrus", "faux", "aucun")}
@@ -199,6 +226,10 @@ def show(res: dict) -> None:
     print(f"   Pd {res.get('pd')}   portée Pd>=0.5 : {res.get('portee_pd50_m')} m   FA/balayage {res['fa_par_balayage']}"
           f"   intrus/balayage {res['intrus_par_balayage']}   erreur r médiane {res.get('err_r_med_m')} m")
     print("   Pd par distance : " + "  ".join(f"{k} m: {v[0]:.2f} ({v[1]})" for k, v in res["pd_par_distance"].items()))
+    if "mn" in res:
+        q = res["mn"]
+        print(f"   confirmé {q['regle']} : Pd {q['pd']}  portée Pd>=0.5 {q['portee_pd50_m']} m  FA/balayage {q['fa_par_balayage']}")
+        print("     " + "  ".join(f"{k} m: {v:.2f}" for k, v in q["pd_par_distance"].items()))
     if "choix" in res:
         print(f"   choix fin de balayage : {res['choix']}   erreur d'angle médiane {res.get('choix_err_a_med_deg')}°")
 
@@ -216,6 +247,7 @@ def main() -> None:
     ap.add_argument("--tol-r", type=float, default=2.5)
     ap.add_argument("--tol-a", type=float, default=10.0)
     ap.add_argument("--bin", type=float, default=10.0)
+    ap.add_argument("--mn", default=None, help="confirmation M sur N balayages, ex. 2/3")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--json", default=None, help="écrit les résultats dans ce fichier")
     a = ap.parse_args()
@@ -225,7 +257,7 @@ def main() -> None:
             "set": dict((kv.split("=", 1)[0], _num(kv.split("=", 1)[1])) for kv in a.set),
             "scene_set": dict((kv.split("=", 1)[0], _num(kv.split("=", 1)[1])) for kv in a.set_scene),
             "duration": a.duration, "seed": a.seed, "warmup": a.warmup, "tol_r": a.tol_r, "tol_a": a.tol_a,
-            "bin": a.bin}
+            "bin": a.bin, "mn": a.mn}
     axes = []
     for g in a.grid:
         k, vs = g.split("=", 1)
@@ -252,7 +284,9 @@ def main() -> None:
         ok = [r for r in results if "pd" in r]
         for r in sorted(ok, key=lambda r: (-(r.get("portee_pd50_m") or 0), r["fa_par_balayage"])):
             tag = " ".join(f"{k}={v}" for k, v in {**r["scene_set"], **r["set"]}.items())
-            print(f"   {r.get('portee_pd50_m'):>5} m  Pd {r.get('pd')}  FA {r['fa_par_balayage']:>6}  {tag}")
+            c = r.get("mn")
+            extra = f"   | confirmé {c['regle']} : {c['portee_pd50_m']:>5} m  FA {c['fa_par_balayage']}" if c else ""
+            print(f"   {r.get('portee_pd50_m'):>5} m  Pd {r.get('pd')}  FA {r['fa_par_balayage']:>6}{extra}  {tag}")
     if a.json:
         Path(a.json).write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
 

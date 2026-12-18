@@ -76,6 +76,7 @@ os.chdir(ROOT)
 
 import fmcw_core as core  # noqa: E402
 import diag  # noqa: E402  web_scan/diag.py: log file + watchdog
+from detect import rd as rdmod  # noqa: E402  web_scan/detect/rd.py: software chirp sync + range-Doppler + MTI
 
 # ============================================================================ settings
 TAPERS = {
@@ -112,14 +113,18 @@ DEFAULTS: dict[str, Any] = {
     "fb_gate_deg": 10.0, # track gate in angle (deg)
     "fb_keep_db": 6.0,   # another source must be this much stronger (dB) to leave the track
     "fb_guard": 1.0,     # fine angle kept only within this many scan steps of the strongest beam (spec: 1)
+    # moving targets only (web_scan/detect/rd.py): ramps found on the leakage, range-Doppler per capture, the static
+    # part (leakage, ground, trees) removed. A drone that hovers perfectly still is removed too.
+    "mti": False,
+    "mti_notch": 1,      # Doppler bins discarded on each side of 0 after the MTI (slow clutter: leaves)
 }
-N_SAMPLES_CHOICES = (4096, 8192, 16384)
+N_SAMPLES_CHOICES = (4096, 8192, 16384, 32768, 65536)
 SCAN_MODES = ("full", "adaptive", "aim")
 BASE_SAMPLES = 4096    # cfar_guard / cfar_ref / cfar_smooth are in bins of a 4096-sample FFT: scaled by n_samples / 4096
 PIPE_DEPTH = 4         # raw captures waiting for the processing thread (bounded: no growing lag)
 PROFILE_MAX_POINTS = 1000  # the SSE profile / thr / ranges are decimated (max of each group) above this
 GAIN_LIMITS = {"rx_gain": (-3, 70), "tx_gain": (-88, 0), "elem_gain": (0, 127),
-               "avg_reads": (1, 8), "cfar_smooth": (0, 31)}
+               "avg_reads": (1, 8), "cfar_smooth": (0, 31), "mti_notch": (0, 8)}
 AUTO_TARGET_DBFS = -9.0      # auto gain aims the sweep's ADC peak here
 AUTO_WINDOW_DBFS = (-3.0, -18.0)  # and only acts outside this window (hysteresis)
 AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
@@ -412,6 +417,25 @@ def mag_reads(raw: list) -> tuple[list, np.ndarray, float]:
             x = np.asarray(x)
             peak = max(peak, float(np.max(np.abs(np.real(x)))), float(np.max(np.abs(np.imag(x)))))
     return each, np.asarray(mag) / len(raw), float(20 * np.log10(max(peak, 1e-3) / 2**11))
+
+
+def mti_reads(raw: list, radar: core.Radar, grid: Any, notch: int) -> tuple[list, np.ndarray, float]:
+    """MTI range profile of each raw buffer (web_scan/detect/rd.py), put on the bins of the usual spectrum (same
+    to_range axis) so CFAR, targets, display and end of sweep run unchanged. Returns (per-read amplitudes,
+    mean amplitude, sync quality). The level is not the same scale as the plain spectrum: only ratios matter."""
+    n = len(raw[0][0])
+    n_ramps = max(2, int(n / (radar.ramp_time_s * core.sample_rate)))
+    p = rdmod.RDParams(fs=core.sample_rate, tone=radar.tone_freq, ramp_s=radar.ramp_time_s, slope=radar.slope,
+                       range_offset=radar.range_offset, nfft_d=max(32, 1 << int(np.ceil(np.log2(n_ramps)))),
+                       notch_bins=notch)
+    each, qs = [], []
+    rng = grid.bin_range
+    for data in raw:
+        prof, rr, info = rdmod.mti_profile(np.asarray(data[0]) + np.asarray(data[1]), p)
+        floor = float(np.median(prof))
+        each.append(np.sqrt(np.interp(rng, rr, prof, left=floor, right=floor)))
+        qs.append(info["q"])
+    return each, np.mean(each, axis=0), float(np.mean(qs))
 
 
 def mag_and_peak(raw: list) -> tuple[np.ndarray, float]:
@@ -1976,8 +2000,11 @@ class Scanner(threading.Thread):
         r = self.radar
         t2 = time.perf_counter()
         each, mag, adc = mag_reads(it["raw"])
+        mti_q = None
+        if s.get("mti"):
+            each, mag, mti_q = mti_reads(it["raw"], r, grid, int(s.get("mti_notch", 1)))
         bgs: BgState = it["bg"]
-        use_bg = bgs.arr is not None and not bgs.recording
+        use_bg = bgs.arr is not None and not bgs.recording and not s.get("mti")
         recorded = False
         if it["rec"] and bgs.recording and bgs.arr is not None:
             bgs.arr[i], bgs.done[i] = mag, True
@@ -2036,6 +2063,8 @@ class Scanner(threading.Thread):
             "t_steer_ms": round(it["t_steer"], 2), "t_rx_ms": round(it["t_rx"], 2),
             "t_proc_ms": round((t3 - t2) * 1e3, 2),
         }
+        if mti_q is not None:
+            step["mti_q"] = round(mti_q, 2)  # quality of the ramp sync on the leakage (0..1)
         with self.pub_lock:
             if it["gen"] != self.gen:
                 return  # the grid, the buffer size or the background changed since the capture
