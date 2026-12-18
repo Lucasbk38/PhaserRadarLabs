@@ -117,6 +117,7 @@ DEFAULTS: dict[str, Any] = {
     # part (leakage, ground, trees) removed. A drone that hovers perfectly still is removed too.
     "mti": False,
     "mti_notch": 0.5,    # m/s: slower radial speeds discarded after the MTI (leaves, grass in the wind)
+    "mti_bg_db": 3.0,    # MTI background: a cell must exceed the recorded level (moving leaves) by this much
 }
 N_SAMPLES_CHOICES = (4096, 8192, 16384, 32768, 65536)
 SCAN_MODES = ("full", "adaptive", "aim")
@@ -124,7 +125,7 @@ BASE_SAMPLES = 4096    # cfar_guard / cfar_ref / cfar_smooth are in bins of a 40
 PIPE_DEPTH = 4         # raw captures waiting for the processing thread (bounded: no growing lag)
 PROFILE_MAX_POINTS = 1000  # the SSE profile / thr / ranges are decimated (max of each group) above this
 GAIN_LIMITS = {"rx_gain": (-3, 70), "tx_gain": (-88, 0), "elem_gain": (0, 127),
-               "avg_reads": (1, 8), "cfar_smooth": (0, 31), "mti_notch": (0, 3)}
+               "avg_reads": (1, 8), "cfar_smooth": (0, 31), "mti_notch": (0, 3), "mti_bg_db": (0, 15)}
 AUTO_TARGET_DBFS = -9.0      # auto gain aims the sweep's ADC peak here
 AUTO_WINDOW_DBFS = (-3.0, -18.0)  # and only acts outside this window (hysteresis)
 AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
@@ -454,10 +455,19 @@ class BgState:
     """Recorded background (magnitude per angle). A new object replaces it at every record /
     clear, so an in-flight item keeps writing to the object it was captured under."""
 
-    def __init__(self, arr: np.ndarray | None = None, recording: bool = False) -> None:
+    def __init__(self, arr: np.ndarray | None = None, recording: bool = False, mti: bool = False) -> None:
         self.arr = arr
         self.done = np.zeros(len(arr), bool) if arr is not None else np.zeros(0, bool)
         self.recording = recording
+        self.mti = mti  # recorded on the MTI profile (moving leaves) or on the plain spectrum: used only in that mode
+
+
+def apply_bg(power: np.ndarray, bg_mag: np.ndarray, s: dict) -> np.ndarray:
+    """Background subtraction in power, plus the background's median level: without that floor most bins
+    are 0 and the CFAR, whose noise estimate is then ~0, fires everywhere. In MTI mode the background is the
+    mean level of the moving leaves of each cell, raised by mti_bg_db: a cell only stands out above it."""
+    p_bg = bg_mag**2 * (10 ** (float(s.get("mti_bg_db", 3.0)) / 10) if s.get("mti") else 1.0)
+    return np.maximum(power - p_bg, 0.0) + float(np.median(p_bg))
 
 
 # ============================================================================ auto calibration
@@ -926,7 +936,8 @@ def choose_bias_err(err: np.ndarray, counts: np.ndarray, biases: np.ndarray) -> 
     err = np.array(err, float)
     # below the bias where a sweep shows the most objects, detections start to merge into a
     # few huge blobs (at a very low bias everything is one object): never go there
-    floor = max(int(np.flatnonzero(c == c.max())[-1]) for c in counts)
+    # (a sweep with no object at all has no blob: it sets no floor, else its max 0 would sit at the top bias)
+    floor = max([int(np.flatnonzero(c == c.max())[-1]) for c in counts if c.max() > 0] or [0])
     err[:, :floor] = 10**9
     worst = err.max(axis=0)
     best = worst.min()
@@ -1154,6 +1165,8 @@ class Scanner(threading.Thread):
         if not 0 <= lo <= hi:
             return "il faut 0 <= min <= max"
         pts = None
+        if points is None and self.settings.get("mti"):
+            points = []  # MTI: the scene is calibrated empty (moving leaves only): no detection at all
         if points is not None:
             try:
                 pts = [(float(p["r"]), float(p["a"])) for p in points]
@@ -1424,10 +1437,12 @@ class Scanner(threading.Thread):
             self._status("fond : impossible en faisceau fixe (il faut un balayage)")
         elif bg_cmd == "record":
             with self.pub_lock:
-                self.bgs = BgState(np.zeros((len(self.angles), self.radar.n_samples)), recording=True)
+                self.bgs = BgState(np.zeros((len(self.angles), self.radar.n_samples)), recording=True,
+                                   mti=bool(self.settings.get("mti")))
                 self.gen += 1
             self.plan = None  # a background needs every angle: full cycle whatever scan_mode says
-            self._status("enregistrement du fond : un balayage, scène vide")
+            self._status("enregistrement du fond" + (" MTI (feuillage)" if self.settings.get("mti") else "")
+                         + " : un balayage, scène vide")
         elif bg_cmd == "clear":
             self._drop_bg()
             self._status("fond effacé")
@@ -1446,16 +1461,18 @@ class Scanner(threading.Thread):
             self._goto(i, seq=True)
             for _ in range(int(self.settings["settle_reads"])):
                 r.sdr.rx()
-            mag, a = capture_mag(r, reads)
+            raw = read_raw(r, reads)
+            mag, a = mag_and_peak(raw)
+            if self.settings.get("mti"):
+                _, mag, _ = mti_reads(raw, r, self.grid, float(self.settings.get("mti_notch", 0.5)))
             adc = max(adc, a)
             if ac is not None and ac["running"]:
                 ac["cap_s"] += time.monotonic() - t
                 ac["cap_reads"] += nr
                 ac["done_reads"] += nr
                 self._ac_pub()
-            if bgs.arr is not None and not bgs.recording:
-                p_bg = bgs.arr[i] ** 2
-                out[i] = np.maximum(mag**2 - p_bg, 0.0) + float(np.median(p_bg))
+            if bgs.arr is not None and not bgs.recording and bgs.mti == bool(self.settings.get("mti")):
+                out[i] = apply_bg(mag**2, bgs.arr[i], self.settings)
             else:
                 out[i] = mag**2
         self.plan = None
@@ -1575,7 +1592,8 @@ class Scanner(threading.Thread):
         #    highest code within AUTOCAL_ELEM_TOL_DB of the best contrast wins (more gain early
         #    in the chain = lower noise figure; ties go to it).
         trials = []
-        for ti, g in enumerate(AUTOCAL_ELEM):
+        mti = bool(s.get("mti"))  # MTI: gains kept (a gain change would erase the recorded background)
+        for ti, g in enumerate(() if mti else AUTOCAL_ELEM):
             self._ac_phase(f"gain éléments {g} ({ti + 1}/{len(AUTOCAL_ELEM)}) : réglage RX/TX")
             self._ac_mark(len(AUTOCAL_ELEM) - ti, False, AUTOCAL_SWEEPS)
             if s["elem_gain"] != g:
@@ -1603,20 +1621,24 @@ class Scanner(threading.Thread):
             trials.append((g, contrast, int(s["rx_gain"]), int(s["tx_gain"]), peak))
             print("autocal gains", {"elem": g, "contrast_db": round(contrast, 1), "rx": s["rx_gain"],
                                     "tx": s["tx_gain"], "adc_dbfs": round(peak, 1)}, flush=True)
-        best_c = max(t[1] for t in trials)
-        g, contrast, rx, tx, _ = next(t for t in trials if t[1] >= best_c - AUTOCAL_ELEM_TOL_DB)
-        if s["elem_gain"] != g:
-            s["elem_gain"] = g
-            self._build_grid()
-        s["rx_gain"], s["tx_gain"] = rx, tx
-        self._ac_log(f"gains retenus : éléments {g} (le plus haut à {AUTOCAL_ELEM_TOL_DB:g} dB du meilleur contraste "
-                     f"{best_c:.1f} dB), RX {rx} dB, TX {tx} dB")
-        self._ac_phase("réglage final RX/TX")
-        self._ac_mark(0, False, AUTOCAL_SWEEPS)
-        self._apply_gains()
-        self._settle_gain(2)
-        gains_txt = (f"éléments {g} (contraste {contrast:.1f} dB ; "
-                     + ", ".join(f"{t[0]}: {t[1]:.1f}" for t in trials) + f"), RX {s['rx_gain']} dB, TX {s['tx_gain']} dB")
+        if mti:
+            gains_txt = f"MTI : gains inchangés (éléments {s['elem_gain']}, RX {s['rx_gain']} dB, TX {s['tx_gain']} dB)"
+            self._ac_log(gains_txt)
+        else:
+            best_c = max(t[1] for t in trials)
+            g, contrast, rx, tx, _ = next(t for t in trials if t[1] >= best_c - AUTOCAL_ELEM_TOL_DB)
+            if s["elem_gain"] != g:
+                s["elem_gain"] = g
+                self._build_grid()
+            s["rx_gain"], s["tx_gain"] = rx, tx
+            self._ac_log(f"gains retenus : éléments {g} (le plus haut à {AUTOCAL_ELEM_TOL_DB:g} dB du meilleur contraste "
+                         f"{best_c:.1f} dB), RX {rx} dB, TX {tx} dB")
+            self._ac_phase("réglage final RX/TX")
+            self._ac_mark(0, False, AUTOCAL_SWEEPS)
+            self._apply_gains()
+            self._settle_gain(2)
+            gains_txt = (f"éléments {g} (contraste {contrast:.1f} dB ; "
+                         + ", ".join(f"{t[0]}: {t[1]:.1f}" for t in trials) + f"), RX {s['rx_gain']} dB, TX {s['tx_gain']} dB")
         # 2. a few sweeps of the scene, as the scan sees it
         sweeps = []
         for k in range(AUTOCAL_SWEEPS):
@@ -2004,7 +2026,7 @@ class Scanner(threading.Thread):
         if s.get("mti"):
             each, mag, mti_q = mti_reads(it["raw"], r, grid, float(s.get("mti_notch", 0.5)))
         bgs: BgState = it["bg"]
-        use_bg = bgs.arr is not None and not bgs.recording and not s.get("mti")
+        use_bg = bgs.arr is not None and not bgs.recording and bgs.mti == bool(s.get("mti"))
         recorded = False
         if it["rec"] and bgs.recording and bgs.arr is not None:
             bgs.arr[i], bgs.done[i] = mag, True
@@ -2013,10 +2035,7 @@ class Scanner(threading.Thread):
                 recorded = True
             use_bg = False
         if use_bg:
-            # power subtraction, plus the background's median level: without that floor most
-            # bins are 0 and the CFAR, whose noise estimate is then ~0, fires everywhere
-            p_bg = bgs.arr[i] ** 2
-            power = np.maximum(mag**2 - p_bg, 0.0) + float(np.median(p_bg))
+            power = apply_bg(mag**2, bgs.arr[i], s)
         else:
             power = mag**2
         guard, ref, n_smooth = self._cfar_bins(s, grid.n_samples)
