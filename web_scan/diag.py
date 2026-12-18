@@ -262,7 +262,7 @@ class Watchdog(threading.Thread):
         self.ap = w.get("ap")
         log("WIFI", f"wlan0 {w.get('state')}, SSID {w.get('ssid')}, AP {w.get('ap')}, {w.get('dbm')} dBm, {w.get('rate')}")
         ps = _run(["iw", "dev", "wlan0", "get", "power_save"]) or _run(["/sbin/iw", "dev", "wlan0", "get", "power_save"])
-        if ps:
+        if ps and w.get("state") == "up":  # power saving only matters if the Wi-Fi carries the link
             on = "on" in ps.lower()
             log("WIFI", "économie d'énergie Wi-Fi ACTIVÉE : latence en dents de scie possible" if on
                 else "économie d'énergie Wi-Fi désactivée")
@@ -311,9 +311,12 @@ class Watchdog(threading.Thread):
                         hint = " (Wi-Fi du Pi)"
                     log("RESEAU", f"interface {name} : {a} -> {b}{hint}")
             self.ifaces = ifs
+        # wlan0 down is only an alarm when no Ethernet cable reaches the Pi (eth0 = cable to the PC)
         w_state = ifs.get("wlan0")
-        self.p_wifi_down.set(w_state is not None and w_state != "up",
-                             f"wlan0 {w_state} : le Mac ne peut plus joindre le Pi (page figée, ssh coupé)", "wlan0 de nouveau up")
+        cable = ifs.get("eth0") == "up"
+        self.p_wifi_down.set(w_state is not None and w_state != "up" and not cable,
+                             f"wlan0 {w_state} et pas de câble sur eth0 : plus aucun PC ne peut joindre le Pi "
+                             "(page figée, ssh coupé)", "Pi de nouveau joignable (wlan0 ou eth0 up)")
         if k % 2 == 0:
             usb = adi_usb()
             if usb != self.usb:
