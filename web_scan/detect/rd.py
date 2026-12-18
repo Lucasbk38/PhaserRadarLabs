@@ -29,6 +29,7 @@ class RDParams:
     leak_lp_hz: float = 15e3  # low-pass to isolate the leakage for the sync
     mti: str = "mean"       # "mean": subtract the mean over ramps (removes everything static); "none"
     notch_bins: int = 1     # Doppler bins on each side of 0 also discarded after the FFT (slow clutter)
+    use_down: bool = True   # down ramps too (mirrored, phase-aligned): 2 kHz ramp rate, +3 dB
 
 
 def baseband(x: np.ndarray, p: RDParams, i0: int = 0) -> np.ndarray:
@@ -62,19 +63,41 @@ def range_doppler(y: np.ndarray, p: RDParams, start: int) -> tuple[np.ndarray, n
     half = per // 2
     guard = 6  # samples skipped at each end of a ramp (turnaround transient, filter settling)
     L = half - 2 * guard
-    starts = np.arange(start, len(y) - half, per)
-    ramps = np.stack([y[s + guard:s + guard + L] for s in starts])  # (n_ramps, L)
     w_r = np.hanning(L)
-    R = np.fft.fft(ramps * w_r, p.nfft_r, axis=1)  # range: positive frequencies = targets
+    f_r = np.fft.fftfreq(p.nfft_r, 1 / p.fs)
+    if p.use_down:
+        # every half ramp from the first up ramp: up, down, up, down... (the capture may start in a down ramp)
+        first = start - half if start >= half else start
+        starts = np.arange(first, len(y) - half + 1, half)
+        is_up = ((starts - start) // half) % 2 == 0
+        segs = np.stack([y[s + guard:s + guard + L] if up else y[s + guard:s + guard + L][::-1]
+                         for s, up in zip(starts, is_up)])
+        # a down ramp read backwards in time is an up ramp: same tone +fb, same phase up to 1 sample
+        R = np.fft.fft(segs * w_r, p.nfft_r, axis=1)
+        R[~is_up] *= np.exp(-2j * np.pi * f_r / p.fs)[None, :]
+        # fine sync: a start error of d samples turns the up ramps by +2 pi f d / fs and the reversed down ramps by
+        # -2 pi f d / fs. The leakage (static, strongest close echo) gives d to a fraction of a sample.
+        lo = np.flatnonzero((f_r > 500) & (f_r < p.leak_lp_hz))
+        if len(lo) and is_up.any() and (~is_up).any():
+            kl = lo[np.argmax(np.abs(R[:, lo]).mean(0))]
+            dphi = np.angle(np.sum(R[~is_up, kl]) * np.conj(np.sum(R[is_up, kl])))
+            d = -dphi * p.fs / (4 * np.pi * f_r[kl])
+            R[is_up] *= np.exp(-2j * np.pi * f_r * d / p.fs)[None, :]
+            R[~is_up] *= np.exp(2j * np.pi * f_r * d / p.fs)[None, :]
+        ramp_dt = p.ramp_s
+    else:
+        starts = np.arange(start, len(y) - half, per)
+        ramps = np.stack([y[s + guard:s + guard + L] for s in starts])  # (n_ramps, L)
+        R = np.fft.fft(ramps * w_r, p.nfft_r, axis=1)  # range: positive frequencies = targets
+        ramp_dt = 2 * p.ramp_s
     if p.mti == "mean":
         R = R - R.mean(0, keepdims=True)
     nr = R.shape[0]
     w_d = np.hanning(nr)[:, None]
     D = np.fft.fftshift(np.fft.fft(R * w_d, p.nfft_d, axis=0), axes=0)
     P = np.abs(D) ** 2 / (np.sum(w_r) ** 2 * np.sum(w_d) ** 2)
-    f_r = np.fft.fftfreq(p.nfft_r, 1 / p.fs)
     ranges = f_r * 3e8 / (2 * p.slope) - p.range_offset
-    fd = np.fft.fftshift(np.fft.fftfreq(p.nfft_d, 2 * p.ramp_s))
+    fd = np.fft.fftshift(np.fft.fftfreq(p.nfft_d, ramp_dt))
     if p.notch_bins > 0 and p.mti != "none":
         z = np.argmin(np.abs(fd))
         P[max(0, z - p.notch_bins):z + p.notch_bins + 1] = 0.0
