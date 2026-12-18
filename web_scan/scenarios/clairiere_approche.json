@@ -1,0 +1,24 @@
+{
+ "name": "clairière : drone qui s'éloigne dans l'axe de 10 à 110 m puis revient",
+ "duration_s": 60,
+ "seed": 1,
+ "radar_height_m": 1.5,
+ "radar": {
+  "snr_ref_db": 35,
+  "horn": {"hpbw_az_deg": 40, "hpbw_el_deg": 40},
+  "tilt_el_deg": 5,
+  "leak_dbfs_30": -16,
+  "leak_range_m": 0.8
+ },
+ "ground": {"r_min": 2, "r_max": 130, "az": [-45, 45], "gamma_db": -15, "density_per_m2": 0.3, "jitter_deg": 5},
+ "lines": [
+  {"kind": "lisiere", "r": 95, "depth": 10, "az": [-45, 45], "height": 15, "per_m": 4, "rcs_per_m": 0.5, "jitter_deg": 40}
+ ],
+ "points": [
+  {"kind": "piquet", "r": 22, "az": -12, "alt": 1.0, "rcs": 0.3}
+ ],
+ "movers": [
+  {"name": "drone", "kind": "drone", "rcs": 0.02, "rcs_tau_s": 0.2,
+   "path": [[0, 10, 3, 10], [30, 110, -3, 15], [60, 10, 3, 10]]}
+ ]
+}
