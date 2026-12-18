@@ -137,7 +137,7 @@
    "auto_gain": true,
    "avg_reads": 1,
    "bw_mhz": 100,
-   "cfar_bias": 10,
+   "cfar_bias": 7,
    "cfar_guard": 26,
    "cfar_ref": 45,
    "cfar_smallest": false,
@@ -158,17 +158,19 @@
    "max_range": 100,
    "min_range": 3,
    "range_corr": 0.7,
-   "n_samples": 16384,
+   "n_samples": 65536,
    "rx_gain": 36,
    "scan_mode": "full",
    "scan_start": -24,
-   "scan_step": 4,
+   "scan_step": 8,
    "scan_stop": 24,
    "settle_reads": 1,
    "stare": false,
    "stare_angle": 0,
    "taper": "Uniforme",
-   "tx_gain": 0
+   "tx_gain": 0,
+   "mti": true,
+   "mti_notch": 0.1
   }
  },
  "default": "drone"

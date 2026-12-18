@@ -2344,6 +2344,8 @@ def main() -> None:
 
     ap = argparse.ArgumentParser(description="Web radar lidar (Phaser + Pluto)")
     ap.add_argument("--sim", action="store_true", help="no hardware: simulated targets")
+    ap.add_argument("--scene", default=None,
+                    help="no hardware: realistic simulator on this scenario (web_scan/scenarios/*.json), real time")
     ap.add_argument("--sim-stale", action="store_true", help="with --sim: the first buffer after a beam change is stale")
     ap.add_argument("--steer", choices=["ram-seq", "ram-static", "spi"], default="ram-seq")
     ap.add_argument("--port", type=int, default=8080)
@@ -2360,7 +2362,16 @@ def main() -> None:
 
     hub = Hub()
     fallback = None
-    if args.sim:
+    if args.scene:  # realistic simulator (web_scan/simu), in real time: the page shows what the bench measures
+        from simu.radar import SimClock, make_radar as make_scene_radar
+        from simu.scene import Scene
+
+        args.sim = True
+        sc_path = Path(args.scene) if Path(args.scene).exists() else Path(__file__).resolve().parent / args.scene
+        radar = make_scene_radar(Scene.load(sc_path), SimClock(), realtime=True)
+        steer: Any = SpiSteer(radar.phaser)
+        steer.name = "scene"
+    elif args.sim:
         from sim import make_sim_radar  # web_scan/sim.py
 
         radar = make_sim_radar(stale=args.sim_stale)
