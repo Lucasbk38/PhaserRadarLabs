@@ -86,6 +86,7 @@ TAPERS = {
 DEFAULTS: dict[str, Any] = {
     "scan_start": -60.0, "scan_stop": 60.0, "scan_step": 2.0,
     "max_range": 6.0, "min_range": 0.8,   # below ~0.9 m: near field and TX -> RX leakage (0.55-0.7 m)
+    "range_corr": 0.0,   # m subtracted from every range on top of core.cable_length (horn 2026-12-18: ~0.7)
     "settle_reads": 1, "taper": "Blackman", "bw_mhz": 500.0,
     "cfar_bias": 12.0, "cfar_guard": 26, "cfar_ref": 33, "cfar_smallest": False,  # outdoor trial 2026-12-12
     "paused": False, "show_all": False,
@@ -125,7 +126,8 @@ AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
 CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.json, outside the rsync'd web_scan/
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
-GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples"}
+GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples",
+             "range_corr"}
 CYCLE_KEYS = {"scan_mode", "coarse_step", "aim_width", "aim_persist", "fin_balayage"}  # restart the scan cycle (no new grid)
 SETTLE_BAND_M = (0.4, 1.5)  # settle test: the TX -> RX leakage is searched in this range window
 SETTLE_GAP_DB = 6.0         # settle test: beams A and B must differ by more than this to conclude
@@ -283,7 +285,7 @@ class Hub:
     def publish(self, event: str, data: dict) -> None:
         msg = f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
         with self.lock:
-            if event in ("config", "status", "cibles"):
+            if event in ("config", "status", "cibles", "acprog"):
                 self.last[event] = msg
             if event == "config":
                 self.steps.clear()
@@ -313,6 +315,8 @@ class Hub:
                 q.put_nowait(self.steps[k])
             if "cibles" in self.last:  # end-of-sweep targets: after the steps, the page draws them over the angles
                 q.put_nowait(self.last["cibles"])
+            if "acprog" in self.last:  # autocal progress / last autocal log
+                q.put_nowait(self.last["acprog"])
             self.clients.append(q)
             self.info[id(q)] = {"ip": ip, "t0": time.monotonic(), "dropped": 0}
         return q
@@ -380,6 +384,11 @@ AUTOCAL_TOL_A = 20.0                    # known points: default angle tolerance 
 AUTOCAL_MISS = 1000                     # known points: one missed point weighs more than any number of false objects
 AUTOCAL_MAX_POINTS = 20
 AUTOCAL_TOP_MARGIN_DB = 3.0             # known points: run open at the top -> its start + this
+AC_T_READ0 = 0.015                      # progress: first guess of one rx() (s), replaced by the measured mean
+AC_SETTLE_SWEEPS0 = 2.0                 # progress: first guess of the gain-settling sweeps per gain trial
+AC_COMPUTE0 = 1.0                       # progress: first guess of the bias / smoothing search (s)
+AC_PUB_S = 0.5                          # progress: at most one "acprog" event per this many seconds
+AC_BIAS_SHOW = (3, 6, 9, 12, 15, 20, 25, 30, 40)  # debug log: biases shown in the objects-vs-bias curves
 OBJ_CELL_M = 0.3                        # objects: detections grouped on a 0.3 m x 1 angle grid
 
 
@@ -739,6 +748,35 @@ def match_points(det: np.ndarray, wins: np.ndarray) -> tuple[np.ndarray, int]:
     return found, false
 
 
+def point_diag(cm: np.ndarray, wins: np.ndarray, j: int, w2: np.ndarray, cell_r: np.ndarray,
+               angles: np.ndarray, biases: np.ndarray) -> str:
+    """Why known point j is (not) found on one sweep, for the autocal log: its best peak in its window,
+    the group that peak belongs to just under its level (match_points wants half the group inside the
+    windows), the highest bias at which it counts, and a stronger peak within twice the tolerance."""
+    w = wins[j]
+    zone = np.where(w, cm, 0.0)
+    v = float(zone.max())
+    if v <= 0:
+        txt = "aucun pic dans la zone"
+    else:
+        ai, ci = np.unravel_index(int(np.argmax(zone)), zone.shape)
+        txt = f"pic dans la zone {10 * np.log10(v):.1f} dB à {cell_r[ci]:.2f} m {float(angles[ai]):+g}°"
+        lab2, _ = label_objects(cm > v * 10 ** (-0.05))  # 0.5 dB under the peak: the group it sits in
+        g = lab2[ai, ci]
+        size = int(np.count_nonzero(lab2 == g))
+        inside = int(np.count_nonzero((lab2 == g) & wins.any(axis=0)))
+        txt += (f" ; juste sous ce niveau son groupe fait {size} case(s) dont {inside} dans les zones"
+                + (" (compté)" if inside * 2 >= size else " (pas compté : il en faut la moitié)"))
+    ok = [float(b) for b in biases if match_points(cm > 10 ** (b / 10), wins)[0][j]]
+    txt += f" ; compté de {min(ok):g} à {max(ok):g} dB de biais" if ok else " ; compté à aucun biais"
+    near = np.where(w2 & ~w, cm, 0.0)
+    vn = float(near.max())
+    if vn > v:
+        ai, ci = np.unravel_index(int(np.argmax(near)), near.shape)
+        txt += f" ; plus fort hors zone (à 2× la tolérance) : {10 * np.log10(vn):.1f} dB à {cell_r[ci]:.2f} m {float(angles[ai]):+g}°"
+    return txt
+
+
 def point_errors(cell_max: np.ndarray, wins: np.ndarray, biases: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """For each CFAR bias, one sweep: error = missed points * AUTOCAL_MISS + false objects,
     and the found mask (biases x points)."""
@@ -832,6 +870,8 @@ class Scanner(threading.Thread):
         self.lock = threading.Lock()
         self.stop_flag = threading.Event()
         self.msg = "démarrage"
+        self.ac: dict[str, Any] | None = None  # autocal in progress: progress / debug log (SSE "acprog")
+        self.sg_sweeps = 0  # sweeps taken by the last _settle_gain
         self.active_steer = steer
         self.loaded = -1  # beam index currently in the ADAR1000s (-1: unknown)
         self.t_steer = 0.0  # ms taken by the last beam change (reported with the step it points for)
@@ -923,7 +963,7 @@ class Scanner(threading.Thread):
                     return f"configuration inconnue : {name}"
                 # configurations saved before n_samples / scan_mode / coarse_step / aim_* / fin_balayage + fb_* existed: defaults
                 err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step", "aim_width",
-                                                               "aim_persist") + FB_KEYS},
+                                                               "aim_persist", "range_corr") + FB_KEYS},
                                    **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}})
                 if err:
                     return err
@@ -976,6 +1016,8 @@ class Scanner(threading.Thread):
                 return f"valeur invalide pour {k} : {v!r}"
         if "bw_mhz" in clean and not 100 <= clean["bw_mhz"] <= 500:
             return "bande hors de 100..500 MHz"
+        if "range_corr" in clean and not -3 <= clean["range_corr"] <= 5:
+            return "correction de distance hors de -3..5 m"
         if "scan_step" in clean and clean["scan_step"] <= 0:
             return "pas nul"
         if "n_samples" in clean and clean["n_samples"] not in N_SAMPLES_CHOICES:
@@ -1084,6 +1126,7 @@ class Scanner(threading.Thread):
         peak reads too low, hence the loop. Returns the last peak."""
         peak = 0.0
         for it in range(max_iter):
+            self.sg_sweeps = it + 1
             _, peak = self._capture_sweep(1)
             if AUTO_WINDOW_DBFS[1] <= peak <= AUTO_WINDOW_DBFS[0] and it > 0:
                 break
@@ -1188,6 +1231,7 @@ class Scanner(threading.Thread):
     def _build_grid(self) -> None:
         s, r = self.settings, self.radar
         self._bump_gen()  # drop the in-flight captures of the old grid at once
+        r.range_corr = float(s["range_corr"])
         if abs(r.bw / 1e6 - s["bw_mhz"]) > 1e-6:
             r.set_bw(s["bw_mhz"] * 1e6)
         n_samples = int(s["n_samples"])
@@ -1276,6 +1320,10 @@ class Scanner(threading.Thread):
                 self._run_autocal(*autocal)
             except Exception as e:  # noqa: BLE001  keep the radar running
                 self._status(f"calibration auto en échec : {e!r}")
+                self._ac_end(False, f"ERREUR : {e!r}")
+            finally:
+                if self.ac is not None and self.ac["running"]:
+                    self._ac_end(False, "arrêtée sans résultat")
         if settle:
             self._at("test de fraîcheur")
             try:
@@ -1301,12 +1349,20 @@ class Scanner(threading.Thread):
         out = np.empty((n, r.n_samples))
         adc = -200.0
         bgs = self.bgs
+        ac = self.ac
+        nr = int(self.settings["settle_reads"]) + reads
         for i in range(n):
+            t = time.monotonic()
             self._goto(i, seq=True)
             for _ in range(int(self.settings["settle_reads"])):
                 r.sdr.rx()
             mag, a = capture_mag(r, reads)
             adc = max(adc, a)
+            if ac is not None and ac["running"]:
+                ac["cap_s"] += time.monotonic() - t
+                ac["cap_reads"] += nr
+                ac["done_reads"] += nr
+                self._ac_pub()
             if bgs.arr is not None and not bgs.recording:
                 p_bg = bgs.arr[i] ** 2
                 out[i] = np.maximum(mag**2 - p_bg, 0.0) + float(np.median(p_bg))
@@ -1316,6 +1372,87 @@ class Scanner(threading.Thread):
         self.sweep_t0 = time.monotonic()
         return out, adc
 
+    # ------------------------------------------------ autocal progress / debug log (SSE "acprog")
+    def _ac_begin(self, lo: int, hi: int, pts: tuple | None) -> None:
+        s = self.settings
+        self.ac = {"running": True, "ok": None, "t0": time.monotonic(), "phase": "démarrage", "log": [],
+                   "cap_s": 0.0, "cap_reads": 0, "done_reads": 0, "target_reads": 0, "sg": [],
+                   "compute_s": AC_COMPUTE0, "t_pub": 0.0}
+        n = len(self.angles)
+        a0, a1 = (float(self.angles[0]), float(self.angles[-1])) if n else (0.0, 0.0)
+        what = (f"{len(pts[0])} point(s) connu(s) ±{pts[1]:g} m ±{pts[2]:g}°" if pts is not None
+                else f"viser {lo} à {hi} objets")
+        self._ac_log(f"début : {what} ; {n} angles ({a0:+g}…{a1:+g}°), {int(s['settle_reads'])} lecture(s) jetée(s) "
+                     f"+ {int(s['avg_reads'])} moyennée(s) par angle, tampon {self.radar.n_samples}")
+        self._ac_log(f"avant : éléments {s['elem_gain']}, RX {s['rx_gain']} dB, TX {s['tx_gain']} dB, "
+                     f"biais {s['cfar_bias']:g} dB, lissage {s['cfar_smooth']}, fond {'oui' if self.bgs.arr is not None else 'non'}")
+        self._ac_mark(len(AUTOCAL_ELEM), False, AUTOCAL_SWEEPS)
+
+    def _ac_mark(self, trials: int, mid_trial: bool, sweeps: int, final_settle: bool = True) -> None:
+        """Re-estimate the rx() reads still to do. trials: gain trials not finished (mid_trial: the
+        first of them has already settled its gains, only its measuring sweep is left)."""
+        ac = self.ac
+        if ac is None:
+            return
+        n, st = len(self.angles), int(self.settings["settle_reads"])
+        r1, ra = n * (st + 1), n * (st + int(self.settings["avg_reads"]))
+        sg = float(np.mean(ac["sg"])) if ac["sg"] else AC_SETTLE_SWEEPS0
+        rem = trials * (sg * r1 + ra) - (sg * r1 if mid_trial and trials else 0)
+        rem += (min(sg, 2.0) * r1 if final_settle else 0) + sweeps * ra
+        ac["target_reads"] = ac["done_reads"] + rem
+        self._ac_pub(True)
+
+    def _ac_eta(self) -> float:
+        ac = self.ac
+        assert ac is not None
+        t_read = ac["cap_s"] / ac["cap_reads"] if ac["cap_reads"] else AC_T_READ0
+        return max(ac["target_reads"] - ac["done_reads"], 0) * t_read + ac["compute_s"]
+
+    def _ac_pub(self, force: bool = False) -> None:
+        ac = self.ac
+        if ac is None:
+            return
+        now = time.monotonic()
+        if not force and now - ac["t_pub"] < AC_PUB_S:
+            return
+        ac["t_pub"] = now
+        el = now - ac["t0"]
+        eta = self._ac_eta() if ac["running"] else 0.0
+        self.hub.publish("acprog", {"running": ac["running"], "ok": ac["ok"], "phase": ac["phase"],
+                                    "elapsed": round(el, 1), "eta": round(eta, 1),
+                                    "frac": round(el / (el + eta), 3) if el + eta > 0 else 1.0, "log": ac["log"]})
+
+    def _ac_log(self, line: str) -> None:
+        ac = self.ac
+        if ac is None:
+            return
+        ac["log"].append(f"{time.monotonic() - ac['t0']:5.1f} s  {line}")
+        print("autocal |", line, flush=True)
+        self._ac_pub(True)
+
+    def _ac_phase(self, text: str) -> None:
+        if self.ac is not None:
+            self.ac["phase"] = text
+        self._status(f"calibration auto : {text}")
+        self._ac_pub(True)
+
+    def _ac_end(self, ok: bool, line: str) -> None:
+        ac = self.ac
+        if ac is None or not ac["running"]:
+            return
+        ac["running"], ac["ok"] = False, ok
+        ac["phase"] = "terminée" if ok else "en échec"
+        self._ac_log(line)
+
+    @staticmethod
+    def _ac_curve(values: Any) -> str:
+        """'3:41 6:20 …' for the biases of AC_BIAS_SHOW (values: one per AUTOCAL_BIAS)."""
+        out = []
+        for b in AC_BIAS_SHOW:
+            k = int(np.argmin(np.abs(AUTOCAL_BIAS - b)))
+            out.append(f"{b}:{values[k]}")
+        return " ".join(out)
+
     def _run_autocal(self, lo: int, hi: int, pts: tuple | None = None) -> None:
         """Gain, then CFAR bias and smoothing so that every sweep shows lo..hi objects, or, with
         known points (pts = ([(r, angle)], tol_r, tol_a)), so that every point is seen on every
@@ -1323,6 +1460,7 @@ class Scanner(threading.Thread):
         s = self.settings
         t0 = time.monotonic()
         before = {k: s[k] for k in ("elem_gain", "rx_gain", "tx_gain", "cfar_bias", "cfar_smooth")}
+        self._ac_begin(lo, hi, pts)
         self._drain()  # synchronous: nothing from the pipeline may still be in flight
         if s["stare"]:
             s["stare"] = False
@@ -1340,27 +1478,38 @@ class Scanner(threading.Thread):
             empty = [k + 1 for k, w in enumerate(wins) if not w.any()]
             if empty:
                 self._status(f"calibration sur points : point(s) {empty} hors de la grille angle × distance")
+                self._ac_end(False, f"point(s) {empty} hors de la grille angle × distance : rien changé")
                 return
         # 1. hardware gains. For each ADAR1000 code: RX/TX so the ADC peak sits near
         #    AUTO_TARGET_DBFS, then the contrast of the best cells over the CFAR noise. The
         #    highest code within AUTOCAL_ELEM_TOL_DB of the best contrast wins (more gain early
         #    in the chain = lower noise figure; ties go to it).
         trials = []
-        for g in AUTOCAL_ELEM:
-            self._status(f"calibration auto : gain éléments {g}")
+        for ti, g in enumerate(AUTOCAL_ELEM):
+            self._ac_phase(f"gain éléments {g} ({ti + 1}/{len(AUTOCAL_ELEM)}) : réglage RX/TX")
+            self._ac_mark(len(AUTOCAL_ELEM) - ti, False, AUTOCAL_SWEEPS)
             if s["elem_gain"] != g:
                 s["elem_gain"] = g
                 self._build_grid()
             s["tx_gain"] = GAIN_LIMITS["tx_gain"][1]  # start from full TX: lowered only if RX can't absorb it
             self._apply_gains()
             peak = self._settle_gain()
+            assert self.ac is not None
+            self.ac["sg"].append(self.sg_sweeps)
+            self._ac_phase(f"gain éléments {g} ({ti + 1}/{len(AUTOCAL_ELEM)}) : mesure du contraste")
+            self._ac_mark(len(AUTOCAL_ELEM) - ti, True, AUTOCAL_SWEEPS)
             p, _ = self._capture_sweep(int(s["avg_reads"]))
             ratio = cell_ratios(p, bins, cells, n_cells, 0, guard, ref, bool(s["cfar_smallest"]))
             if wins is not None and len(wins):  # the weakest known point decides
-                contrast = float(min(10 * np.log10(max(float(ratio[w].max()), 1e-12)) for w in wins))
+                per = [10 * np.log10(max(float(ratio[w].max()), 1e-12)) for w in wins]
+                contrast = float(min(per))
+                detail = "par point " + ", ".join(f"{k + 1}: {c:.1f}" for k, c in enumerate(per))
             else:
                 top = np.sort(ratio.ravel())[-AUTOCAL_TOP_CELLS:]
                 contrast = float(10 * np.log10(np.mean(np.maximum(top, 1e-12))))
+                detail = f"{AUTOCAL_TOP_CELLS} meilleures cases"
+            self._ac_log(f"éléments {g} : {self.sg_sweeps} balayage(s) de réglage, crête ADC {peak:.1f} dBFS, "
+                         f"RX {s['rx_gain']} dB, TX {s['tx_gain']} dB -> contraste {contrast:.1f} dB ({detail})")
             trials.append((g, contrast, int(s["rx_gain"]), int(s["tx_gain"]), peak))
             print("autocal gains", {"elem": g, "contrast_db": round(contrast, 1), "rx": s["rx_gain"],
                                     "tx": s["tx_gain"], "adc_dbfs": round(peak, 1)}, flush=True)
@@ -1370,6 +1519,10 @@ class Scanner(threading.Thread):
             s["elem_gain"] = g
             self._build_grid()
         s["rx_gain"], s["tx_gain"] = rx, tx
+        self._ac_log(f"gains retenus : éléments {g} (le plus haut à {AUTOCAL_ELEM_TOL_DB:g} dB du meilleur contraste "
+                     f"{best_c:.1f} dB), RX {rx} dB, TX {tx} dB")
+        self._ac_phase("réglage final RX/TX")
+        self._ac_mark(0, False, AUTOCAL_SWEEPS)
         self._apply_gains()
         self._settle_gain(2)
         gains_txt = (f"éléments {g} (contraste {contrast:.1f} dB ; "
@@ -1377,21 +1530,28 @@ class Scanner(threading.Thread):
         # 2. a few sweeps of the scene, as the scan sees it
         sweeps = []
         for k in range(AUTOCAL_SWEEPS):
-            self._status(f"calibration auto : balayage {k + 1}/{AUTOCAL_SWEEPS}")
-            sweeps.append(self._capture_sweep(int(s["avg_reads"]))[0])
+            self._ac_phase(f"balayage {k + 1}/{AUTOCAL_SWEEPS}")
+            self._ac_mark(0, False, AUTOCAL_SWEEPS - k, final_settle=False)
+            t_sw = time.monotonic()
+            p, adc = self._capture_sweep(int(s["avg_reads"]))
+            sweeps.append(p)
+            self._ac_log(f"balayage {k + 1}/{AUTOCAL_SWEEPS} : {time.monotonic() - t_sw:.1f} s, crête ADC {adc:.1f} dBFS")
         # 3. objects vs bias for each smoothing; keep the widest valid bias run
-        self._status("calibration auto : calcul")
+        self._ac_phase("calcul du biais et du lissage")
+        self._ac_mark(0, False, 0, final_settle=False)
+        t_calc = time.monotonic()
         best = None
         for sm in AUTOCAL_SMOOTH:
             cms = [cell_ratios(p, bins, cells, n_cells, int(round(sm * scale)), guard, ref, bool(s["cfar_smallest"]))
                    for p in sweeps]
             counts = np.array([[count_objects(cm > 10 ** (b / 10)) for b in AUTOCAL_BIAS] for cm in cms])
-            extra = None
+            extra, miss_tot = None, None
             if wins is None:
                 bias, width, err = choose_bias(counts, AUTOCAL_BIAS, lo, hi)
             else:
                 pe = [point_errors(cm, wins, AUTOCAL_BIAS) for cm in cms]
                 errs = np.array([e for e, _ in pe])
+                miss_tot = (len(wins) * len(cms) - np.array([f.sum(axis=1) for _, f in pe]).sum(axis=0)).tolist()
                 # misses add up over the sweeps (seen 2/3 beats seen 0/3), false objects: worst sweep
                 miss = np.array([len(wins) - f.sum(axis=1) for _, f in pe])
                 agg = miss.sum(axis=0) * AUTOCAL_MISS + (errs - miss * AUTOCAL_MISS).max(axis=0)
@@ -1406,10 +1566,19 @@ class Scanner(threading.Thread):
             cand = (err, -width, sm, bias, counts[:, k].tolist(), extra)
             print("autocal", {"smooth": sm, "bias": bias, "width_db": width, "err": err,
                               "objects": counts[:, k].tolist()}, flush=True)
+            line = (f"lissage {sm} : biais {bias:g} dB, plage valable {width:g} dB, erreur {err:g}, "
+                    f"objets par balayage {counts[:, k].tolist()} ; objets (pire balayage) selon le biais : "
+                    + self._ac_curve(counts.max(axis=0).tolist()))
+            if miss_tot is not None:
+                line += " ; points manqués (total des balayages) selon le biais : " + self._ac_curve(miss_tot)
+            self._ac_log(line)
             if best is None or cand[:3] < best[:3]:
                 best = cand
         assert best is not None
         err, neg_w, sm, bias, objs, extra = best
+        if self.ac is not None:
+            self._ac_log(f"choix : lissage {sm}, biais {bias:g} dB (erreur la plus faible, puis plage la plus large) ; "
+                         f"calcul {time.monotonic() - t_calc:.1f} s")
         if pts is not None and extra is not None and wins is not None and len(wins) \
                 and not any(f.any() for f in extra[1]):
             # no known point seen at all: the bias would only fight clutter and end up deaf
@@ -1421,6 +1590,8 @@ class Scanner(threading.Thread):
             self.plan = None
             self.hub.publish("config", self._config())
             self._autocal_points_report(pts, wins, extra, bias, sm, -neg_w, gains_txt, t0, kept=True)
+            self._ac_end(False, f"aucun point vu sur aucun balayage : gains remis comme avant, CFAR inchangé "
+                                f"({time.monotonic() - t0:.0f} s)")
             return
         s["cfar_bias"], s["cfar_smooth"] = float(bias), int(sm)
         self.plan = None
@@ -1428,10 +1599,13 @@ class Scanner(threading.Thread):
         if wins is not None:
             assert pts is not None and extra is not None
             self._autocal_points_report(pts, wins, extra, bias, sm, -neg_w, gains_txt, t0)
+            self._ac_end(True, f"fin en {time.monotonic() - t0:.0f} s : {self.msg}")
             return
         verdict = "OK" if err == 0 else f"cible {lo}-{hi} pas atteinte partout"
         self._status(f"calibration auto {verdict} en {time.monotonic() - t0:.0f} s : {gains_txt} ; "
                      f"biais {bias:g} dB (plage valable {-neg_w:g} dB), lissage {sm}, objets par balayage {objs}")
+        self._ac_end(True, f"fin en {time.monotonic() - t0:.0f} s : {verdict} ; biais {bias:g} dB, lissage {sm}, "
+                           f"objets par balayage {objs}")
 
     def _autocal_points_report(self, pts: tuple, wins: np.ndarray, extra: tuple, bias: float, sm: int,
                                width: float, gains_txt: str, t0: float, kept: bool = False) -> None:
@@ -1466,6 +1640,11 @@ class Scanner(threading.Thread):
                     ai, ci = np.unravel_index(int(np.argmax(m)), m.shape)
                     txt += f", plus fort à proximité : {cell_r[ci]:.2f} m {float(self.angles[ai]):+g}° (élargir la tolérance ?)"
             parts.append(txt)
+            if self.ac is not None:  # why, sweep by sweep (debug log of the page)
+                w2 = point_windows(self.angles, cell_r, [(r, a)], 2 * tol_r, 2 * tol_a)[0]
+                for k, cm in enumerate(cms):
+                    self._ac_log(f"point {j + 1} ({r:g} m, {a:+g}°), balayage {k + 1} (lissage {sm}) : "
+                                 + point_diag(cm, wins, j, w2, cell_r, self.angles, AUTOCAL_BIAS))
         false = [int(e) % AUTOCAL_MISS for e in errs]
         missed = any(p["seen"] < p["n"] for p in out)
         verdict = "OK" if not missed and not any(false) else ("points manqués" if missed else "objets en trop")

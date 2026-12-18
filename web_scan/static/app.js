@@ -89,8 +89,8 @@ function resetData(c) {
   angles = c.angles || []; ranges = c.ranges || [];
   NA = angles.length; NR = ranges.length;
   maxRange = c.max_range || (NR ? ranges[NR - 1] : 5);
-  if (c.range_limit) {  // slider capped at 50 m (the sampling allows ~136 m at 100 MHz, the link budget far less)
-    const lim = Math.min(c.range_limit, 50);
+  if (c.range_limit) {  // slider capped at 125 m (the sampling allows ~136 m at 100 MHz, the link budget far less)
+    const lim = Math.min(c.range_limit, 125);
     $('sMaxR').max = lim; $('sMax').max = c.range_limit;
     $('sMaxLim').textContent = '(limite ' + c.range_limit + ' m)';
   }
@@ -171,6 +171,7 @@ function dispatch(type, d) {
   else if (type === 'cibles') onCibles(d);
   else if (type === 'settle_test') onSettleTest(d);
   else if (type === 'autocal') onAutocal(d);
+  else if (type === 'acprog') onAcProg(d);
   else if (type === 'status') {
     status = Object.assign(status, d); updatePause();
     // the auto gain moves rx_gain without a config event: follow it
@@ -269,7 +270,7 @@ function connect() {
     setConn('off', 'déconnecté, reconnexion...');
     if (es.readyState === 2) reconnectTimer = setTimeout(connect, 2000);  // CLOSED: retry by hand
   };
-  ['config', 'step', 'sweep', 'status', 'cibles', 'settle_test', 'autocal', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
+  ['config', 'step', 'sweep', 'status', 'cibles', 'settle_test', 'autocal', 'acprog', 'ping'].forEach((t) => es.addEventListener(t, (ev) => dispatch(t, parse(ev))));
   es.onmessage = (ev) => { const d = parse(ev); if (d && d.type) dispatch(d.type, d); };
 }
 
@@ -284,7 +285,7 @@ async function post(url, body) {
   } catch (e) { showMsg('Erreur réseau : ' + e, true); return { ok: false }; }
 }
 const MAP = [['sStart', 'scan_start'], ['sStop', 'scan_stop'], ['sStep', 'scan_step'], ['sMax', 'max_range'],
-             ['sMin', 'min_range'], ['sSettle', 'settle_reads'], ['bw', 'bw_mhz'],
+             ['sMin', 'min_range'], ['sCorr', 'range_corr'], ['sSettle', 'settle_reads'], ['bw', 'bw_mhz'],
              ['cBias', 'cfar_bias'], ['cGuard', 'cfar_guard'], ['cRef', 'cfar_ref'],
              ['gRx', 'rx_gain'], ['gTx', 'tx_gain'], ['gEl', 'elem_gain'], ['spStareAng', 'stare_angle'],
              ['cSmooth', 'cfar_smooth'], ['avgReads', 'avg_reads'],
@@ -476,6 +477,26 @@ function acInit() {
   try { for (const [id, k] of AC_KEYS) { const v = localStorage.getItem(k); if (v != null) $(id).value = v; } } catch (e) {}
   for (const [id] of AC_KEYS) $(id).addEventListener('input', acChanged);
 }
+// autocal progress + debug log (SSE "acprog", replayed to a page opened during or after a run)
+function fmtS(s) { s = Math.max(0, Math.round(s)); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; }
+function onAcProg(d) {
+  $('acProg').hidden = false;
+  const bar = $('acBar'), btn = $('btnAutocal');
+  bar.style.width = (100 * (d.running ? Math.min(0.99, d.frac || 0) : 1)).toFixed(1) + '%';
+  bar.className = d.running ? '' : (d.ok ? 'ok' : 'bad');
+  btn.disabled = !!d.running;
+  btn.textContent = d.running ? 'Calibration en cours...' : 'Calibration auto';
+  const ph = $('acPhase');
+  ph.textContent = d.running
+    ? d.phase + ' · ' + fmtS(d.elapsed) + ' écoulées · reste environ ' + fmtS(d.eta)
+    : 'calibration ' + d.phase + ' en ' + fmtS(d.elapsed);
+  ph.className = 'note' + (d.running ? '' : (d.ok ? ' on' : ' warn'));
+  const pre = $('acLog'), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+  pre.textContent = (d.log || []).join('\n');
+  if (atEnd) pre.scrollTop = pre.scrollHeight;
+  if (d.running && !onAcProg.opened) { $('acDet').open = true; onAcProg.opened = true; }
+  if (!d.running) onAcProg.opened = false;
+}
 function onAutocal(d) {
   // keep the result only if the field still holds the points it was asked for
   const cur = parsePoints($('acPoints').value);
@@ -542,7 +563,7 @@ function bindControls() {
   bindFb();
   $('btnApply').onclick = () => post('/api/settings', {
     scan_start: num('sStart'), scan_stop: num('sStop'), scan_step: num('sStep'),
-    max_range: num('sMax'), min_range: num('sMin'), settle_reads: Math.round(num('sSettle')) });
+    max_range: num('sMax'), min_range: num('sMin'), range_corr: num('sCorr'), settle_reads: Math.round(num('sSettle')) });
   $('sNSamples').onchange = () => post('/api/settings', { n_samples: Math.round(num('sNSamples')) });
   $('sScanMode').onchange = () => {
     settings.scan_mode = $('sScanMode').value; updateCoarseEnabled(); requestRedraw();
@@ -584,12 +605,12 @@ function bindControls() {
   $('cSmall').onchange = () => post('/api/settings', { cfar_smallest: $('cSmall').checked });
   $('btnAutocal').onclick = () => {
     const txt = $('acPoints').value.trim();
-    if (!txt) { showMsg('calibration auto en cours (environ 25 s)...'); post('/api/autocal', {}); return; }
+    if (!txt) { showMsg('calibration auto lancée : progression et journal sous le bouton'); post('/api/autocal', {}); return; }
     const { pts, err } = parsePoints(txt);
     if (err) { showMsg(err, true); return; }
     if (!pts.length) { showMsg('aucun point valide dans « Points connus »', true); return; }
     acRes = null; acPostedKey = acKey(pts); requestRedraw();
-    showMsg('calibration sur ' + pts.length + ' point' + (pts.length > 1 ? 's' : '') + ' en cours (environ 30 s)...');
+    showMsg('calibration sur ' + pts.length + ' point' + (pts.length > 1 ? 's' : '') + ' lancée : progression et journal sous le bouton');
     post('/api/autocal', { points: pts, tol_r: acTol('acTolR'), tol_a: acTol('acTolA') });
   };
   acInit();

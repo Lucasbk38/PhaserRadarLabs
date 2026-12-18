@@ -73,6 +73,7 @@ class Radar:
     ramp_time_s: float   # what the ADF4159 really programmed
     bw: float            # current chirp bandwidth
     n_samples: int = fft_size  # samples per RX buffer (= FFT size); 4096, 8192 or 16384 in the web scan
+    range_corr: float = 0.0    # extra apparent range (m) on top of the cable, e.g. the horn's own cable and feed
 
     @property
     def slope(self) -> float:
@@ -80,7 +81,7 @@ class Radar:
 
     @property
     def range_offset(self) -> float:
-        return cable_length / (2 * cable_vf)
+        return cable_length / (2 * cable_vf) + self.range_corr
 
     def to_range(self, freq: Any) -> Any:
         """Beat frequency (Hz, up-ramp side) to target range (m)."""

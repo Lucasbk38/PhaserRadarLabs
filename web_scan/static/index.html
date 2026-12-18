@@ -37,15 +37,21 @@
       <label>Lectures jet&eacute;es<input type="number" id="sSettle" step="1" min="0"></label>
       <label>Port&eacute;e max (m)<input type="number" id="sMax" step="0.5" min="0.5"></label>
       <label>Port&eacute;e min (m)<input type="number" id="sMin" step="0.1" min="0"></label>
+      <label title="Distance retirée à toutes les mesures, en plus du câble de 1,5 m déjà compensé (câble et alimentation du cornet : environ 0,7 m)">Correction distance (m)<input type="number" id="sCorr" step="0.05" min="-3" max="5"></label>
     </div>
     <label class="full"><span>Port&eacute;e max <output id="sMaxRV">6</output> m <small id="sMaxLim"></small></span>
-      <input type="range" id="sMaxR" min="1" max="25" step="0.5" value="6"></label>
+      <input type="range" id="sMaxR" min="1" max="125" step="0.5" value="6"></label>
     <div class="row"><button id="btnApply">Appliquer</button></div>
     <div class="row"><button id="btnSettle" title="Mesure si le premier tampon lu apr&egrave;s un changement de faisceau est d&eacute;j&agrave; frais (sinon il faut en jeter, voir Lectures jet&eacute;es)">Tester le tampon &eacute;cart&eacute;</button></div>
     <div class="note" id="settleRes"></div>
     <label class="full">Pond&eacute;ration<select id="sTaper"></select></label>
     <div class="row"><button id="btnPause">Pause</button></div>
     <div class="row"><button id="btnAutocal" title="R&egrave;gle les gains (TX, RX, &eacute;l&eacute;ments ADAR1000), puis le biais CFAR et le lissage pour voir 2 &agrave; 5 objets (environ 25 s). Si des points connus (r, &theta;) sont donn&eacute;s ci-dessous, calibre pour d&eacute;tecter ces cibles (environ 30 s)">Calibration auto</button></div>
+    <div id="acProg" class="acprog" hidden>
+      <div class="acbar"><i id="acBar"></i></div>
+      <div class="note" id="acPhase"></div>
+      <details id="acDet"><summary>journal de la calibration</summary><pre id="acLog"></pre></details>
+    </div>
     <label class="full">Points connus (r m, &theta; &deg;)<input type="text" id="acPoints" placeholder="3 0 ; 5 -20" autocomplete="off" spellcheck="false"></label>
     <div class="grid2">
       <label class="full">tol&eacute;rance r (m)<input type="number" id="acTolR" step="0.1" min="0.2" max="5" value="0.6"></label>

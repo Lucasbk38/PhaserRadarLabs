@@ -92,3 +92,10 @@ details[open] summary{margin-bottom:3px}
 #camModes{display:flex;flex-direction:column}
 #camCtl dl{margin-top:6px}
 .msg.ok{color:var(--ok)}
+.acprog{margin-top:6px}
+.acbar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}
+.acbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
+.acbar i.ok{background:var(--ok)}
+.acbar i.bad{background:var(--warn)}
+.acprog details{margin-top:4px;font-size:11px;color:var(--dim)}
+.acprog pre{margin:4px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:10.5px;line-height:1.35}
