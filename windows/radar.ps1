@@ -97,7 +97,7 @@ function Test-ForwardFirewall {
 function Initialize-ForwardFirewall {
   if (Test-ForwardFirewall) { Write-Host "pare-feu : regle '$fwName' deja presente (TCP $fwdPort)"; return }
   try {
-    $null = New-NetFirewallRule -DisplayName $fwName -Direction Inbound -Protocol TCP -LocalPort $fwdPort -Action Allow -Profile Any
+    $null = New-NetFirewallRule -DisplayName $fwName -Direction Inbound -Protocol TCP -LocalPort $fwdPort -Action Allow -Profile Any -ErrorAction Stop
     Write-Host "pare-feu : regle '$fwName' creee (TCP $fwdPort)"
   } catch {
     Write-Host "pare-feu : pas de regle entrante pour TCP $fwdPort (droits administrateur manquants ?). A lancer dans un PowerShell administrateur :"
