@@ -34,7 +34,7 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Matériel | Un seul processus à la fois. Ne jamais arrêter un processus lancé par Lucas. Ne rien laisser tourner : lancer, tester, arrêter. Lucas lance `deploy.sh` lui-même. |
 | Corrections matérielles | Expliquer avant de corriger. |
 | Environnement | mamba, pas conda. |
-| Git | **Seulement quand Lucas le demande.** Alors : commits partiels, par étape, puis push sur `origin/main`. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
+| Git | **Toujours** (demande du 2026-12-18) : après chaque modification, commits partiels, par étape, puis push sur `origin/main`. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
 | Économie de tokens | Le modèle principal orchestre ; déléguer à des sous-agents `haiku` (`sonnet` si la tâche demande de la fiabilité), courts, en parallèle, qui écrivent leur rapport dans `rapports/`. |
 | VM | **Aucune** (Docker, Lima, UTM, Cowork, etc.) sans demande très explicite. |
 | Machine de travail | **Plus de Mac** (décidé le 2026-12-13) : tout se fait depuis le PC Windows de traitement (3.3). Adresses en `.local` : `phaser.local` (passe par le câble Ethernet depuis ce PC), `localhost` pour le pont → caméra. |
@@ -275,6 +275,8 @@ Où tourne le serveur :
 - `--configs` change le fichier (tests) ;
 - défauts du code = réglages de l'essai extérieur du 2026-12-12 (biais 12, garde 26, référence 33, lissage 5, RX 41) ;
 - **« drone » ne se modifie pas** (section 2).
+
+**Correction de distance** (`range_corr`, m, champ « Correction distance » sous « Portée min », 2026-12-18) : retirée à toutes les distances en plus du câble de 1,5 m de `fmcw_core.cable_length` (qui ne retire que 1,5 / (2 × 0,69) ≈ 1,09 m). 0 par défaut (ancienne antenne) ; **cornet 10 GHz : 0,7 m** (objet à 3,5 m affiché à 4,2 m, fuite à 0,8 m). Changer la valeur reconstruit la grille et efface le fond. Portée max : glissière jusqu'à 125 m, mais limite d'échantillonnage ≈ 25,5 m à 500 MHz, 136 m à 100 MHz.
 
 **Fond** : « Enregistrer le fond » mémorise la scène vide puis la soustrait (une cible immobile disparaît aussi : un fond enregistré efface une personne immobile).
 
