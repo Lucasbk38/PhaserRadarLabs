@@ -5,7 +5,8 @@ Tout passe par l'API du serveur web_scan (même effet que les boutons de la page
   python web_scan/terrain.py config            # pousse « cornet 90 m », gain auto coupé, l'enregistre sur le Pi
   python web_scan/terrain.py mti on|off        # MTI coché / décoché
   python web_scan/terrain.py fond              # enregistre le fond (champ vide) et attend la fin
-  python web_scan/terrain.py autocal           # MTI : seuil réglé sur la scène vide (0 fausse alarme), gains intacts
+  python web_scan/terrain.py autocal 10 0      # point connu (distance m, angle °) : gains + seuil CFAR
+  python web_scan/terrain.py autocal           # sans point (MTI : scène vide, gains intacts)
   python web_scan/terrain.py corr 0.7          # correction de distance (m)
   python web_scan/terrain.py set mti_bg_db=6   # n'importe quel réglage
   python web_scan/terrain.py repere "drone 60 m"
@@ -97,8 +98,13 @@ def main() -> None:
         else:
             print("pas de confirmation en 60 s : regarder la page")
     elif a.cmd == "autocal":
-        req(u, "/api/autocal", {})
-        print("calibration auto en cours (environ 10 s en MTI)...")
+        if a.args:  # points connus : distance angle [distance angle ...], ex. « autocal 10 0 »
+            v = [float(x) for x in a.args]
+            body = {"points": [{"r": v[k], "a": v[k + 1]} for k in range(0, len(v) - 1, 2)], "tol_r": 1.5, "tol_a": 10}
+        else:
+            body = {}
+        req(u, "/api/autocal", body)
+        print("calibration auto en cours (MTI : ~10 s ; sans MTI, gains compris : 1 à 2 min)...")
         msg = wait_status(u, ("calibration",), 180)
         print(msg or "pas de fin en 180 s : regarder la page")
         etat(u)

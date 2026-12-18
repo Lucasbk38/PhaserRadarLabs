@@ -169,7 +169,7 @@
    "stare_angle": 0,
    "taper": "Uniforme",
    "tx_gain": 0,
-   "mti": true,
+   "mti": false,
    "mti_notch": 0.1
   }
  },
