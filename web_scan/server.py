@@ -2374,14 +2374,15 @@ def main() -> None:
 
     def shutdown(signum: Any = None, *_: Any) -> None:
         names = {signal.SIGINT: "SIGINT (Ctrl-C)", signal.SIGTERM: "SIGTERM (kill / deploy.sh relancé)",
-                 signal.SIGHUP: "SIGHUP : la session ssh de deploy.sh est COUPÉE (Wi-Fi ?) : le serveur s'arrête"}
+                 getattr(signal, "SIGHUP", -1): "SIGHUP : la session ssh de deploy.sh est COUPÉE (Wi-Fi ?) : le serveur s'arrête"}
         diag.log("ARRET", names.get(signum, "fin de --run-for") if signum is not None else "fin de --run-for")
         scanner.stop_flag.set()
         threading.Thread(target=server.shutdown, daemon=True).start()
 
     signal.signal(signal.SIGINT, shutdown)
     signal.signal(signal.SIGTERM, shutdown)
-    signal.signal(signal.SIGHUP, shutdown)  # ssh connection lost: still switch the beam RAM off
+    if hasattr(signal, "SIGHUP"):  # absent on Windows (--sim on the processing PC)
+        signal.signal(signal.SIGHUP, shutdown)  # ssh connection lost: still switch the beam RAM off
     scanner.start()
     diag.Watchdog(scanner, hub, args.sdr, real_hw=not args.sim).start()
     if args.run_for > 0:
