@@ -53,6 +53,12 @@ if ($v['forward-port']) {
 }
 
 $PI = if ($v.pi) { $v.pi } elseif ($env:PI) { $env:PI } else { 'analog@phaser.local' }
+if (-not ($v.pi -or $env:PI)) {
+  # certains PC ne resolvent pas phaser.local : l'eth0 du Pi garde son adresse automatique 169.254.15.234
+  $ok = $false
+  try { $ok = @([System.Net.Dns]::GetHostAddresses('phaser.local') | Where-Object { $_.AddressFamily -eq 'InterNetwork' }).Count -gt 0 } catch { }
+  if (-not $ok) { $PI = 'analog@169.254.15.234'; Write-Host "phaser.local introuvable : $PI" }
+}
 $piIp = $PI.Split('@')[-1]
 # IPv4 pour le script et le pont : phaser.local donne d'abord une IPv6 lien-local ou le serveur
 # (0.0.0.0) n'ecoute pas, et Invoke-WebRequest y attend jusqu'au delai a chaque essai. Le navigateur, lui, se rabat seul.
