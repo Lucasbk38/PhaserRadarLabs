@@ -56,9 +56,11 @@ def stream(url: str, seconds: float, names=("step", "status", "sweep")):
                 return
 
 
-def wait_status(url: str, words: tuple, seconds: float) -> str | None:
+def wait_status(url: str, words: tuple, seconds: float, old: str | None = None) -> str | None:
     for name, d in stream(url, seconds, ("status",)):
         msg = d.get("msg", "")
+        if old is not None and msg == old:
+            continue  # message rejoué à la connexion : c'est celui d'avant la commande
         if any(w in msg for w in words) and not msg.startswith("calibration auto :"):  # pas les messages de progression
             return msg
     return None
@@ -103,9 +105,10 @@ def main() -> None:
             body = {"points": [{"r": v[k], "a": v[k + 1]} for k in range(0, len(v) - 1, 2)], "tol_r": 1.5, "tol_a": 10}
         else:
             body = {}
+        old = next((d.get("msg") for _, d in stream(u, 3, ("status",))), None)
         req(u, "/api/autocal", body)
         print("calibration auto en cours (MTI : ~10 s ; sans MTI, gains compris : 1 à 2 min)...")
-        msg = wait_status(u, ("calibration",), 180)
+        msg = wait_status(u, ("calibration",), 180, old)
         print(msg or "pas de fin en 180 s : regarder la page")
         etat(u)
     elif a.cmd == "corr":
