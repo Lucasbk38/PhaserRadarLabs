@@ -28,7 +28,9 @@ class RDParams:
     nfft_d: int = 64        # Doppler FFT across ramps
     leak_lp_hz: float = 15e3  # low-pass to isolate the leakage for the sync
     mti: str = "mean"       # "mean": subtract the mean over ramps (removes everything static); "none"
-    notch_bins: int = 1     # Doppler bins on each side of 0 also discarded after the FFT (slow clutter)
+    notch_mps: float = 0.5  # radial speeds below this (m/s) also discarded after the FFT (leaves, grass). In speed,
+                            # not in bins: a longer capture has finer bins, the leaves keep the same speed
+    lam: float = 0.0302     # wavelength at the chirp centre (m)
     use_down: bool = True   # down ramps too (mirrored, phase-aligned): 2 kHz ramp rate, +3 dB
 
 
@@ -98,9 +100,8 @@ def range_doppler(y: np.ndarray, p: RDParams, start: int) -> tuple[np.ndarray, n
     P = np.abs(D) ** 2 / (np.sum(w_r) ** 2 * np.sum(w_d) ** 2)
     ranges = f_r * 3e8 / (2 * p.slope) - p.range_offset
     fd = np.fft.fftshift(np.fft.fftfreq(p.nfft_d, ramp_dt))
-    if p.notch_bins > 0 and p.mti != "none":
-        z = np.argmin(np.abs(fd))
-        P[max(0, z - p.notch_bins):z + p.notch_bins + 1] = 0.0
+    if p.notch_mps > 0 and p.mti != "none":
+        P[np.abs(fd) <= max(2 * p.notch_mps / p.lam, 0.5 * abs(fd[1] - fd[0])), :] = 0.0
     return P, ranges, fd
 
 

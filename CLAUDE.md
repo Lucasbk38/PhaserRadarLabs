@@ -34,10 +34,10 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 | Matériel | Un seul processus à la fois. Ne jamais arrêter un processus lancé par Lucas. Ne rien laisser tourner : lancer, tester, arrêter. Lucas lance `deploy.sh` lui-même. |
 | Corrections matérielles | Expliquer avant de corriger. |
 | Environnement | mamba, pas conda. |
-| Git | **Toujours** (demande du 2026-12-18) : après chaque modification, commits partiels, par étape, puis push sur `origin/main`. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
+| Git | **Toujours** (demande du 2026-12-18) : après chaque modification, commits partiels, par étape, puis push sur `origin/main`. Depuis FOND015 (3.3 bis), le push est **refusé** (403 : le compte de ce PC n'a pas les droits sur le dépôt) : commits locaux seulement, à pousser quand un accès ou un fork existera. Le dépôt est **PUBLIC** : jamais de mot de passe, d'email ni de chemin personnel (le journal des demandes les masque). |
 | Économie de tokens | Le modèle principal orchestre ; déléguer à des sous-agents `haiku` (`sonnet` si la tâche demande de la fiabilité), courts, en parallèle, qui écrivent leur rapport dans `rapports/`. |
 | VM | **Aucune** (Docker, Lima, UTM, Cowork, etc.) sans demande très explicite. |
-| Machine de travail | **Plus de Mac** (décidé le 2026-12-13) : tout se fait depuis le PC Windows de traitement (3.3). Adresses en `.local` : `phaser.local` (passe par le câble Ethernet depuis ce PC), `localhost` pour le pont → caméra. |
+| Machine de travail | **FOND015** depuis le 2026-12-18 (3.3 bis) : Lucas n'est plus disponible, tout tourne depuis ce PC. Avant : PC Windows de traitement (3.3), et plus de Mac depuis le 2026-12-13. |
 
 ## 3. Banc et réseau
 
@@ -95,6 +95,14 @@ Mémoire des agents Claude qui travaillent sur ce dépôt (le README est la vers
 - **Tout lancer depuis ce PC : `.\windows\radar.ps1 --serveur --cam`** (voir `windows/README.md`) : copie le code sur le Pi (scp), lance `server.py` par ssh à travers le câble (plus de SIGHUP dû au Wi-Fi), lance `web_scan/zr30_video.py` (Python du paquet ZR30 : `detection.py` + publication MJPEG des images YOLO sur le port 8090 du PC, ouvert à tous (`--hote 0.0.0.0`, pare-feu déjà ouvert pour ce Python), sans modifier le paquet), le pont `zr30_bridge.py --pc 127.0.0.1` (UDP 5005), et ouvre http://phaser.local:8080/. **Pas de paramètre dans l'URL** (demande de Lucas) : `server.py` relaie `/video.mjpg` et `/video/etat` depuis `http://<IP du client>:8090` (`--video auto|URL|off`) et la page montre la caméra à côté de la vue de dessus seulement si elle répond. Ctrl-C arrête tout ce que le script a lancé, plus le serveur du Pi. Drapeaux : `--serveur`, `--cam`, `--pont`, `--page`, `--copie`, `--fenetre`/`--sans-fenetre`, `--pi`, `--serveur-args`, `--cam-args`, `--pont-args` ; les anciens appels `serveur|copie|pont|page` marchent encore. Depuis ce PC, `phaser.local` résout d'abord l'IPv6 lien-local de la carte « Ethernet » puis 169.254.15.234 : on passe par le câble, pas par le Wi-Fi. **Mais** le serveur n'écoute qu'en IPv4 : PowerShell 5.1 attendait 2 s par essai sur l'IPv6 et `radar.ps1` abandonnait au bout de 2 min sans lancer la caméra. Il résout donc `phaser.local` en IPv4 (169.254.x d'abord) pour ses requêtes (2026-12-13).
 - **ssh PC → Pi sans mot de passe** (2026-12-13) : clé `~/.ssh/id_ed25519` du PC dans `authorized_keys` du Pi, `~/.ssh/config` du PC : `ssh phaser`, `ssh phaser.local` ou `ssh 169.254.15.234` (utilisateur analog). `radar.ps1` utilise `BatchMode=yes` : il échoue tout de suite si la clé manque.
 - Recommandé : Python natif Windows plutôt que WSL2 (WSL2 est derrière un NAT et ne voit pas directement les deux ports Ethernet).
+
+### 3.3 bis PC FOND015 (machine de travail depuis le 2026-12-18)
+
+- PC portable Windows 11, **un seul port Ethernet** (« Ethernet », Intel I219-V) : pour le Pi **et** la ZR30 en même temps, il faut un **switch** (ou un adaptateur USB-Ethernet). Adresses fixes déjà sur « Ethernet » : `169.254.80.10/16` (Pi) et `192.168.144.100/24` (ZR30).
+- **`phaser.local` ne se résout pas ici** : `~/.ssh/config` envoie `phaser` / `phaser.local` vers `169.254.15.234` (clé déjà sur le Pi), et `radar.ps1` passe tout seul sur `analog@169.254.15.234` si `phaser.local` ne répond pas.
+- Python : Miniforge dans `%USERPROFILE%\miniforge3`, env `phaser` (`mamba activate phaser` dans PowerShell). **Sans activation, `import adi` plante** (`libiio.dll` hors du PATH) : dans Git Bash, ajouter `envs/phaser` et `envs/phaser/Library/bin` au PATH.
+- Dépôt : `%USERPROFILE%\Documents\Aeris-10\PhaserRadarLabs`. Paquet ZR30 : `%USERPROFILE%\aeris\zr30_windows` (chemin par défaut de `radar.ps1`), installé et vérifié le 2026-12-18 (`verifier_windows.bat` : YOLO 0,88 en 258 ms ; runtime Visual C++ 14.51, rien à mettre à jour).
+- `server.py --sim` tourne sous Windows (SIGHUP absent, corrigé).
 
 ### 3.4 Caméra ZR30 (SIYI)
 
@@ -278,6 +286,19 @@ Où tourne le serveur :
 
 **Correction de distance** (`range_corr`, m, champ « Correction distance » sous « Portée min », 2026-12-18) : retirée à toutes les distances en plus du câble de 1,5 m de `fmcw_core.cable_length` (qui ne retire que 1,5 / (2 × 0,69) ≈ 1,09 m). 0 par défaut (ancienne antenne) ; **cornet 10 GHz : 0,7 m** (objet à 3,5 m affiché à 4,2 m, fuite à 0,8 m). Changer la valeur reconstruit la grille et efface le fond. Portée max : glissière jusqu'à 125 m, mais limite d'échantillonnage ≈ 25,5 m à 500 MHz, 136 m à 100 MHz.
 
+**Config « cornet 90 m »** (2026-12-18) : « cornet » + bande 100 MHz (portée max 136 m), portée 3–100 m, 16384 échantillons.
+
+**MTI** (case « MTI » du cadre CFAR, réglages `mti`, `mti_notch` en m/s, 2026-12-18 ; `web_scan/detect/rd.py`) :
+- La Pluto n'est pas synchronisée avec les rampes : `sync_offset` retrouve les rampes sur la **fuite** (sa fréquence change de signe à chaque retournement), puis une synchro fine au centième d'échantillon par la phase de la fuite entre montées et descentes.
+- Chaque demi-rampe (montées, et descentes **retournées dans le temps**) donne un profil de distance ; FFT d'une rampe à l'autre = Doppler ; la moyenne sur les rampes est retirée (fuite, sol, troncs) et les vitesses sous `mti_notch` (0,5 m/s : feuillage) sont ignorées. Le profil MTI est remis sur les cases du spectre habituel : CFAR, cibles, fin de balayage inchangés, fond ignoré.
+- Un drone **parfaitement immobile** disparaît aussi (un drone en stationnaire dérive en général assez).
+- Tampons 32768 / 65536 ajoutés : plus d'énergie par faisceau.
+- Résultats en simulation (rapport à venir) : sans MTI, la fuite masque tout ; avec, drone de 0,02 m² vu jusqu'à 40–50 m (niveau de référence supposé), plancher = bruit thermique.
+
+**Enregistrement** (`--record DIR`, `--record-max-mb`, `POST /api/mark {text}`, 2026-12-18) : IQ bruts de chaque angle (`.npz` par balayage) + repères horodatés, pour le rejeu et les réglages hors ligne. Protocole terrain : `rapports/protocole-enregistrement-terrain.md`.
+
+**Simulateur réaliste et banc** (2026-12-18) : `web_scan/simu/` (scène JSON : sol, lisière au vent, points fixes, drone / intrus sur trajectoire ; physique FMCW triangulaire non synchronisée, cornet, 8 patchs, 2 voies, fuite, bruit calé sur −103 dBFS, ADC), `web_scan/scenarios/*.json`, `web_scan/banc.py` (le vrai `Scanner` sans page, horloge virtuelle ; Pd par distance, fausses alarmes et leur position, choix de la fin de balayage, confirmation M sur N, grilles en parallèle : `--grid cfar_bias=5,7,9`). Le niveau absolu des échos (`radar.snr_ref_db`) est **supposé** tant que la plaque du protocole n'a pas été mesurée.
+
 **Fond** : « Enregistrer le fond » mémorise la scène vide puis la soustrait (une cible immobile disparaît aussi : un fond enregistré efface une personne immobile).
 
 **Diagnostic** (`diag.py`, 2026-12-12) :
@@ -365,3 +386,5 @@ Autres mesures :
 - **Power save Wi-Fi du Pi** : à couper par Lucas (`sudo iw dev wlan0 set power_save off`).
 - **Monopulse** : plus tard (`goals.md`).
 - Pipeline final (fond glissant, suivi Kalman) : `goals.md`.
+- **Enregistrement terrain** (protocole `rapports/protocole-enregistrement-terrain.md`) : caler la simulation (fuite avec et sans mousse, plaque à 10/20/40 m), puis régler le MTI et le CFAR sur données réelles.
+- **MTI jamais essayé sur le matériel** : vérifier `mti_q` (qualité de la synchro, dans les événements `step`) et que la fuite disparaît.

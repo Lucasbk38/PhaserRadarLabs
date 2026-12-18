@@ -176,6 +176,13 @@ def score(sw: list[dict], job: dict, bin_m: float, wall: float, sim_t: float, se
                               for k, v in sorted(bins.items())}
     ok = [k for k, v in bins.items() if np.mean(v) >= 0.5]
     out["portee_pd50_m"] = (max(ok) + 1) * bin_m if ok else 0
+    fa_pos: dict[tuple[int, int], int] = {}
+    for s in sw:
+        for r, a, _, kind in s["dets"]:
+            if kind == "fa":
+                key = (int(round(r / 2) * 2), int(round(a)))
+                fa_pos[key] = fa_pos.get(key, 0) + 1
+    out["fa_ou"] = [f"{r} m / {a:+d}° : {n}" for (r, a), n in sorted(fa_pos.items(), key=lambda kv: -kv[1])[:6]]
     hits = [h for s in sw for h in s["hits"]]
     if hits:
         out["err_r_med_m"] = round(float(np.median([h[0] for h in hits])), 2)
@@ -226,6 +233,8 @@ def show(res: dict) -> None:
     print(f"   Pd {res.get('pd')}   portée Pd>=0.5 : {res.get('portee_pd50_m')} m   FA/balayage {res['fa_par_balayage']}"
           f"   intrus/balayage {res['intrus_par_balayage']}   erreur r médiane {res.get('err_r_med_m')} m")
     print("   Pd par distance : " + "  ".join(f"{k} m: {v[0]:.2f} ({v[1]})" for k, v in res["pd_par_distance"].items()))
+    if res.get("fa_ou"):
+        print("   fausses alarmes (distance / angle : nombre) : " + " | ".join(res["fa_ou"]))
     if "mn" in res:
         q = res["mn"]
         print(f"   confirmé {q['regle']} : Pd {q['pd']}  portée Pd>=0.5 {q['portee_pd50_m']} m  FA/balayage {q['fa_par_balayage']}")

@@ -145,10 +145,12 @@ class Scene:
         out = []
         for k, m in enumerate(self.movers):
             p0, p1 = m.pos(t), m.pos(t + dt)
-            if m.jitter_m > 0:  # erratic (bird): smooth pseudo-random offset, same at t and t + dt
-                ph = k * 7.31
-                off = m.jitter_m * np.array([np.sin(1.3 * t + ph), np.sin(1.7 * t + 2 * ph), 0.3 * np.sin(2.1 * t)])
-                p0, p1 = p0 + off, p1 + off
+            if m.jitter_m > 0:  # erratic (bird) or drifting (hovering drone): smooth pseudo-random offset
+
+                def off(tt: float, ph: float = k * 7.31, a: float = m.jitter_m) -> np.ndarray:
+                    return a * np.array([np.sin(1.3 * tt + ph), np.sin(1.7 * tt + 2 * ph), 0.3 * np.sin(2.1 * tt)])
+
+                p0, p1 = p0 + off(t), p1 + off(t + dt)  # the drift moves: it has a radial speed (Doppler)
             r0, r1 = float(np.linalg.norm(p0)), float(np.linalg.norm(p1))
             if r0 < 0.5 or t > m.t[-1] and not m.loop:
                 continue  # landed / out of the scenario
