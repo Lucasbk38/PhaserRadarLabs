@@ -98,6 +98,7 @@
     bar.hidden = false;
     if (seqSel.options.length !== st.seqs.length + 1) fillSeqs();
     if (document.activeElement !== seqSel) seqSel.value = st.seq;
+    if (document.activeElement !== spSel) spSel.value = String(st.vitesse);
     sl.min = st.lo; sl.max = st.hi - 1;
     if (!dragging) sl.value = st.k;
     btn.textContent = st.playing ? '❚❚' : '▶';
@@ -123,6 +124,8 @@
   btn.onclick = () => post({ action: st && st.playing ? 'pause' : 'play' });
   sl.oninput = () => { dragging = true; if (st) info.textContent = `balayage ${+sl.value - st.lo + 1}/${st.hi - st.lo}`; };
   sl.onchange = () => { dragging = false; post({ action: 'seek', k: +sl.value }); };
+  const spSel = $('rpSpeed');
+  spSel.onchange = () => { spSel.blur(); post({ action: 'vitesse', k: +spSel.value }); };
   seqSel.onchange = () => { seqSel.blur(); post({ action: 'sequence', k: seqSel.value }); };
 
   poll().then((on) => { if (on) setInterval(poll, 400); });

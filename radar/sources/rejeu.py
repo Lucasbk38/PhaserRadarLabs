@@ -124,6 +124,7 @@ class ReplaySDR:
         self.playing = True
         self.ended = False
         self.t_begin = 0.0            # temps réel du début du balayage en cours (rythme du terrain)
+        self.vitesse = 1.0            # 1 = rythme du terrain, 2 = deux fois plus vite, 0 = au plus vite
         self.rx_buffer_size = int(self.z["iq"].shape[3])
         self.rx_hardwaregain_chan0 = self.rx_hardwaregain_chan1 = int(self.z["rx_gain"][0])
         self.tx_hardwaregain_chan1 = int(self.z["tx_gain"][0])
@@ -165,7 +166,7 @@ class ReplaySDR:
                     return False
                 span = float(self.z["t"][-1] - self.z["t"][0]) + 0.2
                 dt = min(self._t0_of(nxt) - self._t0_of(self.k), span + 0.5)  # trou du terrain : sauté
-                if time.monotonic() - self.t_begin < dt:
+                if self.vitesse > 0 and time.monotonic() - self.t_begin < dt / self.vitesse:
                     return False
                 self._load(nxt)
             self.show = False
@@ -193,6 +194,11 @@ class ReplaySDR:
                 except (TypeError, ValueError):
                     return "seek : index de balayage attendu"
                 self.want, self.ended = max(self.lo, min(self.hi - 1, k)), False
+            elif action == "vitesse":
+                try:
+                    self.vitesse = max(0.0, float(k))
+                except (TypeError, ValueError):
+                    return "vitesse : nombre attendu (1, 2, 4, 0 = au plus vite)"
             elif action == "sequence":
                 name = str(k or "")
                 if name:
@@ -212,7 +218,7 @@ class ReplaySDR:
         with self.lock:
             k = self.k if self.want is None else self.want
             return {"label": self.label, "k": k, "n": len(self.files), "lo": self.lo, "hi": self.hi,
-                    "t": self._t0_of(k), "playing": self.playing, "ended": self.ended, "seq": self.seq,
+                    "t": self._t0_of(k), "playing": self.playing, "ended": self.ended, "seq": self.seq, "vitesse": self.vitesse,
                     "seqs": self.seqs, "marks": self.marks}
 
     def iter_sweeps(self, name: str):
