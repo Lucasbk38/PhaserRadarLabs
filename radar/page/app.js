@@ -320,6 +320,11 @@ function applySettings(s) {
   if (s.auto_gain != null) $('gAuto').checked = !!s.auto_gain;
   if (s.fin_balayage != null && $('fbOn') !== act) $('fbOn').checked = !!s.fin_balayage;
   if (s.paused != null) status.paused = !!s.paused;
+  if ((s.bscan_lo != null && $('bLo') !== act) || (s.bscan_hi != null && $('bHi') !== act)) {  // échelle du B-scan, propre à chaque config
+    if (s.bscan_lo != null) $('bLo').value = s.bscan_lo;
+    if (s.bscan_hi != null) $('bHi').value = s.bscan_hi;
+    opts.lo = num('bLo'); opts.hi = num('bHi'); drawColorBar(); rebuildImage();
+  }
   updateCoarseEnabled(); syncOutputs(); updatePause(); updateFbInfo();
 }
 function syncOutputs() {
@@ -638,6 +643,9 @@ function bindControls() {
     opts.lo = num('bLo'); opts.hi = num('bHi'); syncOutputs(); drawColorBar(); rebuildImage();
   };
   $('bLo').oninput = lv; $('bHi').oninput = lv;
+  // relâché : envoyé au serveur, pour être enregistré avec la configuration
+  $('bLo').onchange = () => post('/api/settings', { bscan_lo: num('bLo') });
+  $('bHi').onchange = () => post('/api/settings', { bscan_hi: num('bHi') });
   opts.mirror = $('chkMirror').checked; opts.points = $('points').value; opts.keepPrev = $('chkPrev').checked;
   opts.lo = num('bLo'); opts.hi = num('bHi');
   syncOutputs(); drawColorBar();

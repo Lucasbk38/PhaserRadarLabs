@@ -14,3 +14,4 @@ rapports/*.html
 donnees/kraft-partie7/
 # yt-dlp metadata: the format URLs carry the IP address of the PC that downloaded them
 kraft/videos/raw/*.info.json
+configs.json.bak

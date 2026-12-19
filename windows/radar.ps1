@@ -111,6 +111,44 @@ function Copy-ToPi {
   scp @sshO -q -r radar "$($PI):aeris_scan/"
   if ($LASTEXITCODE -ne 0) { throw "copie vers $PI en echec" }
   Write-Host "copie vers $($PI):~/aeris_scan"
+  Push-Configs
+}
+# --- Configurations nommees : le configs.json du PC est la reference (envoye au lancement, repris a l'arret) ---
+$cfgLocal = Join-Path $repo 'configs.json'
+$utf8 = New-Object System.Text.UTF8Encoding($false)   # sans BOM : le serveur lit du JSON UTF-8 pur
+function Read-Json($p) { [IO.File]::ReadAllText($p, $utf8) | ConvertFrom-Json }
+function Push-Configs {
+  if (-not (Test-Path $cfgLocal)) { Write-Host 'configs : pas de configs.json sur le PC, celui du Pi est garde'; return }
+  $tmp = Join-Path $env:TEMP 'aeris_configs_pi.json'
+  Remove-Item $tmp -ErrorAction SilentlyContinue
+  scp @sshO -q "$($PI):aeris_scan/configs.json" $tmp 2>$null
+  if (Test-Path $tmp) {
+    # rien ne se perd : sauvegarde sur le Pi, et les configs qui n'existent que sur le Pi passent sur le PC
+    ssh @sshO $PI "cp aeris_scan/configs.json aeris_scan/configs.pi-$(Get-Date -Format yyyyMMdd-HHmmss).json"
+    $pc = Read-Json $cfgLocal; $pi = Read-Json $tmp; $ajout = @()
+    foreach ($c in $pi.configs.PSObject.Properties) {
+      if (-not $pc.configs.PSObject.Properties[$c.Name]) { $pc.configs | Add-Member -NotePropertyName $c.Name -NotePropertyValue $c.Value; $ajout += $c.Name }
+    }
+    if ($ajout.Count -gt 0) {
+      Copy-Item $cfgLocal "$cfgLocal.bak" -Force
+      [IO.File]::WriteAllText($cfgLocal, ($pc | ConvertTo-Json -Depth 6), $utf8)
+      Write-Host "configs : reprises du Pi (absentes du PC) : $($ajout -join ', ')"
+    }
+  }
+  scp @sshO -q $cfgLocal "$($PI):aeris_scan/configs.json"
+  if ($LASTEXITCODE -ne 0) { throw "envoi de configs.json vers $PI en echec" }
+  Write-Host 'configs : configs.json du PC envoye au Pi'
+}
+function Pull-Configs {
+  $tmp = Join-Path $env:TEMP 'aeris_configs_pi.json'
+  Remove-Item $tmp -ErrorAction SilentlyContinue
+  scp @sshO -q "$($PI):aeris_scan/configs.json" $tmp 2>$null
+  if (-not (Test-Path $tmp)) { Write-Host 'configs : configs.json du Pi non recupere (Pi injoignable ?)'; return }
+  try { $null = Read-Json $tmp } catch { Write-Host 'configs : configs.json du Pi illisible, PC inchange'; return }
+  if ((Test-Path $cfgLocal) -and ([IO.File]::ReadAllText($cfgLocal, $utf8) -eq [IO.File]::ReadAllText($tmp, $utf8))) { return }
+  if (Test-Path $cfgLocal) { Copy-Item $cfgLocal "$cfgLocal.bak" -Force }
+  Copy-Item $tmp $cfgLocal -Force
+  Write-Host 'configs : configs.json du Pi repris sur le PC (configs enregistrees sur le terrain ; ancien : configs.json.bak)'
 }
 # Un serveur oublie garde la Pluto ("Device or resource busy") : on l'arrete (INT puis KILL).
 function Stop-PiServer {
@@ -162,6 +200,7 @@ if ($legacy) {
       Stop-PiServer
       Write-Host "page : $pageBase  (Ctrl-C ici arrete le radar)"
       ssh -t @sshO $PI "cd aeris_scan && python3 -u radar/server.py $($rest -join ' ')"
+      Pull-Configs
     }
     'page'    { Start-Process $pageBase }
   }
@@ -221,7 +260,7 @@ try {
 } catch {
   Write-Host "erreur : $($_.Exception.Message)"; $code = 1
 } finally {
-  if ($f.serveur) { Stop-PiServer }   # le ssh -n local ne transmet pas Ctrl-C : on tue le serveur cote Pi
+  if ($f.serveur) { Stop-PiServer; try { Pull-Configs } catch { Write-Host "configs : $($_.Exception.Message)" } }   # le ssh -n local ne transmet pas Ctrl-C : on tue le serveur cote Pi
   foreach ($x in $procs) { Stop-Process -Id $x.p.Id -Force -ErrorAction SilentlyContinue }
   if ($f.serveur -or $f.forward) { Write-Host 'arret' }
 }

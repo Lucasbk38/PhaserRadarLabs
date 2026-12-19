@@ -85,6 +85,7 @@ TAPERS = {
 DEFAULTS: dict[str, Any] = {
     "scan_start": -60.0, "scan_stop": 60.0, "scan_step": 2.0,
     "max_range": 6.0, "min_range": 0.8,   # below ~0.9 m: near field and TX -> RX leakage (0.55-0.7 m)
+    "bscan_lo": -75.0, "bscan_hi": -25.0,  # B-scan colour scale (dB) of the page, saved with the configurations
     "range_corr": 0.0,   # m subtracted from every range on top of core.cable_length (horn 2026-12-18: ~0.7)
     "settle_reads": 1, "taper": "Blackman", "bw_mhz": 500.0,
     "cfar_bias": 12.0, "cfar_guard": 26, "cfar_ref": 33, "cfar_smallest": False,  # outdoor trial 2026-12-12
@@ -1117,6 +1118,9 @@ class Scanner(threading.Thread):
                 return f"valeur invalide pour {k} : {v!r}"
         if "bw_mhz" in clean and not 100 <= clean["bw_mhz"] <= 500:
             return "bande hors de 100..500 MHz"
+        for k in ("bscan_lo", "bscan_hi"):
+            if k in clean and not -150 <= clean[k] <= 100:
+                return f"{k} hors de -150..100 dB"
         if "range_corr" in clean and not -3 <= clean["range_corr"] <= 5:
             return "correction de distance hors de -3..5 m"
         if "scan_step" in clean and clean["scan_step"] <= 0:

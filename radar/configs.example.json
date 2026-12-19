@@ -132,6 +132,8 @@
    "coarse_step": 8
   },
   "cornet 90 m": {
+   "bscan_lo": -18,
+   "bscan_hi": 20,
    "aim_persist": 3,
    "aim_width": 20,
    "auto_gain": true,
