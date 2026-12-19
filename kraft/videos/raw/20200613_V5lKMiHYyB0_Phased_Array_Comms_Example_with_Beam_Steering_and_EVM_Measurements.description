@@ -1,0 +1,7 @@
+8 element phased array 10.5 GHz transmitter to 4 element receiver.
+-  Control is done via Python/GNURadio.
+-  Data (BPSK/QPSK/8PSK/16QAM) waveforms built with qIQ Generator.
+-  Transmit and Receive measurements (Constellation, EVM, CN, etc.) performed with qIQ Tranceiver.
+-  Both programs available at www.qiqsystems.com.  These programs work with all ADI transceiver eval boards
+Information on the setup available here:
+https://github.com/jonkraft/PhasedArray/blob/master/PhasedArray%20prototyping%20with%20XMW.pdf

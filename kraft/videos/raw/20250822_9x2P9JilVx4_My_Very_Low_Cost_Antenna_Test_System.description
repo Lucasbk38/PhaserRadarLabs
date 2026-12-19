@@ -1,0 +1,14 @@
+In this video, I'll measure what the actual antenna pattern and element factor is for the 8 element "Phaser" phased array system.  We'll get a good idea of what that pattern is and how it compares to the very quick electrical scans that we took in the last video.   
+
+Here is the turntable and electronic protractor I used:
+https://a.co/d/ix2e3Ya
+https://a.co/d/16fnogj
+https://a.co/d/0TFNS6g
+
+Please post all requests for technical support on the Phaser kit here:
+https://ez.analog.com/adieducation/university-program/
+
+Here are the links used in this video:
+Phaser:  https://wiki.analog.com/phaser
+Beamforming Software:  https://github.com/jonkraft/PhaserBeamforming
+MATLAB scripts for Phaser:  https://github.com/mathworks/Phaser-Control-with-MATLAB

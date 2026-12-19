@@ -17,18 +17,39 @@ mamba create -n phaser -c conda-forge python=3.11 libiio=0.26 pylibiio=0.26 pyad
 ssh-copy-id analog@phaser.local   # accès ssh par clé au Pi (mot de passe : voir la doc Kuiper d'ADI)
 ```
 
-Sous Linux, `pixi install` lit `pixi.toml` à la place. Sur le Pi, l'image Kuiper fournit déjà python 3.9, numpy et pyadi-iio : rien à installer pour `web_scan`.
+Sous Linux, `pixi install` lit `pixi.toml` à la place. Sur le Pi, l'image Kuiper fournit déjà python 3.9, numpy et pyadi-iio : rien à installer pour `radar/`.
 
 ## Démarrage rapide
 
-```bash
-mamba activate phaser          # python 3.11, pyadi-iio 0.0.21, pylibiio 0.26, PyQt5, pyqtgraph, scipy
-cd PhaserRadarLabs             # toujours lancer depuis ce dossier (les .pkl de calibration y sont lus)
-python health_check.py         # ~11 s : tout doit être OK
-python FMCW_RADAR_Waterfall.py # puis n'importe quel lab
+Depuis le PC Windows, à la racine du dépôt (PowerShell) :
+
+```powershell
+.\windows\radar.ps1                                        # terrain : copie vers le Pi, radar, page http://<pi>:8080
+.\windows\radar.ps1 --local --scene clairiere_stationnaire # sans radar : simulation sur http://localhost:8080
 ```
 
-Les adresses sont dans `utils.py` : Pluto en USB sur le Mac pour les labs (`ip:192.168.2.1`), Raspberry Pi du Phaser en `ip:phaser.local`. Pour `web_scan`, la Pluto est branchée sur l'USB du Pi (voir « Réseau »).
+La même page et le même serveur (`radar/server.py`) servent dans les deux cas ; la configuration (« cornet 90 m »,
+etc.) se choisit dans la page. Scénarios de simulation : `radar/scenarios/`.
+
+Labs de Jon Kraft (Pluto en USB sur le PC) : voir `kraft/CLAUDE.md`. Les `.pkl` de calibration sont dans
+`radar/calibration/` : lancer les labs depuis ce dossier.
+
+```bash
+mamba activate phaser
+python radar/outils/health_check.py   # ~11 s : tout doit être OK
+```
+
+Les adresses sont dans `radar/utils.py` (copie pour les labs : `kraft/equipe/utils.py`).
+
+## Organisation du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `radar/` | **Le radar** : un serveur (`server.py`), une page (`page/`), les sources (`sources/` : vrai Phaser, simulateurs), les traitements (`traitements/`), la calibration, les scénarios, les outils et les tests. Seul dossier copié sur le Pi. |
+| `kraft/` | Code de Jon Kraft : `origine/` (copie exacte de son GitHub, ne jamais modifier), `equipe/` (versions modifiées par l'équipe), `bis/` (adaptations), `videos/` (transcriptions et synthèse de sa série). |
+| `windows/` | `radar.ps1` (point d'entrée unique), installation du PC. |
+| `donnees/` | Enregistrements (`terrain-2026-12-18/` ; `kraft-partie7/` en local seulement, trop gros pour GitHub). |
+| `rapports/` | Comptes rendus d'essais ; `rapports/dev/` : notes de développement. |
 
 ## Réseau
 
@@ -46,19 +67,19 @@ Adresses relevées le 2026-12-13 (DHCP : à revérifier).
 
 ```bash
 ssh analog@169.254.15.234
-PI=analog@169.254.15.234 ./web_scan/deploy.sh           # puis http://169.254.15.234:8080
+PI=analog@169.254.15.234 ./radar/outils/deploy.sh      # puis http://169.254.15.234:8080
 ```
 
 - Un hub Dell DA310 branché derrière un hub USB 2.0 n'apparaît pas sur le Mac : le brancher directement en USB-C.
 
-## En cas de bug : `python health_check.py`
+## En cas de bug : `python radar/outils/health_check.py`
 
 Une seule commande, environ 11 s. Elle affiche OK / WARN / FAIL avec un indice pour chaque test et renvoie le code 1 s'il y a un FAIL. `--no-rf` saute le seul test qui émet.
 
 | Groupe | Ce qui est vérifié |
 |---|---|
 | Connexions | ports IIO de la Pluto et du Pi (en parallèle) |
-| Fichiers | `.pkl` de calibration présents et cohérents ; plage de LO de chaque lab ≤ 12.55 GHz |
+| Fichiers | `.pkl` de calibration présents et cohérents ; plage de LO de chaque lab de `kraft/` ≤ 12.55 GHz |
 | Pluto | firmware et mode 2r2t ; état TDD (remis à zéro si les portes sont fermées) ; DMA RX ; DMA TX (bouclage numérique) |
 | Phaser | présence des composants IIO ; tensions 1.8/3.0/3.3/4.5/5 V, courant et température (AD7291) ; verrouillage du PLL (tension Vtune du VCO) ; LO maximal verrouillable |
 | Chaîne complète | bruit RX avec gain des éléments à 127 puis à 0 ; équilibre RX1/RX2 ; battement à 100 kHz TX → antenne → RX |
@@ -69,12 +90,12 @@ Le script laisse toujours la Pluto en mode normal. Les tests qui touchent le mê
 
 | Symptôme | Cause | Solution |
 |---|---|---|
-| La fenêtre d'un lab s'ouvre puis tourne indéfiniment, ou `Errno 110` | Après un lab **ChirpSync** ou **Range_Doppler**, le TDD de la Pluto reste armé : le **canal 1** bloque le DMA RX | Automatique : les labs CW, FMCW et CFAR appellent `reset_tdd()` au démarrage. Sinon `python tdd_reset.py`, ou débrancher puis rebrancher la Pluto |
+| La fenêtre d'un lab s'ouvre puis tourne indéfiniment, ou `Errno 110` | Après un lab **ChirpSync** ou **Range_Doppler**, le TDD de la Pluto reste armé : le **canal 1** bloque le DMA RX | Automatique : les labs CW, FMCW et CFAR appellent `reset_tdd()` au démarrage. Sinon `python radar/sources/tdd_reset.py`, ou débrancher puis rebrancher la Pluto |
 | Le lab tourne mais le spectre est vide (pas de pic à 100 kHz) | Le **canal 2** du TDD bloque le DMA TX : la Pluto émet des zéros. La séquence de sortie d'ADI rouvre le RX mais pas le TX | Comme ci-dessus : `reset_tdd()` ouvre les deux portes |
 | Signal bruité ou absent en haut de la rampe | Sur notre carte, le PLL/VCO **décroche au-dessus de ~12.55 GHz** (mesuré avec Vtune). Quatre labs montent jusqu'à 12.6–12.65 GHz | Baisser `output_freq` : 12.0e9 pour FMCW/CFAR Waterfall, 9.9e9 pour les ChirpSync. `health_check.py` signale ces labs en WARN |
 | `BrokenPipeError` au lancement | Le Pi n'a pas encore libéré la connexion du script précédent | Relancer |
 | Segfault (code 139) à la fermeture | Bug de libiio à la fermeture, sans gravité | Aucune |
-| Labs non calibrés | `load_gain_cal()` lit les `.pkl` dans le **dossier courant** | Lancer depuis ce dossier |
+| Labs non calibrés | `load_gain_cal()` lit les `.pkl` dans le **dossier courant** | Lancer les labs depuis `radar/calibration/` |
 
 ## Calibration (HB100)
 
@@ -88,38 +109,19 @@ Les fichiers `gain_cal_val.pkl` et `phase_cal_val.pkl` sont propres à **notre**
   - gains de 0.80 à 1.00 (environ 2 dB d'écart) ;
   - phases `[0, -14, -65, -73, 104, 98, 73, 121]°` ;
   - le saut d'environ 177° entre les éléments 4 et 5 correspond au passage d'un sous-réseau (ADAR1000) à l'autre, il est normal.
-- Pour une autre carte : refaire la calibration puis copier les deux `.pkl` ici.
+- Pour une autre carte : refaire la calibration puis copier les deux `.pkl` dans `radar/calibration/`.
 
-## Radar à balayage dans le navigateur (`web_scan/`)
+## Radar à balayage dans le navigateur (`radar/`)
 
 Le Pi fait tourner le radar FMCW, balaie le faisceau de −60° à +60° et sert une page web (vue de dessus, B-scan, spectre et seuil CFAR, réglages). Tout le traitement tourne sur le Pi ; le navigateur ne fait qu'afficher.
 
-```bash
-# 1. brancher la Pluto sur un port USB du Pi (pas sur le Mac)
-# 2. depuis ce dossier, sur le Mac :
-./web_scan/deploy.sh            # copie vers ~/aeris_scan sur le Pi, arrête un ancien serveur, lance le nouveau
-# 3. ouvrir http://phaser.local:8080 (ou l'adresse du Pi, voir « Réseau »)   — Ctrl-C dans le terminal arrête le serveur proprement
-```
-
-Sans matériel, en simulation (trois cibles fixes) : `python web_scan/server.py --sim` puis http://localhost:8080.
-
-- **Configurations nommées** (cadre en haut de la barre latérale) : enregistrer les réglages sous un nom, les recharger, choisir celle chargée au démarrage (★). Fichier `~/aeris_scan/configs.json` sur le Pi, créé au premier lancement à partir de `web_scan/configs.example.json` : configuration « drone » (portée 15 m, CFAR biais 7 dB, lissage 31, 4 lectures moyennées) par défaut, et « extérieur 12-12 » (portée 6 m, réglée sur des personnes).
-- **Calibration auto** : règle les gains puis le biais CFAR pour voir 2 à 5 objets.
-- **Fond** : « Enregistrer le fond » mémorise la scène vide puis la soustrait (une cible immobile disparaît aussi).
-- Outils : `web_scan/bench_steer.py` (vitesse des modes de pointage), `web_scan/capture_scene.py` (capture d'une scène en .npz pour régler hors ligne). Tous deux tournent sur le Pi, serveur arrêté.
+- Lancement : `.\windows\radar.ps1` (PC Windows) ou `./radar/outils/deploy.sh` (bash). Les deux copient `radar/` vers `~/aeris_scan` sur le Pi, arrêtent un ancien serveur et lancent le nouveau. La Pluto doit être sur l'USB du Pi.
+- Sans matériel : `.\windows\radar.ps1 --local --scene clairiere_stationnaire`, ou `python radar/server.py --scene clairiere_stationnaire` puis http://localhost:8080 (`--sim` : trois cibles fixes).
+- **Configurations nommées** (cadre en haut de la barre latérale) : fichier `~/aeris_scan/configs.json` sur le Pi (`configs.json` à la racine en local), créé au premier lancement à partir de `radar/configs.example.json`.
+- **Calibration auto**, **fond**, **MTI**, **enregistrement** (`--record DIR`) : voir `radar/CLAUDE.md`.
+- Outils (`radar/outils/`) : `banc.py` (banc de détection sur scénario), `rapide.py`, `terrain.py` (pilotage d'un essai), `analyse_terrain.py` (dépouillement), `bench_steer.py` et `capture_scene.py` (sur le Pi, serveur arrêté), `health_check.py`, `deploy.sh`.
 
 Un seul programme à la fois doit parler au matériel : arrêter le serveur avant de lancer un lab ou `health_check.py`.
-
-## Fichiers ajoutés
-
-- `tdd_reset.py` : `reset_tdd(uri)` remet la Pluto en mode normal (TDD coupé, portes RX/TX ouvertes). Peut aussi se lancer seul.
-- `health_check.py` : le diagnostic décrit plus haut.
-- `fmcw_core.py` : réglages FMCW, `setup_hardware()`, `Radar`, CFAR (`ca_cfar`) et extraction des cibles (`find_targets`). Sans Qt, compatible python 3.9 (tourne aussi sur le Pi). Le traitement s'importe sans matériel.
-- `FMCW_Radar_CFAR.py` : lab FMCW propre, sans TDD, avec CFAR et distance des cibles.
-- `FMCW_Radar_Scan.py` : « radar lidar » en Qt piloté depuis le Mac (balayage du faisceau, vue de dessus). Abandonné (lent en Wi-Fi) : utiliser `web_scan`.
-- `web_scan/` : radar à balayage servi par le Pi (section ci-dessus), simulateur `web_scan/simu/` et banc `web_scan/banc.py`.
-- `rapports/` : comptes rendus (problèmes de `web_scan` et leurs solutions, essai extérieur et calibration auto, diagnostic) et `00-journal-des-demandes.md` (toutes les demandes faites aux agents). `rapports/figures.py` régénère les figures.
-- `goals.md` : objectifs finaux du pipeline radar (fond glissant, suivi Kalman).
 
 ## Historique du fork
 
@@ -142,15 +144,8 @@ Du plus ancien au plus récent, depuis `73f318a` (dernier commit upstream) :
 15. **web_scan** : serveur sur le Pi, pointage par la RAM des ADAR1000 (0.5 ms par angle), page web, gain auto, calibration auto, configurations nommées.
 16. **Pont ZR30** : envoi de la cible à la caméra (retiré le 2026-12-18 avec tout le code caméra : la ZR30 n'est plus utilisée).
 17. Rapports et objectifs.
+18. **Réorganisation (2026-12-19)** : `web_scan/` et les fichiers communs deviennent `radar/` ; les scripts de Jon Kraft vont dans `kraft/` (`origine/` exacte, `equipe/` modifiée).
 
 ## Notes pour un agent (Claude)
 
-- **Lire `CLAUDE.md` en premier** : banc, erreurs déjà rencontrées et leurs causes, mesures faites, détails de `web_scan` (RAM des ADAR1000, séquenceur, API HTTP). Puis `goals.md` pour la suite, et `rapports/` pour l'historique des essais.
-- Vérifier sans matériel : `python web_scan/server.py --sim --port 8091 --run-for 30` (s'arrête seul). Banc de détection : `python web_scan/banc.py web_scan/scenarios/clairiere_approche.json --set mti=true`.
-- API du serveur : `GET /api/stream` (SSE : événements `config`, `step` par angle avec `detections`, `sweep`, `status`), `GET /api/config`, `POST /api/settings`, `/api/background`, `/api/autocal`, `GET|POST /api/configs`.
-- Ne pas laisser tourner de serveur ou de lab après un test : lancer, tester, arrêter. Un serveur oublié sur le Pi bloque la Pluto (`Device or resource busy`) ; `deploy.sh` l'arrête avant de relancer.
-- Un seul script à la fois doit parler au matériel : deux processus qui écrivent sur la Pluto ou le PLL faussent leurs mesures.
-- Avant tout diagnostic, lancer `python health_check.py`.
-- Le LO du Phaser vaut `my_phaser.frequency × 4`. Dans les labs ChirpSync, il vaut `output_freq + signal_freq + center_freq`. Ne jamais dépasser 12.55 GHz sur cette carte.
-- Le canal 1 du TDD contrôle le RX, le canal 2 le TX, et les deux doivent être à polarité 1 hors TDD. Ne pas laisser `sdr.loopback = 1` : ça bloque le RX.
-- Les tensions de `ad7291` sont lues derrière des ponts diviseurs (facteurs dans `adi/cn0566.py`). `voltage7` × 7.98 donne Vtune.
+Lire `CLAUDE.md` à la racine, puis `radar/CLAUDE.md` ou `kraft/CLAUDE.md` selon le sous-système.

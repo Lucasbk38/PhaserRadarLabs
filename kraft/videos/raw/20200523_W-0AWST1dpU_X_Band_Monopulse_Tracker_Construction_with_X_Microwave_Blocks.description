@@ -1,0 +1,10 @@
+This is a time lapse video (1 frame every 3 sec) showing construction of an X Band (10.5GHz) monopulse tracker using X Microwave blocks.   You can see this circuit in action, and understand the reasons why for it here:  
+https://youtu.be/0hnWfTvETcU?t=4538
+
+All ICs are from Analog Devices:
+www.analog.com/adar1000
+www.analog.com/adf4371
+www.analog.com/ltc5553
+
+The X Microwave module blocks can be purchased at:
+www.xmicrowave.com

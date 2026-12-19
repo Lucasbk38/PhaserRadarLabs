@@ -1,12 +1,16 @@
 __pycache__/
 *.pyc
 .DS_Store
-# web_scan named configurations written at run time (see web_scan/configs.example.json)
+# named configurations written at run time by radar/server.py (see radar/configs.example.json)
 configs.json
-# web_scan server logs (diag.py), next to configs.json
+# radar/server.py logs (diag.py), next to configs.json
 logs/
 # generated from the .md reports (large, embedded images)
 rapports/*.html
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+# Kraft recordings (part 7 of his series, 340 MB, > GitHub file limit): local copy only, see donnees/README.md
+donnees/kraft-partie7/
+# yt-dlp metadata: the format URLs carry the IP address of the PC that downloaded them
+kraft/videos/raw/*.info.json

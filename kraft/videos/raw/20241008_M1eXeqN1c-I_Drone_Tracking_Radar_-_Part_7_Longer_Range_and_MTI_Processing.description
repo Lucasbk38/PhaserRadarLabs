@@ -1,0 +1,28 @@
+This is the 7th video in the DIY radar project.  In this video, we'll use MTI processing to reduce ground clutter.  Then try out the radar with a new lower cost transmit antenna.  Next, I'll add a transmit amplifier and see if we can reach 100 meters of range.  Finally, I'll explain how you can try out your own radar processing algorithms on this data.  And if you do something with this data, let me know, and I'll include it in a future video.  
+  
+0:00 -- Introduction
+1:01 -- MTI Processing
+4:51 -- MTI Demo
+5:34 -- Increase Radar Range
+6:40 -- New Transmit Antenna Range Demo
+7:21 -- Transmit Amplifier Range Demo
+7:42 -- Radar Signal Processing without Hardware
+
+Please post all requests for technical support here:
+https://ez.analog.com/adieducation/university-program/
+
+The Phaser radar data can be found here:
+https://ez.analog.com/adieducation/university-program/m/file-uploads
+
+The new x band amateur sat comm antenna is here:
+https://www.ebay.com/itm/394456269259
+
+HMC451 amplifier is here:
+https://www.analog.com/en/products/hmc451lp3.html#part-details
+
+Here are the links used in this video:
+Phaser:  https://wiki.analog.com/phaser
+Radar Software:  https://github.com/jonkraft/PhaserRadarLabs
+YouTube Playlist:  https://www.youtube.com/playlist?list=PLxC4LYGYcMqmPDEr8E8AlktQPcuHx4izm
+Pluto and PYSDR-IIO getting started:
+https://youtu.be/ph0Kv4SgSuI

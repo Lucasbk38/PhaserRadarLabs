@@ -1,0 +1,11 @@
+This is the 2nd video in my series that goes hands on with electronically steerable antenna arrays (ESA).   In each video, I'll give some theory/background on a beamforming topic, and then do an example, with real hardware, to demonstrate how that idea works and what the programming looks like to implement it.  
+
+In this video, we look at the array factor and measuring the half power beamwidth of the main beam.  We also understand where sidelobes come from, and how to measure them.  And conclude with how to control and view this in MATLAB.  
+
+Please post all requests for technical support here:
+https://ez.analog.com/adieducation/university-program/
+
+Here are the links used in this video:
+Phaser:  https://wiki.analog.com/phaser
+Beamforming Software:  https://github.com/jonkraft/PhaserBeamforming
+MATLAB scripts for Phaser:  https://github.com/mathworks/Phaser-Control-with-MATLAB

@@ -3,8 +3,8 @@
 À suivre par l'agent Claude du PC de terrain, avec l'équipe. Lire d'abord les sections 1 et 2 du `CLAUDE.md` (un seul processus sur le matériel, ne rien laisser tourner, ne pas modifier la config « drone »).
 
 **But** : enregistrer les **IQ bruts** de vraies scènes, avec des repères horodatés, pour :
-- caler le simulateur (`web_scan/simu/`) : niveau de la fuite TX → RX, niveau d'un écho connu, bruit, fouillis de la clairière ;
-- régler le CFAR et le post-traitement **hors ligne**, sur des données réelles, avec `web_scan/banc.py` ;
+- caler le simulateur (`radar/sources/simu/`) : niveau de la fuite TX → RX, niveau d'un écho connu, bruit, fouillis de la clairière ;
+- régler le CFAR et le post-traitement **hors ligne**, sur des données réelles, avec `radar/outils/banc.py` ;
 - savoir jusqu'où on voit vraiment le drone.
 
 Rien n'est réglé pendant l'essai : on enregistre, c'est tout. Les réglages se feront ensuite sur les enregistrements.

@@ -1,0 +1,47 @@
+# Tips and Tricks for using X-Microwave Prototyping Blocks
+# https://www.youtube.com/watch?v=e2vkdkvnj6Q  (20220910)
+# source : sous-titres YouTube (20220910_e2vkdkvnj6Q_Tips_and_Tricks_for_using_X-Microwave_Prototyping_Blocks.en.vtt)
+
+[00:00] hello everyone my name is John craft I'm an fa for Analog Devices more and more lately I've been seeing a lot of X microwave blocks at the companies that I support here in Colorado uh and this is great X microwave does very cool stuff and I've been using their modules for for quite a while for prototyping as well as for my own projects and education uh but one of my customers recently asked me for some tips and
+
+[00:20] tricks on how I use those X microw blocks and how I build with them so that's what this video will be I'll show you how I organize all the components and tools that I use then I'll show you some custom holders that I 3D printed to help with assembly next I'll show you a very helpful interface board that Analog Devices developed with X microwave and this board allows you to easily connect the X microwave plates to a Raspberry Pi
+
+[00:42] or fpga board and it handles all of the data and power for those X microwave blocks finally we'll put it all together and walk through an example of building a new fmcw xand radar using all the X micro blocks so first let's talk about organization there's many small parts in the X microwave Universe here's some of the key components RF blocks uh and bias blocks dma probes anchors uh the little gold wafer jumpers and the protop plate
+
+[01:12] that we build it all on I've not used the walls and Lids so I'll skip those and to put all these things together there are several different screws and some of them are very close in length to the others and if you use the wrong screw then that screw could poke through the back side of the board and that will make it harder to install the the power and control plates on the back so it's important to always use the right screw
+
+[01:33] for the right purpose so with all these little Parts getting them organized is very important so this little compartment box here has been very helpful to me uh you can see that I've labeled the four types of screws that I use with their part number but also with their purpose I.E module to board or it's an SMA screw uh Etc then you can see all the ground signal ground anchors there's three styles of these anchors then plus the
+
+[01:59] little gold jumper that sits across the blocks sometimes it's hard to get those anchors in place without brushing away that gold jumper and maybe there's a better way to do it uh but for me what helped is this little device that I created that I call the anchor arranger I put it on thingiverse if you want to 3D print your own basically it holds the anchors with the appropriate screws already pre-loaded into it then I just
+
+[02:22] have to lift it off and set it directly on the ground signal ground jumper I find that that jumper moves a lot less when I when I do it this way and since we're on thingiverse and talking about 3D printed accessories uh let me tell you about another handy invention of mine I call it the hex holder the idea is that it's a lot easier to install these hex screws if they are all facing up then I can just
+
+[02:45] grab one and it's already in the right orientation to screw down so the hex holder has a little funnel on it so that when you drop a screw in there it automatically sorts it so that the hex head faces up then it is easy to grab with a pair of tweezers so that is also on thingiverse and you can try it out if you think it would be helpful to so let me talk about one more device that may also be helpful in your
+
+[03:09] prototyping this is the standard um interface that X microwave gives you and it just attaches to to the Proto plate like that there's a different connector that I've started using and it's it's this one here uh this was made jointly by Analog Devices and X microwave so you can see X microwave original connector there on the bottom and then um the new connector on top here both both are available this
+
+[03:38] the low one on the lower one is not obsolete by any means it's it's still available the one on the top though is very useful it gives you a number of different chip select and spy lanes and I squired C ports and stuff like that so that each when you're soldering in the power and the digital lines you could solder them each into its own individual hole and it's just much easier to put together and then that face plate
+
+[04:04] connects to another board via two ripping cables for all of your power and data connections so all of your power lines come in through this black cable and then all of your digital lines like from the Raspberry Pi or from an FMC board uh they come in through this through this ribbon cable here this board here generates all of your power supplies Based On A Plus 12vt rail so it'll generate negative supplies it's got
+
+[04:32] three adjustable supplies right here it's got fixed supplies you can go to this website here for more information also got a nice uh YouTube video showing how to use it and connect it and what some of the features are this is the ribbon cable that would just go to your Raspberry Pi uh and then it also has an FMC port on the bottom if you want to plug this in to an fpga development board uh in which case it would also
+
+[05:04] Supply Power so anyway it's a very slick solution to supply all of your digital lines all of your power there's level shifters in here so you can choose between 1.8 or 3.3 volt logic and and in which direction that logic is going to go so it's a very it's a very nice clean solution and again it just it plugs right into this this board here so all your power goes in there all your digital lines go in there
+
+[05:29] and then again this board allows you to connect multiple spy buses uh you could have sc- clock for spy bus zero say going to multiple Parts on the backside and each one gets its own solder hole so it's a very nice very clean uh solution so this is now a time lapse of me disassembling a board I need to create a new board and so I'm going to reuse a bunch of these modules and you can see me using those 3D printed anchor
+
+[05:57] arrangers there they work out well well to just um remove the the jumpers and the anchors and just slide them in there and then they're they're ready to go for next time I'm also using an electric screwdriver fitted with a 11/16 inch bit I generally only use that to remove the screws from the boards it just goes a lot faster okay so now we're finally ready to build our new board this is a board that I'm doing for Michael Henri we're
+
+[06:30] doing a presentation at the G radio conference at the end of September in Washington DC so this is a board we're working on uh we just launched their lay layout tool and I can show you the design that we're doing so it's all going to fit on one Proto plate there's a ramping synthesizer here that's going to generate our fmcw chirp that Lo is going to be split to two mixers this mixer is going to be on the
+
+[07:03] transmit side so we're going to just transmit an if tone it's going to be upcon converted to about 10 GHz and then that will go to an antenna reflect back off of an object come back in through another antenna connected to this SMA launch go through some filters and mix down to about 2.2 GHz and then that's going into the receip port of Pluto and in the guro conference we'll talk about how to control these and log
+
+[07:30] devices blocks via spy using gu radio okay so now I got this we got a very nice layout we got the bill of materials for all the all the blocks that we need to do and all the all the jumpers and anchors and so now we just need to build it and this is the time lapse of that board assembly so I apologize in advance for the video quality I kind of had to trade off me getting in there with the low power inspection scope and the
+
+[07:58] bright lights for optimal filming quality so I realize it's not great um uh and don't feel like you have to watch the rest of this video this will go on for another minute or two uh I tried to speed it up as much as I could but it just to give you an idea of how these things get assembled and put together you'll see me using some of those 3D printed little blocks that we talked about before and now I'm connecting in the
+
+[08:29] control and bio circuitry on the back of the board and then I'll solder that into that um that bridge plate you can also see me installing SMA launches there this is what I really love about X microwave is that I can uh insert those SMA launches in there I can test the board make sure that that section of circuitry is working before I go into the next section and so that's what I did you can see now I've removed the
+
+[08:51] launches but but I did go in there test them with the Spectrum analyzer and make sure everything was working before I proceeded on but here is that low power inspection lens so this is a big 5x magnifying glass you know one of those LED lighted ones and uh it works great I love it and it works really great for attaching the jumpers and that's uh that's pretty much it we'll just uh finish out here with
+
+[09:24] the time lapse building this board but I hope those tips and tricks were helpful if you have your own tips and tricks that you'd like to share please add them to the comments I'd love to hear what other people are doing okay thank you

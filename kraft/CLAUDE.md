@@ -1,0 +1,85 @@
+# kraft/ : code, données et vidéos de Jon Kraft
+
+Règles générales : [../CLAUDE.md](../CLAUDE.md).
+
+## Règle absolue
+
+**Ne jamais modifier `origine/`.** C'est la copie exacte de https://github.com/jonkraft/PhaserRadarLabs (remote
+git `kraft`, branche `kraft/main`). Vérifier à tout moment :
+
+```bash
+for f in kraft/origine/*; do git show kraft/main:$(basename $f) | cmp -s - $f || echo "DIFFÉRENT : $f"; done
+```
+
+Pour adapter un script : copie dans `bis/`, qui **importe** les fonctions de traitement de `origine/` au lieu de
+les recopier (le cœur doit rester strictement le sien).
+
+## Contenu
+
+| Dossier | Contenu |
+|---|---|
+| `origine/` | Ses 8 scripts + README, tels quels. |
+| `equipe/` | Les mêmes scripts **modifiés par Lucas** (anciennement à la racine du dépôt), plus `FMCW_Radar_CFAR.py`, `FMCW_Radar_Scan.py` (appli Qt abandonnée) et `utils.py` (adresses, copie de `radar/utils.py`). |
+| `bis/` | Nos adaptations (étape 4 : rejeu de nos enregistrements, intégration au serveur). |
+| `videos/` | `SYNTHESE.md` (ce qu'il faut retenir, tableau Kraft contre nous), `transcriptions/` (21 vidéos, parties 1–7 de « Drone Tracking Radar »), `raw/` (sous-titres, descriptions ; les `.info.json` restent en local). |
+
+Écarts `equipe/` contre `origine/` (lignes ajoutées/supprimées, hors espaces et fins de ligne) :
+
+| Fichier | +/− | Nature |
+|---|---|---|
+| `CFAR_RADAR_Waterfall.py` | 35/24 | `utils`, `reset_tdd`, pyright |
+| `CFAR_RADAR_Waterfall_ChirpSync.py` | 39/23 | idem |
+| `CW_RADAR_Waterfall.py` | 29/19 | idem |
+| `FMCW_RADAR_Waterfall.py` | 93/33 | + spectre zoomé 100–110 kHz |
+| `FMCW_RADAR_Waterfall_ChirpSync.py` | 35/19 | idem |
+| `Range_Doppler_Plot.py` | 25/24 | `rx_gain` 60→20, `max_range` 100→3, objet gpios, `utils` |
+| `Range_Doppler_Processing.py` | 3/3 | |
+| `target_detection_dbfs.py` | 1/4 | `cfar()` renvoie toujours 3 valeurs |
+
+## Lancer ses labs (matériel)
+
+- Les labs lisent `gain_cal_val.pkl` / `phase_cal_val.pkl` dans le **dossier courant** : lancer depuis
+  `radar/calibration/` (`python ../../kraft/equipe/CW_RADAR_Waterfall.py`). Sans eux : pas de calibration, sans
+  message d'erreur.
+- `equipe/` importe `utils.py` (adresses) ; `origine/` a les adresses en dur (`ip:192.168.2.1`,
+  `ip:phaser.local`) : Pluto sur l'USB du PC qui lance le lab.
+- **LO** : FMCW et CFAR Waterfall montent à 12.645 GHz, les deux ChirpSync à 12.6 GHz : au-dessus de la limite de
+  12.55 GHz de notre carte (`health_check.py` les signale en WARN).
+- Les labs ChirpSync et Range_Doppler laissent le **TDD armé** : ensuite `python radar/sources/tdd_reset.py`.
+- Un seul processus sur le matériel : arrêter le serveur radar avant.
+
+## Partie 7 (drone à ~100 m) : réglages et données
+
+- 4 MS/s, 500 MHz, **dent de scie unique de 300 µs déclenchée par TDD** (`ramp_mode = "single_sawtooth_burst"`,
+  `tx_trig_en = 1`), PRI 0,5 ms, 256 chirps par trame, faisceau fixe 0°, taper Blackman.
+- Matériel : ampli HMC451 +22 dB (~100 mW), cornet. Traitement : range-Doppler + MTI 2 impulsions avec réalignement
+  de phase par corrélation.
+- Données : `donnees/kraft-partie7/phaser_amp_4MSPS_500M_300u_256_m3dB.npy` (77 trames × 256 chirps × 1079
+  points, complex128, 340 Mo, **non versionné**) et `..._config.npy` =
+  `[sample_rate, signal_freq, output_freq, num_chirps, chirp_BW, ramp_time_s, frame_length_ms]`
+  = `[4e6, 1e5, 9.9e9, 256, 5e8, 3e-4, 0.5]`. Source : zip « amp_radar_data » d'ez.analog.com (file-uploads 3426,
+  site injoignable depuis FOND015 : téléchargement par navigateur).
+- Format : `all_data[trame] = rx_bursts` (chirps × points de la partie linéaire, somme ch0 + ch1).
+
+## Nous contre lui
+
+| | Kraft partie 7 | Aeris (`radar/sources/phaser.py`) |
+|---|---|---|
+| Rampe | dent de scie 300 µs, déclenchée (TDD) | triangulaire continue 500 µs, non déclenchée (`tx_trig_en = 0`) |
+| Bande, échantillonnage | 500 MHz, 4 MS/s | 100 MHz (cornet 90 m), 0,6 MS/s |
+| Émission | +22 dB d'ampli | aucun ampli |
+| Faisceau | fixe | balayage |
+
+**Découpage de nos captures en chirps** (étape 4, mesuré sur `sweep_00100.npz` du 2026-12-18, faisceau 0°) : la
+fréquence instantanée repliée de la fuite forme un carré net d'environ ±600 Hz, bascules franches toutes les 300
+échantillons (période 600 = 1 ms), écart entre périodes 20 Hz. Proposition : repérer chaque début de montée sur la
+fuite, sauter 10 % de la rampe (comme Kraft), garder le reste de la montée, soit ~54 chirps × 270 points par angle.
+Vérifier en simulation (vérité connue), par la netteté des bascules sur chaque capture, puis au banc (capture TDD
+contre capture continue).
+
+## Les 4 façons de faire tourner son code (validé le 2026-12-19)
+
+1. Son code sur ses données (`origine/Range_Doppler_Processing.py` sur `donnees/kraft-partie7/`).
+2. Son code sur nos enregistrements, via le découpeur.
+3. Dans la page du serveur unique (`radar/`), traitement « Kraft » : sources Rejeu Kraft ou Rejeu Aeris découpé.
+4. Sur le terrain : source « Phaser déclenché » (TDD) dans `radar/`, qui enregistre au format de Kraft.

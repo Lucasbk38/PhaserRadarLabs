@@ -1,0 +1,28 @@
+This is the second video in a new 5 part series where I will show you how to build and program your own radar.  At the end, we'll use it to locate a small drone.  In this video, we'll explore the fundamentals of pulsed radar, and then continuous wave (CW) radar.  We'll conclude with a demonstration and examination of the Python program to implement this.  
+0:00 -- Hardware Selection
+2:44 -- Pulsed Radar
+5:18 -- Range Resolution
+7:52 -- Continuous Wave (CW) Radar
+10:22 -- CW Radar Demonstration
+11:12 -- CW Radar Software
+18:18 -- Conclusion
+
+Here are the links used in this video:
+
+Technical Support Questions on any of these products from Analog Devices should go here:
+https://ez.analog.com/adieducation/university-program/
+
+Phaser:  https://wiki.analog.com/phaser
+
+Radar Software:  https://github.com/jonkraft/PhaserRadarLabs
+
+YouTube Playlist:  https://www.youtube.com/playlist?list=PLxC4LYGYcMqmPDEr8E8AlktQPcuHx4izm
+
+MIT Lincoln Labs Coffee Can Radar:
+https://ocw.mit.edu/courses/res-ll-003-build-a-small-radar-system-capable-of-sensing-range-doppler-and-synthetic-aperture-radar-imaging-january-iap-2011/
+
+Luigi Cruz's CW Radar Video:
+https://youtu.be/1Xnwza5nvmo?si=Um9OemGQum985sFh
+
+Pluto and PYSDR-IIO getting started:
+https://youtu.be/ph0Kv4SgSuI

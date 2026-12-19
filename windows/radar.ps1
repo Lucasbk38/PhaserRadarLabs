@@ -2,6 +2,8 @@
 #   .\windows\radar.ps1 [--serveur] [--page] [--copie] [--pi user@hote] [--forward] [--forward-port N]
 #                       [--serveur-args "..."]
 #   Sans option : --serveur (copie + radar sur le Pi + page web).
+#   --local --scene NOM [--port N] : tout sur ce PC, sans radar : simulation radar/scenarios/NOM.json,
+#                     meme serveur et meme page, sur http://localhost:8080 (env mamba phaser).
 #   --forward (alias --relais) [--forward-port N, defaut 8080] : relais pour les autres PC du reseau du PC (Wi-Fi) :
 #                     http://<IP du PC>:N/ affiche la page du Pi. Tunnel ssh -L 0.0.0.0:N:127.0.0.1:8080, relance s'il
 #                     meurt. Avec --serveur, il demarre une fois le serveur pret. --forward seul : tunnel uniquement.
@@ -28,15 +30,45 @@ if (-not $legacy) {
   for ($i = 0; $i -lt $a.Count; $i++) {
     $k = $a[$i].TrimStart('-').ToLower()
     if ($alias.ContainsKey($k)) { $k = $alias[$k] }
-    if ($k -in 'serveur', 'page', 'copie', 'forward') { $f[$k] = $true }
-    elseif ($k -in 'pi', 'serveur-args', 'forward-port') {
+    if ($k -in 'serveur', 'page', 'copie', 'forward', 'local') { $f[$k] = $true }
+    elseif ($k -in 'pi', 'serveur-args', 'forward-port', 'scene', 'port') {
       if ($i + 1 -ge $a.Count) { throw "valeur manquante apres $($a[$i])" }
       $i++; $v[$k] = $a[$i]
     }
-    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 13 | Write-Host; return }
+    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 15 | Write-Host; return }
     else { throw "option inconnue : $($a[$i])  (voir --aide)" }
   }
-  if (-not ($f.serveur -or $f.page -or $f.copie -or $f.forward)) { $f.serveur = $true }
+  if (-not ($f.serveur -or $f.page -or $f.copie -or $f.forward -or $f.local)) { $f.serveur = $true }
+}
+
+# --- Mode local (--local) : le meme radar/server.py sur ce PC, source simulee, page sur localhost ---
+if ($f.local) {
+  if (-not $v.scene) { throw '--local demande une source sans radar : --scene NOM (voir radar/scenarios/)' }
+  $port = if ($v.port) { [int]$v.port } else { 8080 }
+  $envDir = Join-Path $env:USERPROFILE 'miniforge3\envs\phaser'
+  $py = Join-Path $envDir 'python.exe'
+  if (-not (Test-Path $py)) { throw "python de l'env phaser introuvable : $py (voir windows/setup_env.ps1)" }
+  $env:PATH = "$envDir;$envDir\Library\bin;$env:PATH"   # libiio.dll, comme 'mamba activate phaser'
+  $env:PYTHONIOENCODING = 'utf-8'
+  $srvArgs = @('-u', 'radar/server.py', '--scene', $v.scene, '--port', "$port")
+  if ($v['serveur-args']) { $srvArgs += @($v['serveur-args'] -split '\s+' | Where-Object { $_ }) }
+  $p = Start-Process $py -ArgumentList $srvArgs -NoNewWindow -PassThru
+  $null = $p.Handle
+  $u = "http://localhost:$port"
+  try {
+    $ok = $false
+    for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
+      if ($p.HasExited) { throw "le serveur local s'est arrete au demarrage (code $($p.ExitCode))" }
+      try { $null = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 "http://127.0.0.1:$port/"; $ok = $true } catch { Start-Sleep 1 }   # IPv4 : le serveur n'ecoute pas sur ::1
+    }
+    if (-not $ok) { throw "le serveur local ne repond pas sur $u apres 30 s" }
+    Write-Host "page : $u  (Ctrl-C pour arreter)"
+    Start-Process $u
+    while (-not $p.HasExited) { Start-Sleep 1 }
+    exit $p.ExitCode
+  } finally {
+    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Write-Host 'arret' }
+  }
 }
 $fwdPort = 8080
 if ($v['forward-port']) {
@@ -68,13 +100,13 @@ $sshO = @('-o', 'BatchMode=yes')   # pas de mot de passe : echec immediat si la 
 function Copy-ToPi {
   ssh @sshO $PI 'mkdir -p aeris_scan'
   if ($LASTEXITCODE -ne 0) { throw "ssh vers $PI en echec (cle absente ? Pi branche ?)" }
-  scp @sshO -q -r fmcw_core.py tdd_reset.py utils.py gain_cal_val.pkl phase_cal_val.pkl web_scan "$($PI):aeris_scan/"
+  scp @sshO -q -r radar "$($PI):aeris_scan/"
   if ($LASTEXITCODE -ne 0) { throw "copie vers $PI en echec" }
   Write-Host "copie vers $($PI):~/aeris_scan"
 }
 # Un serveur oublie garde la Pluto ("Device or resource busy") : on l'arrete (INT puis KILL).
 function Stop-PiServer {
-  ssh @sshO $PI "pkill -INT -f '[w]eb_scan/server.py' && sleep 3; pkill -KILL -f '[w]eb_scan/server.py'; true"
+  ssh @sshO $PI "pkill -INT -f '([r]adar|[w]eb_scan)/server.py' && sleep 3; pkill -KILL -f '([r]adar|[w]eb_scan)/server.py'; true"
 }
 # --- Relais (--forward) : tunnel ssh + pare-feu + adresses ---
 $fwName = 'Aeris - page radar (forward)'
@@ -121,7 +153,7 @@ if ($legacy) {
       Copy-ToPi
       Stop-PiServer
       Write-Host "page : $pageBase  (Ctrl-C ici arrete le radar)"
-      ssh -t @sshO $PI "cd aeris_scan && python3 -u web_scan/server.py $($rest -join ' ')"
+      ssh -t @sshO $PI "cd aeris_scan && python3 -u radar/server.py $($rest -join ' ')"
     }
     'page'    { Start-Process $pageBase }
   }
@@ -144,7 +176,7 @@ try {
   if ($f.serveur) {
     Stop-PiServer
     $srv = "$($v['serveur-args'])"
-    $cmd = "cd aeris_scan && python3 -u web_scan/server.py $srv"
+    $cmd = "cd aeris_scan && python3 -u radar/server.py $srv"
     $p = Start-Process ssh -ArgumentList "-n -o BatchMode=yes $PI ""$cmd""" -NoNewWindow -PassThru
     $null = $p.Handle; $procs += @{ nom = 'serveur'; p = $p }
     Write-Host "attente de $url ..."

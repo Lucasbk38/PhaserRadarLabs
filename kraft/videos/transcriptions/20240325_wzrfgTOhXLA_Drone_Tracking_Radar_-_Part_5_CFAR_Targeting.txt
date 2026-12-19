@@ -1,0 +1,29 @@
+# Drone Tracking Radar:  Part 5 CFAR Targeting
+# https://www.youtube.com/watch?v=wzrfgTOhXLA  (20240325)
+# source : sous-titres YouTube (20240325_wzrfgTOhXLA_Drone_Tracking_Radar_-_Part_5_CFAR_Targeting.en.vtt)
+
+[00:00] hello again everyone we're continuing this series on how to build a drone tracking radar in the last two videos we explored frequency modulated waveforms and we saw how we could detect range but there was a lot of clutter in those plots and that clutter can make it hard to isolate real targets so we need to figure out what is clutter versus what is a real Target but the problem is that these radar returns can vary wildly with
+
+[00:23] different conditions range and movement so we usually can't just set a constant amplitude threshold to detect targets so carar which stands for constant false alarm rate gives us an Adaptive method to distinguish targets from clutter it does this by setting a signal level threshold which is calculated based on nearby range bins but before we get too far into that I want to say a special thanks to Marshall Bruner a lot of the
+
+[00:46] work that I'm using here came from his master's thesis at Colorado State University and then we work together to implement it on this phaser radar platform okay so this CFR technique is very popular and very widely used today there's actually several different types of cfar algorithms but let's just focus on one called cell averaging cfar so cell averaging is going to be like taking a running average across all of
+
+[01:10] our range bins the basic steps for this algorithm are acquire the data and process the fft pick one of those fft range bins as your sale of Interest then move some number of cells away we call those the guard cells then average some number of cells we call those the reference cells then multiply that average by some bias and that will give us a threshold then we compare that threshold to the cell of interest and if the cell of
+
+[01:40] interest is above the threshold then there is probably a Target in that range bin so let me distill all that down into Three Steps step one is to look at a range bin and compute the average around it step two is to offset that average by some amount that is our Thresh level and you can see it as the red line and then step three is we just delete everything that is below that threshold so what is left over are all
+
+[02:09] of the potential real targets and hopefully not very much clutter so this gives us far fewer signals to have to think about and process then what we started with and we can modify our fmcw program from last week to do all of this this is the python function that we need to add it's essentially just taking a running average around some bin in our FTS and then we mask out all the values in the fft that fall below that
+
+[02:34] threshold and of course this is up on my giup page okay so let's take a look at this in action now so here is our waterfall plot and I'm using the chirp synchronization that we talked about in the last video and so this plot should pretty much look the same as that video but this time I'm going to keep the waterfall levels at their extremes and the past videos I used the waterfall levels to mask out everything except the
+
+[02:58] highest peak that that's kind of cheating uh so we're not going to do that anymore instead we'll apply the cffr Clutter suppression algorithm and see if we can use only that to highlight just the moving Target and here's what that threshold looks like you can see it as the red line right now it just roughly duplicates the yellow fft plot and that is because our bias guard and reference values are all set at their minimum
+
+[03:24] values but if I increase the bias level you can see how that red threshold line moves moves away from the fft next I can change the number of guard cells and this is setting how many fft bins do I want to skip before I start applying a threshold so this is basically setting how big of a Target do I want to detect a small Target would occupy just a few range bins while a large Target like a airplane or a
+
+[03:49] building May occupy many bins so for something like that I would make my number of guard cells much larger and then finally the number of reference cells this is the number of cells beyond the guard cells that will be averaged together to set the threshold so if I make this value very very large then we just get a line that follows the average signal strength versus distance but what we want to do is find some optimal
+
+[04:15] combination of these three variables such that only our Target Peaks above that red threshold line and then after we've set those values we we can apply those values here so now the program is deleting all range bins whose amplitude Falls below that threshold and you can see that that really does clean up the plot quite a bit and of course we can tweak those values a bit further as needed and again here's what it looks
+
+[05:00] like if I turn off the C4 thresholds okay so hopefully that made sense and was interesting and with that we're finally ready to put it all together into a complete radar so that's what we'll do in the next video I'll set this radar up outside and we'll use it to track the distance and veloc of a small drone in that video I'll also cover multi-p fmcw I'll cover two-dimensional 4A transforms and range
+
+[05:37] Doppler plotting as well if that sounds interesting be sure to subscribe and you'll be notified when that video posts thanks again for watching

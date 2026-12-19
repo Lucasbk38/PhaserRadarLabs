@@ -1,0 +1,3400 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.000 --> 00:00:01.670 align:start position:0%
+ 
+So,<00:00:00.160><c> in</c><00:00:00.400><c> this</c><00:00:00.480><c> video</c><00:00:00.800><c> series,</c><00:00:01.120><c> we're</c><00:00:01.360><c> walking</c>
+
+00:00:01.670 --> 00:00:01.680 align:start position:0%
+So, in this video series, we're walking
+ 
+
+00:00:01.680 --> 00:00:03.270 align:start position:0%
+So, in this video series, we're walking
+through<00:00:01.839><c> the</c><00:00:02.000><c> basics</c><00:00:02.320><c> of</c><00:00:02.480><c> a</c><00:00:02.639><c> phased</c><00:00:02.960><c> array</c>
+
+00:00:03.270 --> 00:00:03.280 align:start position:0%
+through the basics of a phased array
+ 
+
+00:00:03.280 --> 00:00:05.190 align:start position:0%
+through the basics of a phased array
+beam<00:00:03.520><c> forming</c><00:00:03.840><c> antenna.</c><00:00:04.560><c> And</c><00:00:04.720><c> we're</c><00:00:04.880><c> using</c>
+
+00:00:05.190 --> 00:00:05.200 align:start position:0%
+beam forming antenna. And we're using
+ 
+
+00:00:05.200 --> 00:00:06.950 align:start position:0%
+beam forming antenna. And we're using
+real<00:00:05.440><c> hardware</c><00:00:05.839><c> and</c><00:00:06.080><c> easily</c><00:00:06.480><c> accessible</c>
+
+00:00:06.950 --> 00:00:06.960 align:start position:0%
+real hardware and easily accessible
+ 
+
+00:00:06.960 --> 00:00:09.110 align:start position:0%
+real hardware and easily accessible
+software<00:00:07.359><c> to</c><00:00:07.520><c> do</c><00:00:07.680><c> all</c><00:00:07.839><c> of</c><00:00:07.919><c> this.</c><00:00:08.720><c> So,</c><00:00:08.880><c> this</c>
+
+00:00:09.110 --> 00:00:09.120 align:start position:0%
+software to do all of this. So, this
+ 
+
+00:00:09.120 --> 00:00:10.950 align:start position:0%
+software to do all of this. So, this
+phased<00:00:09.440><c> array</c><00:00:09.679><c> beam</c><00:00:09.920><c> forming</c><00:00:10.240><c> antenna</c><00:00:10.639><c> can</c><00:00:10.800><c> be</c>
+
+00:00:10.950 --> 00:00:10.960 align:start position:0%
+phased array beam forming antenna can be
+ 
+
+00:00:10.960 --> 00:00:12.310 align:start position:0%
+phased array beam forming antenna can be
+steered<00:00:11.360><c> electronically</c><00:00:11.840><c> with</c><00:00:12.080><c> no</c>
+
+00:00:12.310 --> 00:00:12.320 align:start position:0%
+steered electronically with no
+ 
+
+00:00:12.320 --> 00:00:13.990 align:start position:0%
+steered electronically with no
+mechanical<00:00:12.719><c> movement.</c><00:00:13.200><c> And</c><00:00:13.360><c> in</c><00:00:13.599><c> this</c><00:00:13.759><c> video</c>
+
+00:00:13.990 --> 00:00:14.000 align:start position:0%
+mechanical movement. And in this video
+ 
+
+00:00:14.000 --> 00:00:15.350 align:start position:0%
+mechanical movement. And in this video
+right<00:00:14.160><c> now,</c><00:00:14.320><c> what</c><00:00:14.480><c> I</c><00:00:14.639><c> want</c><00:00:14.719><c> to</c><00:00:14.880><c> do</c><00:00:14.960><c> is</c><00:00:15.120><c> to</c>
+
+00:00:15.350 --> 00:00:15.360 align:start position:0%
+right now, what I want to do is to
+ 
+
+00:00:15.360 --> 00:00:17.189 align:start position:0%
+right now, what I want to do is to
+measure<00:00:15.599><c> what</c><00:00:15.839><c> the</c><00:00:16.080><c> actual</c><00:00:16.400><c> antenna</c><00:00:16.880><c> pattern</c>
+
+00:00:17.189 --> 00:00:17.199 align:start position:0%
+measure what the actual antenna pattern
+ 
+
+00:00:17.199 --> 00:00:19.750 align:start position:0%
+measure what the actual antenna pattern
+is<00:00:17.440><c> of</c><00:00:17.680><c> this</c><00:00:17.840><c> array.</c><00:00:18.480><c> We</c><00:00:18.720><c> saw</c><00:00:18.960><c> this</c><00:00:19.119><c> cool</c><00:00:19.359><c> array</c>
+
+00:00:19.750 --> 00:00:19.760 align:start position:0%
+is of this array. We saw this cool array
+ 
+
+00:00:19.760 --> 00:00:21.510 align:start position:0%
+is of this array. We saw this cool array
+pattern<00:00:20.080><c> from</c><00:00:20.240><c> the</c><00:00:20.400><c> last</c><00:00:20.560><c> video,</c><00:00:21.119><c> and</c><00:00:21.359><c> we're</c>
+
+00:00:21.510 --> 00:00:21.520 align:start position:0%
+pattern from the last video, and we're
+ 
+
+00:00:21.520 --> 00:00:22.790 align:start position:0%
+pattern from the last video, and we're
+going<00:00:21.600><c> to</c><00:00:21.680><c> be</c><00:00:21.840><c> doing</c><00:00:21.920><c> a</c><00:00:22.080><c> lot</c><00:00:22.160><c> with</c><00:00:22.320><c> that</c><00:00:22.480><c> array</c>
+
+00:00:22.790 --> 00:00:22.800 align:start position:0%
+going to be doing a lot with that array
+ 
+
+00:00:22.800 --> 00:00:24.630 align:start position:0%
+going to be doing a lot with that array
+pattern<00:00:23.039><c> throughout</c><00:00:23.359><c> the</c><00:00:23.439><c> remaining</c><00:00:23.760><c> videos.</c>
+
+00:00:24.630 --> 00:00:24.640 align:start position:0%
+pattern throughout the remaining videos.
+ 
+
+00:00:24.640 --> 00:00:27.670 align:start position:0%
+pattern throughout the remaining videos.
+So<00:00:24.880><c> the</c><00:00:25.279><c> question</c><00:00:25.680><c> is</c><00:00:26.560><c> how</c><00:00:26.800><c> far</c><00:00:27.119><c> different</c><00:00:27.439><c> is</c>
+
+00:00:27.670 --> 00:00:27.680 align:start position:0%
+So the question is how far different is
+ 
+
+00:00:27.680 --> 00:00:29.750 align:start position:0%
+So the question is how far different is
+this<00:00:27.840><c> from</c><00:00:28.080><c> a</c><00:00:28.320><c> detailed</c><00:00:28.800><c> precise</c><00:00:29.439><c> you</c><00:00:29.519><c> know</c>
+
+00:00:29.750 --> 00:00:29.760 align:start position:0%
+this from a detailed precise you know
+ 
+
+00:00:29.760 --> 00:00:32.630 align:start position:0%
+this from a detailed precise you know
+true<00:00:30.160><c> antenna</c><00:00:30.640><c> pattern.</c><00:00:31.760><c> Now</c><00:00:32.079><c> the</c><00:00:32.399><c> right</c><00:00:32.559><c> way</c>
+
+00:00:32.630 --> 00:00:32.640 align:start position:0%
+true antenna pattern. Now the right way
+ 
+
+00:00:32.640 --> 00:00:34.069 align:start position:0%
+true antenna pattern. Now the right way
+to<00:00:32.800><c> do</c><00:00:32.880><c> this</c><00:00:33.040><c> comparison</c><00:00:33.440><c> is</c><00:00:33.680><c> to</c><00:00:33.760><c> use</c><00:00:33.920><c> an</c>
+
+00:00:34.069 --> 00:00:34.079 align:start position:0%
+to do this comparison is to use an
+ 
+
+00:00:34.079 --> 00:00:36.150 align:start position:0%
+to do this comparison is to use an
+antenna<00:00:34.480><c> chamber.</c><00:00:35.040><c> Uh</c><00:00:35.280><c> but</c><00:00:35.440><c> these</c><00:00:35.680><c> can</c><00:00:35.840><c> cost</c>
+
+00:00:36.150 --> 00:00:36.160 align:start position:0%
+antenna chamber. Uh but these can cost
+ 
+
+00:00:36.160 --> 00:00:38.069 align:start position:0%
+antenna chamber. Uh but these can cost
+tens<00:00:36.480><c> of</c><00:00:36.640><c> thousands</c><00:00:36.960><c> of</c><00:00:37.120><c> dollars</c><00:00:37.520><c> and</c><00:00:37.840><c> they</c>
+
+00:00:38.069 --> 00:00:38.079 align:start position:0%
+tens of thousands of dollars and they
+ 
+
+00:00:38.079 --> 00:00:39.430 align:start position:0%
+tens of thousands of dollars and they
+take<00:00:38.160><c> a</c><00:00:38.320><c> lot</c><00:00:38.399><c> of</c><00:00:38.559><c> time</c><00:00:38.719><c> to</c><00:00:38.879><c> set</c><00:00:39.040><c> up</c><00:00:39.200><c> and</c>
+
+00:00:39.430 --> 00:00:39.440 align:start position:0%
+take a lot of time to set up and
+ 
+
+00:00:39.440 --> 00:00:41.750 align:start position:0%
+take a lot of time to set up and
+calibrate<00:00:40.000><c> and</c><00:00:40.239><c> process</c><00:00:40.559><c> the</c><00:00:40.800><c> data.</c><00:00:41.520><c> But</c><00:00:41.600><c> in</c>
+
+00:00:41.750 --> 00:00:41.760 align:start position:0%
+calibrate and process the data. But in
+ 
+
+00:00:41.760 --> 00:00:43.110 align:start position:0%
+calibrate and process the data. But in
+the<00:00:41.840><c> last</c><00:00:42.000><c> video</c><00:00:42.239><c> it</c><00:00:42.480><c> was</c><00:00:42.559><c> kind</c><00:00:42.640><c> of</c><00:00:42.719><c> nice</c><00:00:42.879><c> to</c>
+
+00:00:43.110 --> 00:00:43.120 align:start position:0%
+the last video it was kind of nice to
+ 
+
+00:00:43.120 --> 00:00:44.549 align:start position:0%
+the last video it was kind of nice to
+have<00:00:43.280><c> something</c><00:00:43.600><c> that</c><00:00:43.840><c> was</c><00:00:44.000><c> making</c><00:00:44.239><c> these</c>
+
+00:00:44.549 --> 00:00:44.559 align:start position:0%
+have something that was making these
+ 
+
+00:00:44.559 --> 00:00:46.150 align:start position:0%
+have something that was making these
+pattern<00:00:44.879><c> measurements</c><00:00:45.360><c> several</c><00:00:45.760><c> times</c><00:00:45.920><c> a</c>
+
+00:00:46.150 --> 00:00:46.160 align:start position:0%
+pattern measurements several times a
+ 
+
+00:00:46.160 --> 00:00:48.229 align:start position:0%
+pattern measurements several times a
+second.<00:00:46.800><c> Uh</c><00:00:47.039><c> and</c><00:00:47.200><c> then</c><00:00:47.360><c> we</c><00:00:47.600><c> can</c><00:00:47.760><c> make</c><00:00:47.920><c> a</c><00:00:48.079><c> change</c>
+
+00:00:48.229 --> 00:00:48.239 align:start position:0%
+second. Uh and then we can make a change
+ 
+
+00:00:48.239 --> 00:00:50.150 align:start position:0%
+second. Uh and then we can make a change
+and<00:00:48.399><c> we</c><00:00:48.559><c> can</c><00:00:48.640><c> instantly</c><00:00:49.120><c> understand</c><00:00:49.520><c> how</c><00:00:49.920><c> that</c>
+
+00:00:50.150 --> 00:00:50.160 align:start position:0%
+and we can instantly understand how that
+ 
+
+00:00:50.160 --> 00:00:52.470 align:start position:0%
+and we can instantly understand how that
+pattern<00:00:50.559><c> changes.</c><00:00:51.440><c> So,</c><00:00:51.680><c> the</c><00:00:51.920><c> goal</c><00:00:52.079><c> of</c><00:00:52.320><c> this</c>
+
+00:00:52.470 --> 00:00:52.480 align:start position:0%
+pattern changes. So, the goal of this
+ 
+
+00:00:52.480 --> 00:00:55.029 align:start position:0%
+pattern changes. So, the goal of this
+test<00:00:52.719><c> or</c><00:00:53.039><c> this</c><00:00:53.199><c> video</c><00:00:54.239><c> isn't</c><00:00:54.640><c> really</c><00:00:54.800><c> to</c>
+
+00:00:55.029 --> 00:00:55.039 align:start position:0%
+test or this video isn't really to
+ 
+
+00:00:55.039 --> 00:00:56.869 align:start position:0%
+test or this video isn't really to
+replicate<00:00:55.440><c> a</c><00:00:55.600><c> perfect</c><00:00:55.840><c> antenna</c><00:00:56.320><c> pattern</c><00:00:56.640><c> from</c>
+
+00:00:56.869 --> 00:00:56.879 align:start position:0%
+replicate a perfect antenna pattern from
+ 
+
+00:00:56.879 --> 00:01:00.150 align:start position:0%
+replicate a perfect antenna pattern from
+a<00:00:57.280><c> $100,000</c><00:00:58.320><c> system.</c><00:00:59.199><c> Really,</c><00:00:59.680><c> uh,</c><00:00:59.760><c> it's</c><00:01:00.000><c> just</c>
+
+00:01:00.150 --> 00:01:00.160 align:start position:0%
+a $100,000 system. Really, uh, it's just
+ 
+
+00:01:00.160 --> 00:01:02.150 align:start position:0%
+a $100,000 system. Really, uh, it's just
+to<00:01:00.320><c> build</c><00:01:00.559><c> some</c><00:01:00.800><c> confidence</c><00:01:01.280><c> that</c><00:01:01.520><c> we</c><00:01:01.680><c> are</c><00:01:01.840><c> not</c>
+
+00:01:02.150 --> 00:01:02.160 align:start position:0%
+to build some confidence that we are not
+ 
+
+00:01:02.160 --> 00:01:04.310 align:start position:0%
+to build some confidence that we are not
+that<00:01:02.559><c> far</c><00:01:02.879><c> away</c><00:01:03.600><c> for</c><00:01:03.760><c> at</c><00:01:03.760><c> least</c><00:01:04.000><c> the</c><00:01:04.239><c> things</c>
+
+00:01:04.310 --> 00:01:04.320 align:start position:0%
+that far away for at least the things
+ 
+
+00:01:04.320 --> 00:01:06.630 align:start position:0%
+that far away for at least the things
+that<00:01:04.479><c> we</c><00:01:04.640><c> care</c><00:01:04.879><c> about</c><00:01:05.199><c> from</c><00:01:06.000><c> what</c><00:01:06.240><c> the</c><00:01:06.400><c> true</c>
+
+00:01:06.630 --> 00:01:06.640 align:start position:0%
+that we care about from what the true
+ 
+
+00:01:06.640 --> 00:01:08.550 align:start position:0%
+that we care about from what the true
+antenna<00:01:07.119><c> pattern</c><00:01:07.439><c> is.</c><00:01:07.840><c> So,</c><00:01:08.080><c> I'll</c><00:01:08.320><c> show</c><00:01:08.400><c> you</c>
+
+00:01:08.550 --> 00:01:08.560 align:start position:0%
+antenna pattern is. So, I'll show you
+ 
+
+00:01:08.560 --> 00:01:10.550 align:start position:0%
+antenna pattern is. So, I'll show you
+how<00:01:08.640><c> to</c><00:01:08.799><c> get</c><00:01:09.040><c> kind</c><00:01:09.280><c> of</c><00:01:09.280><c> the</c><00:01:09.520><c> rough</c><00:01:09.760><c> pattern</c><00:01:10.080><c> for</c>
+
+00:01:10.550 --> 00:01:10.560 align:start position:0%
+how to get kind of the rough pattern for
+ 
+
+00:01:10.560 --> 00:01:12.870 align:start position:0%
+how to get kind of the rough pattern for
+about<00:01:10.960><c> $12.</c><00:01:12.000><c> Again,</c><00:01:12.320><c> this</c><00:01:12.400><c> is</c><00:01:12.560><c> not</c><00:01:12.720><c> going</c><00:01:12.799><c> to</c>
+
+00:01:12.870 --> 00:01:12.880 align:start position:0%
+about $12. Again, this is not going to
+ 
+
+00:01:12.880 --> 00:01:15.350 align:start position:0%
+about $12. Again, this is not going to
+be<00:01:13.040><c> as</c><00:01:13.280><c> good</c><00:01:13.439><c> as</c><00:01:13.600><c> a</c><00:01:13.840><c> true</c><00:01:14.080><c> antenna</c><00:01:14.640><c> chamber,</c>
+
+00:01:15.350 --> 00:01:15.360 align:start position:0%
+be as good as a true antenna chamber,
+ 
+
+00:01:15.360 --> 00:01:17.270 align:start position:0%
+be as good as a true antenna chamber,
+but<00:01:15.600><c> it</c><00:01:15.760><c> should</c><00:01:15.920><c> be</c><00:01:16.080><c> close</c><00:01:16.320><c> enough</c><00:01:16.640><c> for</c><00:01:16.799><c> us</c><00:01:17.040><c> as</c>
+
+00:01:17.270 --> 00:01:17.280 align:start position:0%
+but it should be close enough for us as
+ 
+
+00:01:17.280 --> 00:01:19.830 align:start position:0%
+but it should be close enough for us as
+we<00:01:17.520><c> explore</c><00:01:17.759><c> these</c><00:01:18.000><c> beam</c><00:01:18.320><c> forming</c><00:01:18.640><c> concepts.</c>
+
+00:01:19.830 --> 00:01:19.840 align:start position:0%
+we explore these beam forming concepts.
+ 
+
+00:01:19.840 --> 00:01:21.270 align:start position:0%
+we explore these beam forming concepts.
+And<00:01:20.000><c> and</c><00:01:20.159><c> it</c><00:01:20.320><c> may</c><00:01:20.400><c> also</c><00:01:20.640><c> be</c><00:01:20.799><c> interesting</c><00:01:21.040><c> just</c>
+
+00:01:21.270 --> 00:01:21.280 align:start position:0%
+And and it may also be interesting just
+ 
+
+00:01:21.280 --> 00:01:23.030 align:start position:0%
+And and it may also be interesting just
+to<00:01:21.439><c> see</c><00:01:21.600><c> how</c><00:01:21.759><c> these</c><00:01:22.000><c> measurements</c><00:01:22.400><c> are</c><00:01:22.560><c> made.</c>
+
+00:01:23.030 --> 00:01:23.040 align:start position:0%
+to see how these measurements are made.
+ 
+
+00:01:23.040 --> 00:01:24.789 align:start position:0%
+to see how these measurements are made.
+Uh<00:01:23.280><c> and</c><00:01:23.439><c> and</c><00:01:23.680><c> I</c><00:01:23.840><c> think</c><00:01:23.920><c> it</c><00:01:24.080><c> will</c><00:01:24.240><c> also</c><00:01:24.479><c> give</c><00:01:24.640><c> you</c>
+
+00:01:24.789 --> 00:01:24.799 align:start position:0%
+Uh and and I think it will also give you
+ 
+
+00:01:24.799 --> 00:01:26.550 align:start position:0%
+Uh and and I think it will also give you
+some<00:01:24.960><c> more</c><00:01:25.119><c> appreciation</c><00:01:25.600><c> for</c><00:01:25.840><c> the</c><00:01:26.080><c> practical</c>
+
+00:01:26.550 --> 00:01:26.560 align:start position:0%
+some more appreciation for the practical
+ 
+
+00:01:26.560 --> 00:01:29.350 align:start position:0%
+some more appreciation for the practical
+difficulties<00:01:27.119><c> that</c><00:01:27.680><c> antenna</c><00:01:28.240><c> engineers</c><00:01:28.640><c> face</c>
+
+00:01:29.350 --> 00:01:29.360 align:start position:0%
+difficulties that antenna engineers face
+ 
+
+00:01:29.360 --> 00:01:31.429 align:start position:0%
+difficulties that antenna engineers face
+uh<00:01:29.439><c> and</c><00:01:29.680><c> and</c><00:01:30.000><c> really</c><00:01:30.240><c> why</c><00:01:30.479><c> they</c><00:01:30.720><c> use</c><00:01:30.960><c> much</c><00:01:31.280><c> more</c>
+
+00:01:31.429 --> 00:01:31.439 align:start position:0%
+uh and and really why they use much more
+ 
+
+00:01:31.439 --> 00:01:33.270 align:start position:0%
+uh and and really why they use much more
+expensive<00:01:31.920><c> systems</c><00:01:32.320><c> than</c><00:01:32.479><c> than</c><00:01:32.880><c> what</c><00:01:33.119><c> I'm</c>
+
+00:01:33.270 --> 00:01:33.280 align:start position:0%
+expensive systems than than what I'm
+ 
+
+00:01:33.280 --> 00:01:35.350 align:start position:0%
+expensive systems than than what I'm
+doing<00:01:33.520><c> here.</c><00:01:34.320><c> Okay.</c><00:01:34.640><c> So</c><00:01:34.880><c> let's</c><00:01:35.040><c> get</c><00:01:35.200><c> started</c>
+
+00:01:35.350 --> 00:01:35.360 align:start position:0%
+doing here. Okay. So let's get started
+ 
+
+00:01:35.360 --> 00:01:37.429 align:start position:0%
+doing here. Okay. So let's get started
+with<00:01:35.520><c> that.</c><00:01:35.920><c> Now</c><00:01:36.159><c> in</c><00:01:36.320><c> the</c><00:01:36.400><c> last</c><00:01:36.640><c> video</c><00:01:37.119><c> uh</c><00:01:37.280><c> we</c>
+
+00:01:37.429 --> 00:01:37.439 align:start position:0%
+with that. Now in the last video uh we
+ 
+
+00:01:37.439 --> 00:01:39.030 align:start position:0%
+with that. Now in the last video uh we
+looked<00:01:37.680><c> at</c><00:01:37.840><c> something</c><00:01:38.159><c> called</c><00:01:38.400><c> the</c><00:01:38.640><c> array</c>
+
+00:01:39.030 --> 00:01:39.040 align:start position:0%
+looked at something called the array
+ 
+
+00:01:39.040 --> 00:01:41.510 align:start position:0%
+looked at something called the array
+factor<00:01:39.439><c> and</c><00:01:39.759><c> the</c><00:01:40.000><c> element</c><00:01:40.400><c> factor.</c><00:01:41.200><c> And</c><00:01:41.360><c> if</c>
+
+00:01:41.510 --> 00:01:41.520 align:start position:0%
+factor and the element factor. And if
+ 
+
+00:01:41.520 --> 00:01:43.109 align:start position:0%
+factor and the element factor. And if
+you'll<00:01:41.759><c> remember</c><00:01:42.159><c> the</c><00:01:42.320><c> element</c><00:01:42.640><c> factor</c><00:01:42.960><c> is</c>
+
+00:01:43.109 --> 00:01:43.119 align:start position:0%
+you'll remember the element factor is
+ 
+
+00:01:43.119 --> 00:01:44.789 align:start position:0%
+you'll remember the element factor is
+the<00:01:43.360><c> radiating</c><00:01:43.840><c> pattern</c><00:01:44.159><c> from</c><00:01:44.320><c> a</c><00:01:44.560><c> single</c>
+
+00:01:44.789 --> 00:01:44.799 align:start position:0%
+the radiating pattern from a single
+ 
+
+00:01:44.799 --> 00:01:46.550 align:start position:0%
+the radiating pattern from a single
+element<00:01:45.119><c> of</c><00:01:45.280><c> the</c><00:01:45.439><c> array.</c><00:01:45.920><c> And</c><00:01:46.079><c> the</c><00:01:46.240><c> array</c>
+
+00:01:46.550 --> 00:01:46.560 align:start position:0%
+element of the array. And the array
+ 
+
+00:01:46.560 --> 00:01:48.789 align:start position:0%
+element of the array. And the array
+factor<00:01:46.880><c> is</c><00:01:47.119><c> the</c><00:01:47.439><c> impact</c><00:01:47.759><c> of</c><00:01:48.000><c> all</c><00:01:48.159><c> the</c><00:01:48.399><c> antenna</c>
+
+00:01:48.789 --> 00:01:48.799 align:start position:0%
+factor is the impact of all the antenna
+ 
+
+00:01:48.799 --> 00:01:50.550 align:start position:0%
+factor is the impact of all the antenna
+elements<00:01:49.119><c> getting</c><00:01:49.360><c> sumped</c><00:01:49.680><c> together.</c><00:01:50.240><c> And</c><00:01:50.399><c> we</c>
+
+00:01:50.550 --> 00:01:50.560 align:start position:0%
+elements getting sumped together. And we
+ 
+
+00:01:50.560 --> 00:01:52.230 align:start position:0%
+elements getting sumped together. And we
+actually<00:01:50.799><c> measured</c><00:01:51.119><c> the</c><00:01:51.439><c> array</c><00:01:51.759><c> factor</c><00:01:52.079><c> and</c>
+
+00:01:52.230 --> 00:01:52.240 align:start position:0%
+actually measured the array factor and
+ 
+
+00:01:52.240 --> 00:01:54.710 align:start position:0%
+actually measured the array factor and
+we<00:01:52.399><c> plotted</c><00:01:52.720><c> that</c><00:01:52.880><c> out.</c><00:01:53.360><c> Uh</c><00:01:53.600><c> and</c><00:01:53.840><c> that</c><00:01:54.240><c> plot</c>
+
+00:01:54.710 --> 00:01:54.720 align:start position:0%
+we plotted that out. Uh and that plot
+ 
+
+00:01:54.720 --> 00:01:56.950 align:start position:0%
+we plotted that out. Uh and that plot
+kind<00:01:55.040><c> of</c><00:01:55.200><c> looked</c><00:01:55.520><c> like</c><00:01:55.759><c> an</c><00:01:56.000><c> antenna</c><00:01:56.399><c> pattern.</c>
+
+00:01:56.950 --> 00:01:56.960 align:start position:0%
+kind of looked like an antenna pattern.
+ 
+
+00:01:56.960 --> 00:01:58.789 align:start position:0%
+kind of looked like an antenna pattern.
+But<00:01:57.119><c> I</c><00:01:57.280><c> said</c><00:01:57.439><c> it</c><00:01:57.600><c> wasn't</c><00:01:57.840><c> quite</c><00:01:58.159><c> because</c><00:01:58.479><c> it</c>
+
+00:01:58.789 --> 00:01:58.799 align:start position:0%
+But I said it wasn't quite because it
+ 
+
+00:01:58.799 --> 00:02:00.709 align:start position:0%
+But I said it wasn't quite because it
+wasn't<00:01:59.119><c> taking</c><00:01:59.439><c> into</c><00:01:59.840><c> account</c><00:02:00.159><c> the</c><00:02:00.399><c> element</c>
+
+00:02:00.709 --> 00:02:00.719 align:start position:0%
+wasn't taking into account the element
+ 
+
+00:02:00.719 --> 00:02:03.510 align:start position:0%
+wasn't taking into account the element
+factor.<00:02:02.159><c> So</c><00:02:02.320><c> let's</c><00:02:02.640><c> try</c><00:02:02.799><c> to</c><00:02:02.960><c> measure</c><00:02:03.280><c> the</c>
+
+00:02:03.510 --> 00:02:03.520 align:start position:0%
+factor. So let's try to measure the
+ 
+
+00:02:03.520 --> 00:02:05.670 align:start position:0%
+factor. So let's try to measure the
+element<00:02:03.920><c> factor</c><00:02:04.399><c> and</c><00:02:04.640><c> then</c><00:02:04.880><c> also</c><00:02:05.200><c> measure</c><00:02:05.520><c> the</c>
+
+00:02:05.670 --> 00:02:05.680 align:start position:0%
+element factor and then also measure the
+ 
+
+00:02:05.680 --> 00:02:07.990 align:start position:0%
+element factor and then also measure the
+total<00:02:06.000><c> antenna</c><00:02:06.479><c> pattern.</c><00:02:07.280><c> So</c><00:02:07.439><c> if</c><00:02:07.600><c> you</c><00:02:07.759><c> recall</c>
+
+00:02:07.990 --> 00:02:08.000 align:start position:0%
+total antenna pattern. So if you recall
+ 
+
+00:02:08.000 --> 00:02:09.510 align:start position:0%
+total antenna pattern. So if you recall
+the<00:02:08.160><c> hardware</c><00:02:08.479><c> we</c><00:02:08.640><c> are</c><00:02:08.800><c> using,</c><00:02:09.119><c> it's</c><00:02:09.360><c> called</c>
+
+00:02:09.510 --> 00:02:09.520 align:start position:0%
+the hardware we are using, it's called
+ 
+
+00:02:09.520 --> 00:02:12.470 align:start position:0%
+the hardware we are using, it's called
+the<00:02:09.679><c> phaser.</c><00:02:10.239><c> uh</c><00:02:10.399><c> is</c><00:02:10.640><c> part</c><00:02:10.800><c> number</c><00:02:11.120><c> CN566</c><00:02:12.319><c> from</c>
+
+00:02:12.470 --> 00:02:12.480 align:start position:0%
+the phaser. uh is part number CN566 from
+ 
+
+00:02:12.480 --> 00:02:14.790 align:start position:0%
+the phaser. uh is part number CN566 from
+Analog<00:02:12.879><c> Devices</c><00:02:13.760><c> and</c><00:02:13.920><c> and</c><00:02:14.239><c> there's</c><00:02:14.480><c> a</c><00:02:14.640><c> link</c>
+
+00:02:14.790 --> 00:02:14.800 align:start position:0%
+Analog Devices and and there's a link
+ 
+
+00:02:14.800 --> 00:02:16.790 align:start position:0%
+Analog Devices and and there's a link
+here<00:02:14.959><c> if</c><00:02:15.120><c> you</c><00:02:15.280><c> want</c><00:02:15.360><c> to</c><00:02:15.440><c> check</c><00:02:15.599><c> that</c><00:02:15.840><c> out.</c><00:02:16.640><c> And</c>
+
+00:02:16.790 --> 00:02:16.800 align:start position:0%
+here if you want to check that out. And
+ 
+
+00:02:16.800 --> 00:02:19.030 align:start position:0%
+here if you want to check that out. And
+this<00:02:17.040><c> phaser</c><00:02:17.520><c> has</c><00:02:17.680><c> an</c><00:02:17.920><c> 8</c><00:02:18.160><c> element</c><00:02:18.640><c> phased</c>
+
+00:02:19.030 --> 00:02:19.040 align:start position:0%
+this phaser has an 8 element phased
+ 
+
+00:02:19.040 --> 00:02:21.830 align:start position:0%
+this phaser has an 8 element phased
+array<00:02:19.440><c> receive</c><00:02:19.760><c> antenna</c><00:02:20.319><c> built</c><00:02:20.560><c> into</c><00:02:20.800><c> its</c><00:02:21.040><c> PCB</c>
+
+00:02:21.830 --> 00:02:21.840 align:start position:0%
+array receive antenna built into its PCB
+ 
+
+00:02:21.840 --> 00:02:24.390 align:start position:0%
+array receive antenna built into its PCB
+and<00:02:22.000><c> you</c><00:02:22.160><c> can</c><00:02:22.239><c> see</c><00:02:22.400><c> that</c><00:02:22.560><c> array</c><00:02:22.879><c> here.</c>
+
+00:02:24.390 --> 00:02:24.400 align:start position:0%
+and you can see that array here.
+ 
+
+00:02:24.400 --> 00:02:26.949 align:start position:0%
+and you can see that array here.
+So<00:02:24.560><c> there</c><00:02:24.800><c> are</c><00:02:25.040><c> are</c><00:02:25.280><c> 32</c><00:02:26.000><c> individual</c><00:02:26.560><c> antenna</c>
+
+00:02:26.949 --> 00:02:26.959 align:start position:0%
+So there are are 32 individual antenna
+ 
+
+00:02:26.959 --> 00:02:29.510 align:start position:0%
+So there are are 32 individual antenna
+elements<00:02:27.680><c> but</c><00:02:27.920><c> on</c><00:02:28.080><c> the</c><00:02:28.160><c> PCB</c><00:02:28.800><c> each</c><00:02:29.040><c> column</c><00:02:29.280><c> of</c>
+
+00:02:29.510 --> 00:02:29.520 align:start position:0%
+elements but on the PCB each column of
+ 
+
+00:02:29.520 --> 00:02:31.350 align:start position:0%
+elements but on the PCB each column of
+four<00:02:29.760><c> elements</c><00:02:30.160><c> is</c><00:02:30.400><c> summed</c><00:02:30.720><c> together</c><00:02:30.959><c> into</c>
+
+00:02:31.350 --> 00:02:31.360 align:start position:0%
+four elements is summed together into
+ 
+
+00:02:31.360 --> 00:02:33.670 align:start position:0%
+four elements is summed together into
+one<00:02:31.520><c> element.</c><00:02:32.400><c> So</c><00:02:32.640><c> what</c><00:02:32.879><c> actually</c><00:02:33.120><c> goes</c><00:02:33.440><c> into</c>
+
+00:02:33.670 --> 00:02:33.680 align:start position:0%
+one element. So what actually goes into
+ 
+
+00:02:33.680 --> 00:02:35.350 align:start position:0%
+one element. So what actually goes into
+the<00:02:33.840><c> phaser's</c><00:02:34.319><c> beam</c><00:02:34.560><c> former</c><00:02:34.959><c> is</c><00:02:35.120><c> that</c>
+
+00:02:35.350 --> 00:02:35.360 align:start position:0%
+the phaser's beam former is that
+ 
+
+00:02:35.360 --> 00:02:37.830 align:start position:0%
+the phaser's beam former is that
+summation.<00:02:36.160><c> So</c><00:02:36.319><c> that</c><00:02:36.560><c> means</c><00:02:36.959><c> one</c><00:02:37.280><c> element</c><00:02:37.680><c> of</c>
+
+00:02:37.830 --> 00:02:37.840 align:start position:0%
+summation. So that means one element of
+ 
+
+00:02:37.840 --> 00:02:40.070 align:start position:0%
+summation. So that means one element of
+this<00:02:38.000><c> antenna</c><00:02:38.480><c> array</c><00:02:38.879><c> is</c><00:02:39.200><c> actually</c><00:02:39.760><c> one</c>
+
+00:02:40.070 --> 00:02:40.080 align:start position:0%
+this antenna array is actually one
+ 
+
+00:02:40.080 --> 00:02:42.229 align:start position:0%
+this antenna array is actually one
+column<00:02:40.480><c> of</c><00:02:40.720><c> elements</c><00:02:41.519><c> which</c><00:02:41.760><c> is</c><00:02:41.920><c> actually</c>
+
+00:02:42.229 --> 00:02:42.239 align:start position:0%
+column of elements which is actually
+ 
+
+00:02:42.239 --> 00:02:44.710 align:start position:0%
+column of elements which is actually
+four<00:02:42.560><c> of</c><00:02:42.800><c> those</c><00:02:43.040><c> antenna</c><00:02:43.519><c> patches.</c><00:02:44.400><c> And</c><00:02:44.560><c> this</c>
+
+00:02:44.710 --> 00:02:44.720 align:start position:0%
+four of those antenna patches. And this
+ 
+
+00:02:44.720 --> 00:02:46.070 align:start position:0%
+four of those antenna patches. And this
+is<00:02:44.800><c> something</c><00:02:45.040><c> to</c><00:02:45.200><c> keep</c><00:02:45.360><c> in</c><00:02:45.440><c> mind</c><00:02:45.599><c> as</c><00:02:45.840><c> we</c>
+
+00:02:46.070 --> 00:02:46.080 align:start position:0%
+is something to keep in mind as we
+ 
+
+00:02:46.080 --> 00:02:48.630 align:start position:0%
+is something to keep in mind as we
+measure<00:02:46.319><c> the</c><00:02:46.480><c> element</c><00:02:46.800><c> factor.</c>
+
+00:02:48.630 --> 00:02:48.640 align:start position:0%
+measure the element factor.
+ 
+
+00:02:48.640 --> 00:02:50.309 align:start position:0%
+measure the element factor.
+And<00:02:48.879><c> we're</c><00:02:49.040><c> going</c><00:02:49.120><c> to</c><00:02:49.280><c> do</c><00:02:49.519><c> that</c><00:02:49.840><c> measurement</c>
+
+00:02:50.309 --> 00:02:50.319 align:start position:0%
+And we're going to do that measurement
+ 
+
+00:02:50.319 --> 00:02:52.229 align:start position:0%
+And we're going to do that measurement
+with<00:02:50.560><c> this</c><00:02:50.800><c> phaser</c><00:02:51.280><c> kit.</c><00:02:51.760><c> And</c><00:02:51.920><c> that</c><00:02:52.080><c> means</c>
+
+00:02:52.229 --> 00:02:52.239 align:start position:0%
+with this phaser kit. And that means
+ 
+
+00:02:52.239 --> 00:02:53.830 align:start position:0%
+with this phaser kit. And that means
+we'll<00:02:52.480><c> need</c><00:02:52.640><c> some</c><00:02:52.800><c> software</c><00:02:53.120><c> to</c><00:02:53.360><c> control</c><00:02:53.599><c> and</c>
+
+00:02:53.830 --> 00:02:53.840 align:start position:0%
+we'll need some software to control and
+ 
+
+00:02:53.840 --> 00:02:56.309 align:start position:0%
+we'll need some software to control and
+measure<00:02:54.160><c> phaser.</c><00:02:55.120><c> And</c><00:02:55.440><c> today</c><00:02:55.760><c> I'll</c><00:02:56.000><c> just</c><00:02:56.160><c> be</c>
+
+00:02:56.309 --> 00:02:56.319 align:start position:0%
+measure phaser. And today I'll just be
+ 
+
+00:02:56.319 --> 00:02:57.670 align:start position:0%
+measure phaser. And today I'll just be
+using<00:02:56.480><c> the</c><00:02:56.640><c> mat</c><00:02:56.879><c> lab</c><00:02:57.120><c> scripts</c><00:02:57.360><c> that</c><00:02:57.519><c> I</c>
+
+00:02:57.670 --> 00:02:57.680 align:start position:0%
+using the mat lab scripts that I
+ 
+
+00:02:57.680 --> 00:02:59.750 align:start position:0%
+using the mat lab scripts that I
+introduced<00:02:58.000><c> in</c><00:02:58.160><c> the</c><00:02:58.239><c> last</c><00:02:58.480><c> video.</c><00:02:59.280><c> And</c><00:02:59.519><c> then</c>
+
+00:02:59.750 --> 00:02:59.760 align:start position:0%
+introduced in the last video. And then
+ 
+
+00:02:59.760 --> 00:03:02.149 align:start position:0%
+introduced in the last video. And then
+finally,<00:03:00.319><c> uh,</c><00:03:00.400><c> the</c><00:03:00.640><c> key</c><00:03:00.879><c> to</c><00:03:01.200><c> making</c><00:03:01.599><c> our</c><00:03:02.000><c> kind</c>
+
+00:03:02.149 --> 00:03:02.159 align:start position:0%
+finally, uh, the key to making our kind
+ 
+
+00:03:02.159 --> 00:03:04.869 align:start position:0%
+finally, uh, the key to making our kind
+of<00:03:02.319><c> pseudo</c><00:03:03.120><c> antenna</c><00:03:03.680><c> chamber</c><00:03:04.159><c> measurements</c>
+
+00:03:04.869 --> 00:03:04.879 align:start position:0%
+of pseudo antenna chamber measurements
+ 
+
+00:03:04.879 --> 00:03:07.190 align:start position:0%
+of pseudo antenna chamber measurements
+is<00:03:05.200><c> this</c><00:03:05.519><c> little</c><00:03:05.760><c> turntable.</c><00:03:06.720><c> Basically,</c>
+
+00:03:07.190 --> 00:03:07.200 align:start position:0%
+is this little turntable. Basically,
+ 
+
+00:03:07.200 --> 00:03:08.869 align:start position:0%
+is this little turntable. Basically,
+what<00:03:07.440><c> we</c><00:03:07.680><c> want</c><00:03:07.760><c> to</c><00:03:07.920><c> do,</c><00:03:08.159><c> and</c><00:03:08.319><c> and</c><00:03:08.560><c> this</c><00:03:08.640><c> is</c><00:03:08.720><c> how</c>
+
+00:03:08.869 --> 00:03:08.879 align:start position:0%
+what we want to do, and and this is how
+ 
+
+00:03:08.879 --> 00:03:10.869 align:start position:0%
+what we want to do, and and this is how
+an<00:03:09.040><c> antenna</c><00:03:09.519><c> chamber</c><00:03:10.000><c> measurement</c><00:03:10.480><c> would</c><00:03:10.720><c> be</c>
+
+00:03:10.869 --> 00:03:10.879 align:start position:0%
+an antenna chamber measurement would be
+ 
+
+00:03:10.879 --> 00:03:13.110 align:start position:0%
+an antenna chamber measurement would be
+made,<00:03:11.280><c> is</c><00:03:11.519><c> to</c><00:03:11.760><c> rotate</c><00:03:12.080><c> our</c><00:03:12.319><c> antenna</c><00:03:12.800><c> and</c>
+
+00:03:13.110 --> 00:03:13.120 align:start position:0%
+made, is to rotate our antenna and
+ 
+
+00:03:13.120 --> 00:03:15.030 align:start position:0%
+made, is to rotate our antenna and
+measure<00:03:13.519><c> the</c><00:03:13.760><c> power</c><00:03:14.080><c> received</c><00:03:14.560><c> by</c><00:03:14.800><c> that</c>
+
+00:03:15.030 --> 00:03:15.040 align:start position:0%
+measure the power received by that
+ 
+
+00:03:15.040 --> 00:03:17.589 align:start position:0%
+measure the power received by that
+antenna.<00:03:15.920><c> So,</c><00:03:16.319><c> uh,</c><00:03:16.480><c> here's</c><00:03:16.640><c> a</c><00:03:16.800><c> picture</c><00:03:17.040><c> of</c><00:03:17.360><c> a</c>
+
+00:03:17.589 --> 00:03:17.599 align:start position:0%
+antenna. So, uh, here's a picture of a
+ 
+
+00:03:17.599 --> 00:03:19.350 align:start position:0%
+antenna. So, uh, here's a picture of a
+much<00:03:17.760><c> more</c><00:03:17.920><c> expensive</c><00:03:18.319><c> antenna</c><00:03:18.720><c> chamber</c><00:03:19.040><c> that</c>
+
+00:03:19.350 --> 00:03:19.360 align:start position:0%
+much more expensive antenna chamber that
+ 
+
+00:03:19.360 --> 00:03:21.830 align:start position:0%
+much more expensive antenna chamber that
+we<00:03:19.519><c> have</c><00:03:19.680><c> in</c><00:03:19.920><c> an</c><00:03:20.080><c> analog</c><00:03:20.400><c> devices</c><00:03:20.879><c> lab.</c><00:03:21.440><c> And</c><00:03:21.680><c> it</c>
+
+00:03:21.830 --> 00:03:21.840 align:start position:0%
+we have in an analog devices lab. And it
+ 
+
+00:03:21.840 --> 00:03:23.830 align:start position:0%
+we have in an analog devices lab. And it
+consists<00:03:22.159><c> of</c><00:03:22.400><c> three</c><00:03:22.640><c> things.</c><00:03:23.200><c> The</c><00:03:23.440><c> first</c><00:03:23.680><c> is</c>
+
+00:03:23.830 --> 00:03:23.840 align:start position:0%
+consists of three things. The first is
+ 
+
+00:03:23.840 --> 00:03:25.509 align:start position:0%
+consists of three things. The first is
+the<00:03:24.080><c> actual</c><00:03:24.480><c> antenna</c><00:03:24.959><c> that</c><00:03:25.120><c> you</c><00:03:25.280><c> want</c><00:03:25.440><c> to</c>
+
+00:03:25.509 --> 00:03:25.519 align:start position:0%
+the actual antenna that you want to
+ 
+
+00:03:25.519 --> 00:03:27.110 align:start position:0%
+the actual antenna that you want to
+measure.<00:03:26.080><c> And</c><00:03:26.239><c> you</c><00:03:26.400><c> can</c><00:03:26.480><c> see</c><00:03:26.640><c> that</c><00:03:26.800><c> in</c><00:03:26.959><c> this</c>
+
+00:03:27.110 --> 00:03:27.120 align:start position:0%
+measure. And you can see that in this
+ 
+
+00:03:27.120 --> 00:03:28.790 align:start position:0%
+measure. And you can see that in this
+photo<00:03:27.360><c> on</c><00:03:27.519><c> the</c><00:03:27.680><c> right.</c><00:03:28.080><c> This</c><00:03:28.319><c> photo</c><00:03:28.560><c> is</c>
+
+00:03:28.790 --> 00:03:28.800 align:start position:0%
+photo on the right. This photo is
+ 
+
+00:03:28.800 --> 00:03:30.949 align:start position:0%
+photo on the right. This photo is
+showing<00:03:29.040><c> a</c><00:03:29.360><c> 30</c><00:03:29.599><c> gigahertz</c><00:03:30.080><c> saccom</c><00:03:30.640><c> phased</c>
+
+00:03:30.949 --> 00:03:30.959 align:start position:0%
+showing a 30 gigahertz saccom phased
+ 
+
+00:03:30.959 --> 00:03:32.949 align:start position:0%
+showing a 30 gigahertz saccom phased
+array<00:03:31.200><c> antenna</c><00:03:31.760><c> and</c><00:03:32.000><c> you</c><00:03:32.159><c> can</c><00:03:32.319><c> see</c><00:03:32.400><c> that</c><00:03:32.560><c> it</c><00:03:32.799><c> is</c>
+
+00:03:32.949 --> 00:03:32.959 align:start position:0%
+array antenna and you can see that it is
+ 
+
+00:03:32.959 --> 00:03:35.270 align:start position:0%
+array antenna and you can see that it is
+mounted<00:03:33.360><c> on</c><00:03:33.519><c> a</c><00:03:33.760><c> rotating</c><00:03:34.239><c> gimbal</c><00:03:34.799><c> and</c><00:03:34.959><c> we</c><00:03:35.120><c> can</c>
+
+00:03:35.270 --> 00:03:35.280 align:start position:0%
+mounted on a rotating gimbal and we can
+ 
+
+00:03:35.280 --> 00:03:37.110 align:start position:0%
+mounted on a rotating gimbal and we can
+precisely<00:03:35.840><c> control</c><00:03:36.159><c> the</c><00:03:36.400><c> azimuth</c><00:03:36.959><c> and</c>
+
+00:03:37.110 --> 00:03:37.120 align:start position:0%
+precisely control the azimuth and
+ 
+
+00:03:37.120 --> 00:03:39.270 align:start position:0%
+precisely control the azimuth and
+elevation<00:03:37.519><c> of</c><00:03:37.760><c> that</c><00:03:37.920><c> gimbal</c><00:03:38.480><c> to</c><00:03:38.799><c> move</c><00:03:38.959><c> that</c>
+
+00:03:39.270 --> 00:03:39.280 align:start position:0%
+elevation of that gimbal to move that
+ 
+
+00:03:39.280 --> 00:03:41.270 align:start position:0%
+elevation of that gimbal to move that
+antenna<00:03:39.680><c> array</c><00:03:40.000><c> around.</c><00:03:40.799><c> So</c><00:03:40.959><c> that's</c><00:03:41.120><c> the</c>
+
+00:03:41.270 --> 00:03:41.280 align:start position:0%
+antenna array around. So that's the
+ 
+
+00:03:41.280 --> 00:03:42.710 align:start position:0%
+antenna array around. So that's the
+array<00:03:41.519><c> that</c><00:03:41.680><c> we</c><00:03:41.840><c> want</c><00:03:41.920><c> to</c><00:03:42.000><c> measure</c><00:03:42.319><c> and</c><00:03:42.560><c> it</c>
+
+00:03:42.710 --> 00:03:42.720 align:start position:0%
+array that we want to measure and it
+ 
+
+00:03:42.720 --> 00:03:44.229 align:start position:0%
+array that we want to measure and it
+points<00:03:42.959><c> to</c><00:03:43.120><c> this</c><00:03:43.280><c> other</c><00:03:43.519><c> antenna</c><00:03:43.920><c> over</c><00:03:44.159><c> here</c>
+
+00:03:44.229 --> 00:03:44.239 align:start position:0%
+points to this other antenna over here
+ 
+
+00:03:44.239 --> 00:03:46.710 align:start position:0%
+points to this other antenna over here
+on<00:03:44.400><c> the</c><00:03:44.560><c> left.</c><00:03:45.360><c> And</c><00:03:45.519><c> so</c><00:03:45.760><c> this</c><00:03:46.000><c> antenna</c><00:03:46.560><c> is</c>
+
+00:03:46.710 --> 00:03:46.720 align:start position:0%
+on the left. And so this antenna is
+ 
+
+00:03:46.720 --> 00:03:48.949 align:start position:0%
+on the left. And so this antenna is
+either<00:03:47.200><c> some</c><00:03:47.519><c> kind</c><00:03:47.599><c> of</c><00:03:47.760><c> signal</c><00:03:48.159><c> source</c><00:03:48.640><c> if</c>
+
+00:03:48.949 --> 00:03:48.959 align:start position:0%
+either some kind of signal source if
+ 
+
+00:03:48.959 --> 00:03:50.470 align:start position:0%
+either some kind of signal source if
+we're<00:03:49.200><c> measuring</c><00:03:49.519><c> the</c><00:03:49.680><c> array</c><00:03:49.920><c> in</c><00:03:50.159><c> receive</c>
+
+00:03:50.470 --> 00:03:50.480 align:start position:0%
+we're measuring the array in receive
+ 
+
+00:03:50.480 --> 00:03:52.070 align:start position:0%
+we're measuring the array in receive
+mode<00:03:50.879><c> or</c><00:03:51.040><c> it's</c><00:03:51.280><c> some</c><00:03:51.440><c> kind</c><00:03:51.519><c> of</c><00:03:51.680><c> signal</c>
+
+00:03:52.070 --> 00:03:52.080 align:start position:0%
+mode or it's some kind of signal
+ 
+
+00:03:52.080 --> 00:03:54.470 align:start position:0%
+mode or it's some kind of signal
+receiver<00:03:52.879><c> if</c><00:03:53.120><c> we're</c><00:03:53.360><c> measuring</c><00:03:53.680><c> the</c><00:03:53.920><c> transmit</c>
+
+00:03:54.470 --> 00:03:54.480 align:start position:0%
+receiver if we're measuring the transmit
+ 
+
+00:03:54.480 --> 00:03:57.190 align:start position:0%
+receiver if we're measuring the transmit
+array<00:03:55.040><c> while</c><00:03:55.360><c> it's</c><00:03:55.599><c> transmitting.</c><00:03:56.799><c> And</c><00:03:57.040><c> then</c>
+
+00:03:57.190 --> 00:03:57.200 align:start position:0%
+array while it's transmitting. And then
+ 
+
+00:03:57.200 --> 00:03:59.429 align:start position:0%
+array while it's transmitting. And then
+finally<00:03:57.599><c> the</c><00:03:57.840><c> third</c><00:03:58.159><c> piece</c><00:03:58.560><c> is</c><00:03:58.799><c> the</c><00:03:59.040><c> actual</c>
+
+00:03:59.429 --> 00:03:59.439 align:start position:0%
+finally the third piece is the actual
+ 
+
+00:03:59.439 --> 00:04:01.589 align:start position:0%
+finally the third piece is the actual
+chamber<00:03:59.760><c> itself.</c><00:04:00.400><c> This</c><00:04:00.640><c> chamber</c><00:04:01.040><c> is</c><00:04:01.360><c> called</c>
+
+00:04:01.589 --> 00:04:01.599 align:start position:0%
+chamber itself. This chamber is called
+ 
+
+00:04:01.599 --> 00:04:04.550 align:start position:0%
+chamber itself. This chamber is called
+an<00:04:01.840><c> anooic</c><00:04:02.560><c> chamber.</c><00:04:03.439><c> Anooic</c><00:04:04.159><c> literally</c>
+
+00:04:04.550 --> 00:04:04.560 align:start position:0%
+an anooic chamber. Anooic literally
+ 
+
+00:04:04.560 --> 00:04:06.869 align:start position:0%
+an anooic chamber. Anooic literally
+translated<00:04:05.120><c> means</c><00:04:05.439><c> without</c><00:04:05.840><c> echoes.</c><00:04:06.480><c> So</c><00:04:06.640><c> the</c>
+
+00:04:06.869 --> 00:04:06.879 align:start position:0%
+translated means without echoes. So the
+ 
+
+00:04:06.879 --> 00:04:09.350 align:start position:0%
+translated means without echoes. So the
+idea<00:04:07.120><c> here</c><00:04:07.360><c> is</c><00:04:07.599><c> that</c><00:04:07.920><c> whatever</c><00:04:08.319><c> RF</c><00:04:08.720><c> signal</c><00:04:09.120><c> we</c>
+
+00:04:09.350 --> 00:04:09.360 align:start position:0%
+idea here is that whatever RF signal we
+ 
+
+00:04:09.360 --> 00:04:11.350 align:start position:0%
+idea here is that whatever RF signal we
+transmit,<00:04:10.159><c> it's</c><00:04:10.400><c> not</c><00:04:10.560><c> going</c><00:04:10.640><c> to</c><00:04:10.720><c> reflect</c><00:04:11.120><c> and</c>
+
+00:04:11.350 --> 00:04:11.360 align:start position:0%
+transmit, it's not going to reflect and
+ 
+
+00:04:11.360 --> 00:04:13.429 align:start position:0%
+transmit, it's not going to reflect and
+bounce<00:04:11.680><c> around</c><00:04:12.239><c> and</c><00:04:12.480><c> distort</c><00:04:12.879><c> our</c><00:04:13.120><c> true</c>
+
+00:04:13.429 --> 00:04:13.439 align:start position:0%
+bounce around and distort our true
+ 
+
+00:04:13.439 --> 00:04:15.509 align:start position:0%
+bounce around and distort our true
+pattern<00:04:13.760><c> measurement.</c><00:04:14.640><c> So</c><00:04:14.879><c> this</c><00:04:15.040><c> chamber</c><00:04:15.360><c> is</c>
+
+00:04:15.509 --> 00:04:15.519 align:start position:0%
+pattern measurement. So this chamber is
+ 
+
+00:04:15.519 --> 00:04:18.069 align:start position:0%
+pattern measurement. So this chamber is
+lined<00:04:15.840><c> with</c><00:04:16.079><c> some</c><00:04:16.400><c> kind</c><00:04:16.639><c> of</c><00:04:16.959><c> RF</c><00:04:17.440><c> absorbing</c>
+
+00:04:18.069 --> 00:04:18.079 align:start position:0%
+lined with some kind of RF absorbing
+ 
+
+00:04:18.079 --> 00:04:20.310 align:start position:0%
+lined with some kind of RF absorbing
+material<00:04:18.799><c> and</c><00:04:19.120><c> usually</c><00:04:19.440><c> it's</c><00:04:19.680><c> shaped</c><00:04:20.079><c> all</c>
+
+00:04:20.310 --> 00:04:20.320 align:start position:0%
+material and usually it's shaped all
+ 
+
+00:04:20.320 --> 00:04:22.469 align:start position:0%
+material and usually it's shaped all
+pointy<00:04:20.720><c> to</c><00:04:20.959><c> help</c><00:04:21.120><c> with</c><00:04:21.359><c> absorption</c><00:04:22.000><c> and</c><00:04:22.240><c> to</c>
+
+00:04:22.469 --> 00:04:22.479 align:start position:0%
+pointy to help with absorption and to
+ 
+
+00:04:22.479 --> 00:04:24.469 align:start position:0%
+pointy to help with absorption and to
+reduce<00:04:22.720><c> reflection.</c><00:04:23.680><c> So</c><00:04:23.919><c> those</c><00:04:24.160><c> are</c><00:04:24.240><c> the</c>
+
+00:04:24.469 --> 00:04:24.479 align:start position:0%
+reduce reflection. So those are the
+ 
+
+00:04:24.479 --> 00:04:26.870 align:start position:0%
+reduce reflection. So those are the
+three<00:04:24.720><c> parts</c><00:04:25.040><c> to</c><00:04:25.280><c> an</c><00:04:25.520><c> antenna</c><00:04:25.919><c> test</c><00:04:26.160><c> system</c>
+
+00:04:26.870 --> 00:04:26.880 align:start position:0%
+three parts to an antenna test system
+ 
+
+00:04:26.880 --> 00:04:28.710 align:start position:0%
+three parts to an antenna test system
+and<00:04:27.120><c> in</c><00:04:27.280><c> those</c><00:04:27.520><c> systems</c><00:04:28.000><c> we'll</c><00:04:28.240><c> be</c><00:04:28.400><c> measuring</c>
+
+00:04:28.710 --> 00:04:28.720 align:start position:0%
+and in those systems we'll be measuring
+ 
+
+00:04:28.720 --> 00:04:31.110 align:start position:0%
+and in those systems we'll be measuring
+the<00:04:29.040><c> power</c><00:04:29.280><c> of</c><00:04:29.440><c> the</c><00:04:29.680><c> receive</c><00:04:30.000><c> antenna</c><00:04:30.720><c> as</c><00:04:30.960><c> we</c>
+
+00:04:31.110 --> 00:04:31.120 align:start position:0%
+the power of the receive antenna as we
+ 
+
+00:04:31.120 --> 00:04:32.790 align:start position:0%
+the power of the receive antenna as we
+move<00:04:31.360><c> around</c><00:04:31.600><c> the</c><00:04:31.919><c> antenna</c><00:04:32.240><c> that</c><00:04:32.479><c> we</c><00:04:32.560><c> care</c>
+
+00:04:32.790 --> 00:04:32.800 align:start position:0%
+move around the antenna that we care
+ 
+
+00:04:32.800 --> 00:04:34.710 align:start position:0%
+move around the antenna that we care
+about.<00:04:33.280><c> Uh</c><00:04:33.440><c> and</c><00:04:33.680><c> we</c><00:04:33.840><c> plot</c><00:04:34.000><c> out</c><00:04:34.160><c> that</c><00:04:34.400><c> power</c>
+
+00:04:34.710 --> 00:04:34.720 align:start position:0%
+about. Uh and we plot out that power
+ 
+
+00:04:34.720 --> 00:04:37.189 align:start position:0%
+about. Uh and we plot out that power
+versus<00:04:35.120><c> azimuth</c><00:04:35.680><c> or</c><00:04:35.840><c> elevation</c><00:04:36.720><c> and</c><00:04:36.960><c> this</c><00:04:37.120><c> is</c>
+
+00:04:37.189 --> 00:04:37.199 align:start position:0%
+versus azimuth or elevation and this is
+ 
+
+00:04:37.199 --> 00:04:38.550 align:start position:0%
+versus azimuth or elevation and this is
+what<00:04:37.440><c> gives</c><00:04:37.600><c> us</c><00:04:37.680><c> our</c><00:04:37.840><c> antenna</c><00:04:38.240><c> pattern</c>
+
+00:04:38.550 --> 00:04:38.560 align:start position:0%
+what gives us our antenna pattern
+ 
+
+00:04:38.560 --> 00:04:40.310 align:start position:0%
+what gives us our antenna pattern
+measurement.<00:04:39.440><c> Those</c><00:04:39.680><c> chambers</c><00:04:40.080><c> are</c>
+
+00:04:40.310 --> 00:04:40.320 align:start position:0%
+measurement. Those chambers are
+ 
+
+00:04:40.320 --> 00:04:42.310 align:start position:0%
+measurement. Those chambers are
+expensive<00:04:41.040><c> and</c><00:04:41.280><c> that</c><00:04:41.680><c> are</c><00:04:41.840><c> absorbing</c>
+
+00:04:42.310 --> 00:04:42.320 align:start position:0%
+expensive and that are absorbing
+ 
+
+00:04:42.320 --> 00:04:44.150 align:start position:0%
+expensive and that are absorbing
+material<00:04:42.639><c> is</c><00:04:42.800><c> expensive</c><00:04:43.280><c> and</c><00:04:43.520><c> the</c><00:04:43.680><c> gimbal</c><00:04:44.000><c> is</c>
+
+00:04:44.150 --> 00:04:44.160 align:start position:0%
+material is expensive and the gimbal is
+ 
+
+00:04:44.160 --> 00:04:46.070 align:start position:0%
+material is expensive and the gimbal is
+expensive<00:04:45.040><c> and</c><00:04:45.199><c> I</c><00:04:45.440><c> don't</c><00:04:45.600><c> have</c><00:04:45.680><c> all</c><00:04:45.840><c> that</c>
+
+00:04:46.070 --> 00:04:46.080 align:start position:0%
+expensive and I don't have all that
+ 
+
+00:04:46.080 --> 00:04:47.830 align:start position:0%
+expensive and I don't have all that
+expensive<00:04:46.479><c> stuff.</c><00:04:47.120><c> But</c><00:04:47.199><c> I</c><00:04:47.360><c> still</c><00:04:47.520><c> want</c><00:04:47.680><c> to</c>
+
+00:04:47.830 --> 00:04:47.840 align:start position:0%
+expensive stuff. But I still want to
+ 
+
+00:04:47.840 --> 00:04:49.430 align:start position:0%
+expensive stuff. But I still want to
+make<00:04:48.000><c> some</c><00:04:48.240><c> kind</c><00:04:48.400><c> of</c><00:04:48.560><c> antenna</c><00:04:49.040><c> measurement</c>
+
+00:04:49.430 --> 00:04:49.440 align:start position:0%
+make some kind of antenna measurement
+ 
+
+00:04:49.440 --> 00:04:52.390 align:start position:0%
+make some kind of antenna measurement
+and<00:04:49.840><c> feel</c><00:04:50.080><c> good</c><00:04:50.240><c> about</c><00:04:50.479><c> that</c><00:04:50.800><c> result.</c><00:04:51.759><c> So,</c><00:04:52.160><c> how</c>
+
+00:04:52.390 --> 00:04:52.400 align:start position:0%
+and feel good about that result. So, how
+ 
+
+00:04:52.400 --> 00:04:55.670 align:start position:0%
+and feel good about that result. So, how
+can<00:04:52.639><c> I</c><00:04:52.800><c> do</c><00:04:52.960><c> that?</c><00:04:54.240><c> So,</c><00:04:54.479><c> for</c><00:04:54.720><c> my</c><00:04:54.960><c> simple</c><00:04:55.199><c> setup,</c>
+
+00:04:55.670 --> 00:04:55.680 align:start position:0%
+can I do that? So, for my simple setup,
+ 
+
+00:04:55.680 --> 00:04:57.749 align:start position:0%
+can I do that? So, for my simple setup,
+instead<00:04:55.919><c> of</c><00:04:56.000><c> a</c><00:04:56.240><c> fancy</c><00:04:56.560><c> horn</c><00:04:56.880><c> antenna,</c><00:04:57.360><c> I</c><00:04:57.600><c> have</c>
+
+00:04:57.749 --> 00:04:57.759 align:start position:0%
+instead of a fancy horn antenna, I have
+ 
+
+00:04:57.759 --> 00:05:00.629 align:start position:0%
+instead of a fancy horn antenna, I have
+this<00:04:58.080><c> $3</c><00:04:58.800><c> HB100.</c><00:04:59.840><c> We've</c><00:05:00.080><c> talked</c><00:05:00.240><c> about</c><00:05:00.400><c> this</c>
+
+00:05:00.629 --> 00:05:00.639 align:start position:0%
+this $3 HB100. We've talked about this
+ 
+
+00:05:00.639 --> 00:05:03.189 align:start position:0%
+this $3 HB100. We've talked about this
+before,<00:05:01.120><c> and</c><00:05:01.440><c> we're</c><00:05:01.759><c> just</c><00:05:01.919><c> using</c><00:05:02.160><c> that</c><00:05:02.800><c> as</c><00:05:03.040><c> a</c>
+
+00:05:03.189 --> 00:05:03.199 align:start position:0%
+before, and we're just using that as a
+ 
+
+00:05:03.199 --> 00:05:06.070 align:start position:0%
+before, and we're just using that as a
+simple<00:05:03.520><c> 10</c><00:05:03.759><c> GHz</c><00:05:04.240><c> transmitter.</c><00:05:05.280><c> So,</c><00:05:05.520><c> let's</c><00:05:05.840><c> put</c>
+
+00:05:06.070 --> 00:05:06.080 align:start position:0%
+simple 10 GHz transmitter. So, let's put
+ 
+
+00:05:06.080 --> 00:05:07.830 align:start position:0%
+simple 10 GHz transmitter. So, let's put
+that<00:05:06.320><c> in.</c>
+
+00:05:07.830 --> 00:05:07.840 align:start position:0%
+that in.
+ 
+
+00:05:07.840 --> 00:05:09.510 align:start position:0%
+that in.
+And<00:05:08.000><c> then,</c><00:05:08.240><c> of</c><00:05:08.400><c> course,</c><00:05:08.560><c> we're</c><00:05:08.800><c> using</c><00:05:09.039><c> the</c><00:05:09.280><c> 10</c>
+
+00:05:09.510 --> 00:05:09.520 align:start position:0%
+And then, of course, we're using the 10
+ 
+
+00:05:09.520 --> 00:05:12.710 align:start position:0%
+And then, of course, we're using the 10
+GHz<00:05:10.080><c> phaser</c><00:05:10.560><c> instead</c><00:05:10.880><c> of</c><00:05:11.039><c> that</c><00:05:11.360><c> 30</c><00:05:11.680><c> GHz</c><00:05:12.160><c> satcom</c>
+
+00:05:12.710 --> 00:05:12.720 align:start position:0%
+GHz phaser instead of that 30 GHz satcom
+ 
+
+00:05:12.720 --> 00:05:14.469 align:start position:0%
+GHz phaser instead of that 30 GHz satcom
+array.
+
+00:05:14.469 --> 00:05:14.479 align:start position:0%
+array.
+ 
+
+00:05:14.479 --> 00:05:16.469 align:start position:0%
+array.
+And<00:05:14.720><c> we</c><00:05:14.960><c> don't</c><00:05:15.039><c> have</c><00:05:15.199><c> that</c><00:05:15.360><c> fancy</c><00:05:15.680><c> gimbal,</c><00:05:16.240><c> so</c>
+
+00:05:16.469 --> 00:05:16.479 align:start position:0%
+And we don't have that fancy gimbal, so
+ 
+
+00:05:16.479 --> 00:05:19.749 align:start position:0%
+And we don't have that fancy gimbal, so
+we'll<00:05:16.720><c> use</c><00:05:16.960><c> this</c><00:05:17.600><c> $20</c><00:05:18.160><c> turntable.</c>
+
+00:05:19.749 --> 00:05:19.759 align:start position:0%
+we'll use this $20 turntable.
+ 
+
+00:05:19.759 --> 00:05:21.670 align:start position:0%
+we'll use this $20 turntable.
+And<00:05:20.000><c> then</c><00:05:20.160><c> finally,</c><00:05:20.560><c> I</c><00:05:20.800><c> don't</c><00:05:20.880><c> have</c><00:05:20.960><c> an</c><00:05:21.120><c> anooic</c>
+
+00:05:21.670 --> 00:05:21.680 align:start position:0%
+And then finally, I don't have an anooic
+ 
+
+00:05:21.680 --> 00:05:23.749 align:start position:0%
+And then finally, I don't have an anooic
+chamber,<00:05:22.160><c> but</c><00:05:22.320><c> to</c><00:05:22.560><c> reduce</c><00:05:22.880><c> reflections,</c><00:05:23.759><c> at</c>
+
+00:05:23.749 --> 00:05:23.759 align:start position:0%
+chamber, but to reduce reflections, at
+ 
+
+00:05:23.759 --> 00:05:25.350 align:start position:0%
+chamber, but to reduce reflections, at
+least<00:05:24.000><c> to</c><00:05:24.240><c> the</c><00:05:24.400><c> point</c><00:05:24.479><c> that</c><00:05:24.720><c> I</c><00:05:24.960><c> can't</c><00:05:25.120><c> detect</c>
+
+00:05:25.350 --> 00:05:25.360 align:start position:0%
+least to the point that I can't detect
+ 
+
+00:05:25.360 --> 00:05:27.830 align:start position:0%
+least to the point that I can't detect
+them<00:05:25.600><c> anymore,</c><00:05:26.560><c> I'll</c><00:05:26.800><c> just</c><00:05:26.960><c> go</c><00:05:27.120><c> to</c><00:05:27.360><c> a</c><00:05:27.600><c> really</c>
+
+00:05:27.830 --> 00:05:27.840 align:start position:0%
+them anymore, I'll just go to a really
+ 
+
+00:05:27.840 --> 00:05:30.710 align:start position:0%
+them anymore, I'll just go to a really
+large<00:05:28.080><c> room</c><00:05:28.800><c> or</c><00:05:29.199><c> ideally</c><00:05:29.759><c> like</c><00:05:29.919><c> a</c><00:05:30.160><c> big</c><00:05:30.400><c> open</c>
+
+00:05:30.710 --> 00:05:30.720 align:start position:0%
+large room or ideally like a big open
+ 
+
+00:05:30.720 --> 00:05:32.469 align:start position:0%
+large room or ideally like a big open
+field.<00:05:31.360><c> Uh,</c><00:05:31.520><c> and</c><00:05:31.680><c> you</c><00:05:31.840><c> might</c><00:05:32.000><c> get</c><00:05:32.160><c> some</c><00:05:32.320><c> ground</c>
+
+00:05:32.469 --> 00:05:32.479 align:start position:0%
+field. Uh, and you might get some ground
+ 
+
+00:05:32.479 --> 00:05:33.909 align:start position:0%
+field. Uh, and you might get some ground
+reflection<00:05:32.880><c> or</c><00:05:33.120><c> something,</c><00:05:33.440><c> but</c><00:05:33.680><c> again,</c>
+
+00:05:33.909 --> 00:05:33.919 align:start position:0%
+reflection or something, but again,
+ 
+
+00:05:33.919 --> 00:05:35.909 align:start position:0%
+reflection or something, but again,
+it'll<00:05:34.320><c> probably</c><00:05:34.560><c> be</c><00:05:34.720><c> below</c><00:05:35.120><c> what</c><00:05:35.520><c> I</c><00:05:35.759><c> could</c>
+
+00:05:35.909 --> 00:05:35.919 align:start position:0%
+it'll probably be below what I could
+ 
+
+00:05:35.919 --> 00:05:38.710 align:start position:0%
+it'll probably be below what I could
+detect<00:05:36.320><c> anyway.</c>
+
+00:05:38.710 --> 00:05:38.720 align:start position:0%
+detect anyway.
+ 
+
+00:05:38.720 --> 00:05:41.110 align:start position:0%
+detect anyway.
+So,<00:05:39.199><c> this</c><00:05:39.440><c> is</c><00:05:39.680><c> basically</c><00:05:40.080><c> what</c><00:05:40.320><c> our</c><00:05:40.639><c> new</c><00:05:40.800><c> setup</c>
+
+00:05:41.110 --> 00:05:41.120 align:start position:0%
+So, this is basically what our new setup
+ 
+
+00:05:41.120 --> 00:05:43.350 align:start position:0%
+So, this is basically what our new setup
+looks<00:05:41.360><c> like.</c>
+
+00:05:43.350 --> 00:05:43.360 align:start position:0%
+looks like.
+ 
+
+00:05:43.360 --> 00:05:45.029 align:start position:0%
+looks like.
+Then<00:05:43.600><c> to</c><00:05:43.840><c> make</c><00:05:43.919><c> this</c><00:05:44.240><c> antenna</c><00:05:44.639><c> measurement,</c>
+
+00:05:45.029 --> 00:05:45.039 align:start position:0%
+Then to make this antenna measurement,
+ 
+
+00:05:45.039 --> 00:05:46.469 align:start position:0%
+Then to make this antenna measurement,
+all<00:05:45.199><c> we</c><00:05:45.360><c> need</c><00:05:45.440><c> to</c><00:05:45.520><c> do</c><00:05:45.600><c> is</c><00:05:45.840><c> electronically</c>
+
+00:05:46.469 --> 00:05:46.479 align:start position:0%
+all we need to do is electronically
+ 
+
+00:05:46.479 --> 00:05:48.390 align:start position:0%
+all we need to do is electronically
+steer<00:05:46.800><c> the</c><00:05:46.960><c> array</c><00:05:47.199><c> in</c><00:05:47.440><c> some</c><00:05:47.600><c> direction</c><00:05:48.240><c> and</c>
+
+00:05:48.390 --> 00:05:48.400 align:start position:0%
+steer the array in some direction and
+ 
+
+00:05:48.400 --> 00:05:50.070 align:start position:0%
+steer the array in some direction and
+then<00:05:48.639><c> record</c><00:05:48.880><c> the</c><00:05:49.120><c> signal</c><00:05:49.360><c> strength</c><00:05:49.680><c> as</c><00:05:49.919><c> we</c>
+
+00:05:50.070 --> 00:05:50.080 align:start position:0%
+then record the signal strength as we
+ 
+
+00:05:50.080 --> 00:05:52.710 align:start position:0%
+then record the signal strength as we
+mechanically<00:05:50.639><c> rotate</c><00:05:51.039><c> the</c><00:05:51.280><c> array</c><00:05:51.600><c> around</c><00:05:52.560><c> uh</c>
+
+00:05:52.710 --> 00:05:52.720 align:start position:0%
+mechanically rotate the array around uh
+ 
+
+00:05:52.720 --> 00:05:54.230 align:start position:0%
+mechanically rotate the array around uh
+and<00:05:52.880><c> then</c><00:05:53.039><c> just</c><00:05:53.199><c> plot</c><00:05:53.440><c> that</c><00:05:53.600><c> signal</c><00:05:53.919><c> power</c>
+
+00:05:54.230 --> 00:05:54.240 align:start position:0%
+and then just plot that signal power
+ 
+
+00:05:54.240 --> 00:05:56.469 align:start position:0%
+and then just plot that signal power
+versus<00:05:54.560><c> the</c><00:05:54.720><c> angle</c><00:05:55.039><c> that</c><00:05:55.199><c> we've</c><00:05:55.440><c> rotated.</c>
+
+00:05:56.469 --> 00:05:56.479 align:start position:0%
+versus the angle that we've rotated.
+ 
+
+00:05:56.479 --> 00:05:58.150 align:start position:0%
+versus the angle that we've rotated.
+Ideally,<00:05:56.880><c> we</c><00:05:57.120><c> would</c><00:05:57.280><c> have</c><00:05:57.440><c> something</c><00:05:57.840><c> where</c>
+
+00:05:58.150 --> 00:05:58.160 align:start position:0%
+Ideally, we would have something where
+ 
+
+00:05:58.160 --> 00:06:00.230 align:start position:0%
+Ideally, we would have something where
+we<00:05:58.400><c> could</c><00:05:58.639><c> rotate</c><00:05:58.960><c> the</c><00:05:59.120><c> antenna</c><00:05:59.440><c> by</c><00:05:59.600><c> a</c><00:05:59.759><c> degree,</c>
+
+00:06:00.230 --> 00:06:00.240 align:start position:0%
+we could rotate the antenna by a degree,
+ 
+
+00:06:00.240 --> 00:06:01.510 align:start position:0%
+we could rotate the antenna by a degree,
+take<00:06:00.400><c> a</c><00:06:00.560><c> measurement,</c><00:06:00.960><c> and</c><00:06:01.120><c> then</c><00:06:01.280><c> repeat</c>
+
+00:06:01.510 --> 00:06:01.520 align:start position:0%
+take a measurement, and then repeat
+ 
+
+00:06:01.520 --> 00:06:03.350 align:start position:0%
+take a measurement, and then repeat
+that.<00:06:02.160><c> And</c><00:06:02.240><c> then</c><00:06:02.400><c> all</c><00:06:02.560><c> the</c><00:06:02.720><c> power</c><00:06:02.960><c> levels</c>
+
+00:06:03.350 --> 00:06:03.360 align:start position:0%
+that. And then all the power levels
+ 
+
+00:06:03.360 --> 00:06:05.590 align:start position:0%
+that. And then all the power levels
+would<00:06:03.520><c> be</c><00:06:03.680><c> recorded</c><00:06:04.000><c> for</c><00:06:04.240><c> a</c><00:06:04.400><c> specific</c><00:06:04.720><c> angle.</c>
+
+00:06:05.590 --> 00:06:05.600 align:start position:0%
+would be recorded for a specific angle.
+ 
+
+00:06:05.600 --> 00:06:07.990 align:start position:0%
+would be recorded for a specific angle.
+But<00:06:05.759><c> I</c><00:06:06.080><c> don't</c><00:06:06.160><c> have</c><00:06:06.319><c> anything</c><00:06:06.560><c> that</c><00:06:06.800><c> fancy.</c><00:06:07.680><c> So</c>
+
+00:06:07.990 --> 00:06:08.000 align:start position:0%
+But I don't have anything that fancy. So
+ 
+
+00:06:08.000 --> 00:06:10.150 align:start position:0%
+But I don't have anything that fancy. So
+instead,<00:06:08.560><c> I</c><00:06:08.800><c> just</c><00:06:08.960><c> set</c><00:06:09.120><c> the</c><00:06:09.360><c> rotation</c><00:06:09.840><c> speed</c>
+
+00:06:10.150 --> 00:06:10.160 align:start position:0%
+instead, I just set the rotation speed
+ 
+
+00:06:10.160 --> 00:06:12.469 align:start position:0%
+instead, I just set the rotation speed
+of<00:06:10.400><c> the</c><00:06:10.560><c> turntable</c><00:06:11.120><c> such</c><00:06:11.360><c> that</c><00:06:11.600><c> it</c><00:06:11.919><c> matches</c>
+
+00:06:12.469 --> 00:06:12.479 align:start position:0%
+of the turntable such that it matches
+ 
+
+00:06:12.479 --> 00:06:14.309 align:start position:0%
+of the turntable such that it matches
+how<00:06:12.720><c> long</c><00:06:12.960><c> it</c><00:06:13.199><c> takes</c><00:06:13.440><c> me</c><00:06:13.600><c> to</c><00:06:13.759><c> make</c><00:06:13.919><c> a</c><00:06:14.080><c> bunch</c><00:06:14.240><c> of</c>
+
+00:06:14.309 --> 00:06:14.319 align:start position:0%
+how long it takes me to make a bunch of
+ 
+
+00:06:14.319 --> 00:06:16.309 align:start position:0%
+how long it takes me to make a bunch of
+measurements.<00:06:15.199><c> And</c><00:06:15.360><c> in</c><00:06:15.520><c> that</c><00:06:15.680><c> way,</c><00:06:15.840><c> I'll</c><00:06:16.080><c> have</c>
+
+00:06:16.309 --> 00:06:16.319 align:start position:0%
+measurements. And in that way, I'll have
+ 
+
+00:06:16.319 --> 00:06:18.230 align:start position:0%
+measurements. And in that way, I'll have
+roughly<00:06:16.720><c> the</c><00:06:16.880><c> right</c><00:06:17.120><c> angles.</c><00:06:17.520><c> Uh</c><00:06:17.759><c> it</c><00:06:18.000><c> won't</c><00:06:18.080><c> be</c>
+
+00:06:18.230 --> 00:06:18.240 align:start position:0%
+roughly the right angles. Uh it won't be
+ 
+
+00:06:18.240 --> 00:06:20.390 align:start position:0%
+roughly the right angles. Uh it won't be
+exact,<00:06:18.720><c> but</c><00:06:19.440><c> you'll</c><00:06:19.759><c> see</c><00:06:19.840><c> the</c><00:06:20.000><c> antenna</c>
+
+00:06:20.390 --> 00:06:20.400 align:start position:0%
+exact, but you'll see the antenna
+ 
+
+00:06:20.400 --> 00:06:22.070 align:start position:0%
+exact, but you'll see the antenna
+pattern<00:06:20.639><c> and</c><00:06:20.880><c> all</c><00:06:20.960><c> the</c><00:06:21.120><c> peak</c><00:06:21.360><c> power</c><00:06:21.600><c> levels</c><00:06:21.919><c> of</c>
+
+00:06:22.070 --> 00:06:22.080 align:start position:0%
+pattern and all the peak power levels of
+ 
+
+00:06:22.080 --> 00:06:24.150 align:start position:0%
+pattern and all the peak power levels of
+the<00:06:22.240><c> side</c><00:06:22.560><c> lobes</c><00:06:22.880><c> and</c><00:06:23.039><c> the</c><00:06:23.199><c> main</c><00:06:23.440><c> lobe</c><00:06:23.759><c> will</c><00:06:24.000><c> be</c>
+
+00:06:24.150 --> 00:06:24.160 align:start position:0%
+the side lobes and the main lobe will be
+ 
+
+00:06:24.160 --> 00:06:26.629 align:start position:0%
+the side lobes and the main lobe will be
+correct.<00:06:25.039><c> It'll</c><00:06:25.280><c> just</c><00:06:25.440><c> be</c><00:06:25.600><c> the</c><00:06:25.840><c> exact</c><00:06:26.160><c> angles</c>
+
+00:06:26.629 --> 00:06:26.639 align:start position:0%
+correct. It'll just be the exact angles
+ 
+
+00:06:26.639 --> 00:06:28.629 align:start position:0%
+correct. It'll just be the exact angles
+of<00:06:26.880><c> those</c><00:06:27.120><c> peaks</c><00:06:27.360><c> and</c><00:06:27.600><c> nullles</c><00:06:28.000><c> that</c><00:06:28.240><c> might</c><00:06:28.479><c> be</c>
+
+00:06:28.629 --> 00:06:28.639 align:start position:0%
+of those peaks and nullles that might be
+ 
+
+00:06:28.639 --> 00:06:31.029 align:start position:0%
+of those peaks and nullles that might be
+off.<00:06:29.360><c> So</c><00:06:29.520><c> this</c><00:06:29.680><c> is</c><00:06:29.840><c> just</c><00:06:30.000><c> a</c><00:06:30.319><c> quick</c><00:06:30.479><c> and</c><00:06:30.720><c> cheap</c>
+
+00:06:31.029 --> 00:06:31.039 align:start position:0%
+off. So this is just a quick and cheap
+ 
+
+00:06:31.039 --> 00:06:33.110 align:start position:0%
+off. So this is just a quick and cheap
+way<00:06:31.199><c> to</c><00:06:31.440><c> get</c><00:06:31.600><c> an</c><00:06:31.840><c> idea</c><00:06:32.080><c> of</c><00:06:32.319><c> what</c><00:06:32.479><c> my</c><00:06:32.639><c> antenna</c>
+
+00:06:33.110 --> 00:06:33.120 align:start position:0%
+way to get an idea of what my antenna
+ 
+
+00:06:33.120 --> 00:06:35.270 align:start position:0%
+way to get an idea of what my antenna
+pattern<00:06:33.360><c> is</c><00:06:33.600><c> going</c><00:06:33.680><c> to</c><00:06:33.840><c> look</c><00:06:34.000><c> like.</c><00:06:34.880><c> There's</c><00:06:35.120><c> a</c>
+
+00:06:35.270 --> 00:06:35.280 align:start position:0%
+pattern is going to look like. There's a
+ 
+
+00:06:35.280 --> 00:06:36.710 align:start position:0%
+pattern is going to look like. There's a
+script<00:06:35.440><c> in</c><00:06:35.600><c> mat</c><00:06:35.759><c> lab</c><00:06:36.000><c> that</c><00:06:36.160><c> will</c><00:06:36.319><c> record</c><00:06:36.479><c> this</c>
+
+00:06:36.710 --> 00:06:36.720 align:start position:0%
+script in mat lab that will record this
+ 
+
+00:06:36.720 --> 00:06:38.550 align:start position:0%
+script in mat lab that will record this
+data<00:06:36.960><c> for</c><00:06:37.120><c> us.</c><00:06:37.440><c> This</c><00:06:37.600><c> is</c><00:06:37.759><c> again</c><00:06:37.919><c> some</c><00:06:38.160><c> mat</c><00:06:38.319><c> lab</c>
+
+00:06:38.550 --> 00:06:38.560 align:start position:0%
+data for us. This is again some mat lab
+ 
+
+00:06:38.560 --> 00:06:40.550 align:start position:0%
+data for us. This is again some mat lab
+scripts<00:06:38.880><c> that</c><00:06:39.039><c> Georgeoff</c><00:06:39.840><c> at</c><00:06:40.000><c> MathWorks</c>
+
+00:06:40.550 --> 00:06:40.560 align:start position:0%
+scripts that Georgeoff at MathWorks
+ 
+
+00:06:40.560 --> 00:06:42.230 align:start position:0%
+scripts that Georgeoff at MathWorks
+created.<00:06:41.120><c> It's</c><00:06:41.440><c> pretty</c><00:06:41.600><c> simple</c><00:06:41.840><c> and</c><00:06:42.000><c> you</c><00:06:42.160><c> can</c>
+
+00:06:42.230 --> 00:06:42.240 align:start position:0%
+created. It's pretty simple and you can
+ 
+
+00:06:42.240 --> 00:06:44.790 align:start position:0%
+created. It's pretty simple and you can
+see<00:06:42.319><c> it</c><00:06:42.560><c> here.</c><00:06:42.960><c> We're</c><00:06:43.199><c> just</c><00:06:43.360><c> gathering</c><00:06:43.759><c> data</c>
+
+00:06:44.790 --> 00:06:44.800 align:start position:0%
+see it here. We're just gathering data
+ 
+
+00:06:44.800 --> 00:06:47.430 align:start position:0%
+see it here. We're just gathering data
+and<00:06:45.120><c> applying</c><00:06:45.520><c> our</c><00:06:45.680><c> calibrations</c><00:06:46.319><c> to</c><00:06:46.560><c> it</c><00:06:47.199><c> and</c>
+
+00:06:47.430 --> 00:06:47.440 align:start position:0%
+and applying our calibrations to it and
+ 
+
+00:06:47.440 --> 00:06:52.469 align:start position:0%
+and applying our calibrations to it and
+then<00:06:47.680><c> plotting</c><00:06:48.080><c> it</c><00:06:48.319><c> out.</c>
+
+00:06:52.469 --> 00:06:52.479 align:start position:0%
+ 
+ 
+
+00:06:52.479 --> 00:06:54.950 align:start position:0%
+ 
+So<00:06:52.639><c> if</c><00:06:52.800><c> I</c><00:06:52.960><c> hit</c><00:06:53.199><c> run,</c><00:06:53.919><c> you</c><00:06:54.080><c> can</c><00:06:54.240><c> see</c><00:06:54.400><c> that</c><00:06:54.639><c> it</c><00:06:54.800><c> is</c>
+
+00:06:54.950 --> 00:06:54.960 align:start position:0%
+So if I hit run, you can see that it is
+ 
+
+00:06:54.960 --> 00:06:57.510 align:start position:0%
+So if I hit run, you can see that it is
+just<00:06:55.120><c> plotting</c><00:06:55.440><c> the</c><00:06:55.680><c> received</c><00:06:56.080><c> power.</c><00:06:56.880><c> So</c><00:06:57.280><c> uh</c>
+
+00:06:57.510 --> 00:06:57.520 align:start position:0%
+just plotting the received power. So uh
+ 
+
+00:06:57.520 --> 00:06:58.950 align:start position:0%
+just plotting the received power. So uh
+ignore<00:06:57.680><c> the</c><00:06:57.840><c> x-axis.</c><00:06:58.400><c> Uh</c><00:06:58.560><c> we're</c><00:06:58.800><c> just</c>
+
+00:06:58.950 --> 00:06:58.960 align:start position:0%
+ignore the x-axis. Uh we're just
+ 
+
+00:06:58.960 --> 00:07:00.710 align:start position:0%
+ignore the x-axis. Uh we're just
+plotting<00:06:59.360><c> the</c><00:06:59.680><c> power</c><00:07:00.000><c> versus</c><00:07:00.400><c> time</c>
+
+00:07:00.710 --> 00:07:00.720 align:start position:0%
+plotting the power versus time
+ 
+
+00:07:00.720 --> 00:07:02.710 align:start position:0%
+plotting the power versus time
+basically.<00:07:01.520><c> And</c><00:07:01.680><c> as</c><00:07:01.840><c> I</c><00:07:02.000><c> rotate</c><00:07:02.240><c> the</c><00:07:02.400><c> array</c>
+
+00:07:02.710 --> 00:07:02.720 align:start position:0%
+basically. And as I rotate the array
+ 
+
+00:07:02.720 --> 00:07:04.390 align:start position:0%
+basically. And as I rotate the array
+around,<00:07:03.120><c> you</c><00:07:03.280><c> can</c><00:07:03.440><c> see</c><00:07:03.520><c> that</c><00:07:03.680><c> the</c><00:07:03.919><c> receive</c>
+
+00:07:04.390 --> 00:07:04.400 align:start position:0%
+around, you can see that the receive
+ 
+
+00:07:04.400 --> 00:07:06.550 align:start position:0%
+around, you can see that the receive
+power<00:07:04.880><c> dips</c><00:07:05.280><c> down</c><00:07:05.440><c> and</c><00:07:05.680><c> then</c><00:07:05.919><c> comes</c><00:07:06.160><c> back</c><00:07:06.400><c> up</c>
+
+00:07:06.550 --> 00:07:06.560 align:start position:0%
+power dips down and then comes back up
+ 
+
+00:07:06.560 --> 00:07:08.870 align:start position:0%
+power dips down and then comes back up
+and<00:07:06.800><c> dips</c><00:07:07.120><c> down</c><00:07:07.280><c> again.</c><00:07:08.080><c> And</c><00:07:08.319><c> even</c><00:07:08.479><c> now,</c><00:07:08.720><c> you</c>
+
+00:07:08.870 --> 00:07:08.880 align:start position:0%
+and dips down again. And even now, you
+ 
+
+00:07:08.880 --> 00:07:11.110 align:start position:0%
+and dips down again. And even now, you
+can<00:07:09.039><c> start</c><00:07:09.199><c> to</c><00:07:09.360><c> make</c><00:07:09.599><c> out</c><00:07:09.840><c> the</c><00:07:10.160><c> full</c><00:07:10.560><c> antenna</c>
+
+00:07:11.110 --> 00:07:11.120 align:start position:0%
+can start to make out the full antenna
+ 
+
+00:07:11.120 --> 00:07:13.029 align:start position:0%
+can start to make out the full antenna
+pattern.<00:07:11.919><c> So</c><00:07:12.080><c> that's</c><00:07:12.240><c> what</c><00:07:12.400><c> we</c><00:07:12.560><c> want</c><00:07:12.720><c> to</c><00:07:12.800><c> do,</c>
+
+00:07:13.029 --> 00:07:13.039 align:start position:0%
+pattern. So that's what we want to do,
+ 
+
+00:07:13.039 --> 00:07:15.029 align:start position:0%
+pattern. So that's what we want to do,
+but<00:07:13.360><c> we</c><00:07:13.520><c> want</c><00:07:13.680><c> to</c><00:07:13.840><c> do</c><00:07:14.000><c> it</c><00:07:14.160><c> with</c><00:07:14.400><c> a</c><00:07:14.639><c> constant</c>
+
+00:07:15.029 --> 00:07:15.039 align:start position:0%
+but we want to do it with a constant
+ 
+
+00:07:15.039 --> 00:07:17.350 align:start position:0%
+but we want to do it with a constant
+rotation<00:07:15.520><c> speed</c><00:07:15.919><c> so</c><00:07:16.080><c> that</c><00:07:16.240><c> our</c><00:07:16.479><c> final</c><00:07:16.720><c> antenna</c>
+
+00:07:17.350 --> 00:07:17.360 align:start position:0%
+rotation speed so that our final antenna
+ 
+
+00:07:17.360 --> 00:07:19.589 align:start position:0%
+rotation speed so that our final antenna
+pattern<00:07:18.000><c> is</c><00:07:18.240><c> at</c><00:07:18.240><c> least</c><00:07:18.639><c> roughly</c><00:07:19.039><c> aligning</c>
+
+00:07:19.589 --> 00:07:19.599 align:start position:0%
+pattern is at least roughly aligning
+ 
+
+00:07:19.599 --> 00:07:22.469 align:start position:0%
+pattern is at least roughly aligning
+with<00:07:19.919><c> what</c><00:07:20.080><c> the</c><00:07:20.319><c> angles</c><00:07:20.720><c> are.</c><00:07:21.599><c> So,</c><00:07:22.080><c> uh,</c><00:07:22.240><c> let's</c>
+
+00:07:22.469 --> 00:07:22.479 align:start position:0%
+with what the angles are. So, uh, let's
+ 
+
+00:07:22.479 --> 00:07:25.990 align:start position:0%
+with what the angles are. So, uh, let's
+try<00:07:22.720><c> that</c><00:07:23.039><c> now.</c><00:07:24.400><c> I'll</c><00:07:24.639><c> hit</c><00:07:24.800><c> run</c><00:07:25.120><c> again</c><00:07:25.680><c> and</c>
+
+00:07:25.990 --> 00:07:26.000 align:start position:0%
+try that now. I'll hit run again and
+ 
+
+00:07:26.000 --> 00:07:28.309 align:start position:0%
+try that now. I'll hit run again and
+start<00:07:26.240><c> recording</c><00:07:26.960><c> values.</c><00:07:27.680><c> And</c><00:07:27.919><c> at</c><00:07:28.080><c> the</c><00:07:28.160><c> same</c>
+
+00:07:28.309 --> 00:07:28.319 align:start position:0%
+start recording values. And at the same
+ 
+
+00:07:28.319 --> 00:07:31.110 align:start position:0%
+start recording values. And at the same
+time,<00:07:28.560><c> I</c><00:07:28.720><c> I've</c><00:07:29.039><c> started</c><00:07:29.280><c> the</c><00:07:29.440><c> turntable,</c>
+
+00:07:31.110 --> 00:07:31.120 align:start position:0%
+time, I I've started the turntable,
+ 
+
+00:07:31.120 --> 00:07:33.350 align:start position:0%
+time, I I've started the turntable,
+and<00:07:31.360><c> you</c><00:07:31.599><c> can</c><00:07:31.759><c> see</c><00:07:32.240><c> those</c><00:07:32.560><c> power</c><00:07:32.880><c> measurements</c>
+
+00:07:33.350 --> 00:07:33.360 align:start position:0%
+and you can see those power measurements
+ 
+
+00:07:33.360 --> 00:07:36.629 align:start position:0%
+and you can see those power measurements
+updating<00:07:33.840><c> here,</c>
+
+00:07:36.629 --> 00:07:36.639 align:start position:0%
+updating here,
+ 
+
+00:07:36.639 --> 00:07:39.029 align:start position:0%
+updating here,
+and<00:07:36.800><c> it</c><00:07:37.039><c> really</c><00:07:37.280><c> does</c><00:07:37.680><c> look</c><00:07:38.000><c> like</c><00:07:38.400><c> what</c><00:07:38.639><c> we'd</c>
+
+00:07:39.029 --> 00:07:39.039 align:start position:0%
+and it really does look like what we'd
+ 
+
+00:07:39.039 --> 00:07:41.350 align:start position:0%
+and it really does look like what we'd
+expect<00:07:39.360><c> from</c><00:07:39.840><c> an</c><00:07:40.080><c> 8</c><00:07:40.400><c> element</c><00:07:40.800><c> antenna</c>
+
+00:07:41.350 --> 00:07:41.360 align:start position:0%
+expect from an 8 element antenna
+ 
+
+00:07:41.360 --> 00:07:42.870 align:start position:0%
+expect from an 8 element antenna
+pattern.
+
+00:07:42.870 --> 00:07:42.880 align:start position:0%
+pattern.
+ 
+
+00:07:42.880 --> 00:07:44.230 align:start position:0%
+pattern.
+Uh,<00:07:43.120><c> but</c><00:07:43.280><c> you</c><00:07:43.440><c> can</c><00:07:43.520><c> see</c><00:07:43.599><c> that</c><00:07:43.840><c> kind</c><00:07:43.919><c> of</c><00:07:44.000><c> towards</c>
+
+00:07:44.230 --> 00:07:44.240 align:start position:0%
+Uh, but you can see that kind of towards
+ 
+
+00:07:44.240 --> 00:07:45.830 align:start position:0%
+Uh, but you can see that kind of towards
+the<00:07:44.400><c> end</c><00:07:44.479><c> of</c><00:07:44.560><c> the</c><00:07:44.720><c> run,</c><00:07:45.199><c> uh,</c><00:07:45.280><c> we</c><00:07:45.520><c> get</c><00:07:45.599><c> this</c>
+
+00:07:45.830 --> 00:07:45.840 align:start position:0%
+the end of the run, uh, we get this
+ 
+
+00:07:45.840 --> 00:07:48.870 align:start position:0%
+the end of the run, uh, we get this
+wonky<00:07:46.639><c> side</c><00:07:47.039><c> lobe</c><00:07:47.440><c> here.</c><00:07:48.080><c> Uh,</c><00:07:48.319><c> and</c><00:07:48.560><c> this</c><00:07:48.720><c> is</c>
+
+00:07:48.870 --> 00:07:48.880 align:start position:0%
+wonky side lobe here. Uh, and this is
+ 
+
+00:07:48.880 --> 00:07:50.550 align:start position:0%
+wonky side lobe here. Uh, and this is
+not<00:07:49.120><c> real.</c><00:07:49.520><c> This</c><00:07:49.680><c> is</c><00:07:49.919><c> some</c><00:07:50.160><c> kind</c><00:07:50.319><c> of</c>
+
+00:07:50.550 --> 00:07:50.560 align:start position:0%
+not real. This is some kind of
+ 
+
+00:07:50.560 --> 00:07:52.950 align:start position:0%
+not real. This is some kind of
+reflection<00:07:51.199><c> because</c><00:07:51.599><c> I'm</c><00:07:51.840><c> in</c><00:07:52.000><c> the</c><00:07:52.160><c> small</c><00:07:52.400><c> room</c>
+
+00:07:52.950 --> 00:07:52.960 align:start position:0%
+reflection because I'm in the small room
+ 
+
+00:07:52.960 --> 00:07:54.550 align:start position:0%
+reflection because I'm in the small room
+and<00:07:53.280><c> something</c><00:07:53.520><c> is</c><00:07:53.759><c> bouncing</c><00:07:54.080><c> around</c><00:07:54.319><c> and</c>
+
+00:07:54.550 --> 00:07:54.560 align:start position:0%
+and something is bouncing around and
+ 
+
+00:07:54.560 --> 00:07:55.990 align:start position:0%
+and something is bouncing around and
+reflecting<00:07:54.960><c> back</c><00:07:55.120><c> to</c><00:07:55.199><c> the</c><00:07:55.360><c> array</c><00:07:55.599><c> at</c><00:07:55.840><c> that</c>
+
+00:07:55.990 --> 00:07:56.000 align:start position:0%
+reflecting back to the array at that
+ 
+
+00:07:56.000 --> 00:07:58.150 align:start position:0%
+reflecting back to the array at that
+angle.<00:07:56.879><c> Again,</c><00:07:57.280><c> ideally</c><00:07:57.680><c> we'd</c><00:07:57.840><c> be</c><00:07:57.919><c> in</c><00:07:58.000><c> an</c>
+
+00:07:58.150 --> 00:07:58.160 align:start position:0%
+angle. Again, ideally we'd be in an
+ 
+
+00:07:58.160 --> 00:08:00.629 align:start position:0%
+angle. Again, ideally we'd be in an
+anacoic<00:07:58.639><c> chamber</c><00:07:59.039><c> or</c><00:07:59.280><c> a</c><00:07:59.440><c> large</c><00:07:59.680><c> field.</c><00:08:00.479><c> I</c>
+
+00:08:00.629 --> 00:08:00.639 align:start position:0%
+anacoic chamber or a large field. I
+ 
+
+00:08:00.639 --> 00:08:02.230 align:start position:0%
+anacoic chamber or a large field. I
+could<00:08:00.800><c> go</c><00:08:01.039><c> outside</c><00:08:01.360><c> to</c><00:08:01.520><c> the</c><00:08:01.680><c> park</c><00:08:01.919><c> and</c><00:08:02.080><c> do</c>
+
+00:08:02.230 --> 00:08:02.240 align:start position:0%
+could go outside to the park and do
+ 
+
+00:08:02.240 --> 00:08:03.830 align:start position:0%
+could go outside to the park and do
+this,<00:08:02.479><c> but</c><00:08:02.639><c> it's</c><00:08:02.800><c> kind</c><00:08:02.879><c> of</c><00:08:02.960><c> a</c><00:08:03.120><c> pain</c><00:08:03.199><c> to</c><00:08:03.440><c> set</c><00:08:03.599><c> up.</c>
+
+00:08:03.830 --> 00:08:03.840 align:start position:0%
+this, but it's kind of a pain to set up.
+ 
+
+00:08:03.840 --> 00:08:05.670 align:start position:0%
+this, but it's kind of a pain to set up.
+And<00:08:04.080><c> also,</c><00:08:04.319><c> I</c><00:08:04.479><c> think</c><00:08:04.560><c> that</c><00:08:04.800><c> my</c><00:08:04.960><c> neighbors</c><00:08:05.440><c> see</c>
+
+00:08:05.670 --> 00:08:05.680 align:start position:0%
+And also, I think that my neighbors see
+ 
+
+00:08:05.680 --> 00:08:07.990 align:start position:0%
+And also, I think that my neighbors see
+me<00:08:05.840><c> out</c><00:08:06.080><c> there</c><00:08:06.479><c> and</c><00:08:06.720><c> they</c><00:08:06.960><c> think</c><00:08:07.120><c> I'm</c><00:08:07.360><c> crazy.</c>
+
+00:08:07.990 --> 00:08:08.000 align:start position:0%
+me out there and they think I'm crazy.
+ 
+
+00:08:08.000 --> 00:08:10.070 align:start position:0%
+me out there and they think I'm crazy.
+So,<00:08:08.560><c> I</c><00:08:08.800><c> try</c><00:08:08.960><c> to</c><00:08:09.120><c> limit</c><00:08:09.360><c> my</c><00:08:09.599><c> outdoor</c>
+
+00:08:10.070 --> 00:08:10.080 align:start position:0%
+So, I try to limit my outdoor
+ 
+
+00:08:10.080 --> 00:08:12.230 align:start position:0%
+So, I try to limit my outdoor
+experiments.<00:08:10.879><c> So,</c><00:08:11.199><c> instead,</c><00:08:11.599><c> I'll</c><00:08:11.919><c> just</c><00:08:12.080><c> try</c>
+
+00:08:12.230 --> 00:08:12.240 align:start position:0%
+experiments. So, instead, I'll just try
+ 
+
+00:08:12.240 --> 00:08:14.390 align:start position:0%
+experiments. So, instead, I'll just try
+it<00:08:12.479><c> in</c><00:08:12.639><c> the</c><00:08:12.800><c> biggest</c><00:08:13.120><c> empty</c><00:08:13.440><c> room</c><00:08:13.680><c> of</c><00:08:13.840><c> my</c><00:08:14.080><c> house</c>
+
+00:08:14.390 --> 00:08:14.400 align:start position:0%
+it in the biggest empty room of my house
+ 
+
+00:08:14.400 --> 00:08:15.990 align:start position:0%
+it in the biggest empty room of my house
+and<00:08:14.800><c> hopefully</c><00:08:15.120><c> that</c><00:08:15.360><c> will</c><00:08:15.599><c> look</c><00:08:15.840><c> good</c>
+
+00:08:15.990 --> 00:08:16.000 align:start position:0%
+and hopefully that will look good
+ 
+
+00:08:16.000 --> 00:08:18.710 align:start position:0%
+and hopefully that will look good
+enough.<00:08:17.440><c> So,</c><00:08:17.680><c> I</c><00:08:17.840><c> moved</c><00:08:18.000><c> my</c><00:08:18.160><c> setup</c><00:08:18.400><c> to</c><00:08:18.560><c> this</c>
+
+00:08:18.710 --> 00:08:18.720 align:start position:0%
+enough. So, I moved my setup to this
+ 
+
+00:08:18.720 --> 00:08:21.029 align:start position:0%
+enough. So, I moved my setup to this
+room<00:08:18.879><c> and</c><00:08:19.120><c> it</c><00:08:19.280><c> has</c><00:08:19.440><c> a</c><00:08:19.520><c> lot</c><00:08:19.680><c> more</c><00:08:19.840><c> space.</c><00:08:20.800><c> And</c>
+
+00:08:21.029 --> 00:08:21.039 align:start position:0%
+room and it has a lot more space. And
+ 
+
+00:08:21.039 --> 00:08:26.790 align:start position:0%
+room and it has a lot more space. And
+so,<00:08:21.199><c> now</c><00:08:21.440><c> let's</c><00:08:21.759><c> run</c><00:08:21.919><c> the</c><00:08:22.080><c> setup</c><00:08:22.479><c> again.</c>
+
+00:08:26.790 --> 00:08:26.800 align:start position:0%
+ 
+ 
+
+00:08:26.800 --> 00:08:28.790 align:start position:0%
+ 
+And<00:08:27.039><c> so</c><00:08:27.280><c> far</c><00:08:27.440><c> that</c><00:08:27.680><c> pattern</c><00:08:28.000><c> is</c><00:08:28.240><c> looking</c><00:08:28.479><c> much</c>
+
+00:08:28.790 --> 00:08:28.800 align:start position:0%
+And so far that pattern is looking much
+ 
+
+00:08:28.800 --> 00:08:31.830 align:start position:0%
+And so far that pattern is looking much
+nicer.<00:08:29.520><c> It's</c><00:08:29.759><c> nicely</c><00:08:30.240><c> symmetric.</c><00:08:31.280><c> Uh</c><00:08:31.520><c> you</c><00:08:31.759><c> can</c>
+
+00:08:31.830 --> 00:08:31.840 align:start position:0%
+nicer. It's nicely symmetric. Uh you can
+ 
+
+00:08:31.840 --> 00:08:33.909 align:start position:0%
+nicer. It's nicely symmetric. Uh you can
+see<00:08:31.919><c> the</c><00:08:32.159><c> main</c><00:08:32.399><c> lobe</c><00:08:32.800><c> and</c><00:08:33.039><c> all</c><00:08:33.200><c> the</c><00:08:33.360><c> side</c><00:08:33.599><c> lobes</c>
+
+00:08:33.909 --> 00:08:33.919 align:start position:0%
+see the main lobe and all the side lobes
+ 
+
+00:08:33.919 --> 00:08:36.070 align:start position:0%
+see the main lobe and all the side lobes
+are<00:08:34.080><c> very</c><00:08:34.240><c> distinct</c><00:08:35.200><c> and</c><00:08:35.360><c> the</c><00:08:35.519><c> nulls</c><00:08:35.919><c> look</c>
+
+00:08:36.070 --> 00:08:36.080 align:start position:0%
+are very distinct and the nulls look
+ 
+
+00:08:36.080 --> 00:08:37.990 align:start position:0%
+are very distinct and the nulls look
+good.<00:08:36.640><c> And</c><00:08:36.880><c> so</c><00:08:37.039><c> this</c><00:08:37.200><c> is</c><00:08:37.279><c> what</c><00:08:37.440><c> the</c><00:08:37.680><c> total</c>
+
+00:08:37.990 --> 00:08:38.000 align:start position:0%
+good. And so this is what the total
+ 
+
+00:08:38.000 --> 00:08:41.029 align:start position:0%
+good. And so this is what the total
+antenna<00:08:38.479><c> pattern</c><00:08:38.880><c> is.</c>
+
+00:08:41.029 --> 00:08:41.039 align:start position:0%
+antenna pattern is.
+ 
+
+00:08:41.039 --> 00:08:42.790 align:start position:0%
+antenna pattern is.
+And<00:08:41.279><c> we</c><00:08:41.440><c> can</c><00:08:41.599><c> also</c><00:08:41.760><c> look</c><00:08:41.919><c> at</c><00:08:42.080><c> just</c><00:08:42.320><c> one</c><00:08:42.560><c> element</c>
+
+00:08:42.790 --> 00:08:42.800 align:start position:0%
+And we can also look at just one element
+ 
+
+00:08:42.800 --> 00:08:45.350 align:start position:0%
+And we can also look at just one element
+in<00:08:43.039><c> the</c><00:08:43.200><c> array.</c><00:08:43.919><c> And</c><00:08:44.080><c> just</c><00:08:44.320><c> looking</c><00:08:44.640><c> at</c><00:08:45.120><c> one</c>
+
+00:08:45.350 --> 00:08:45.360 align:start position:0%
+in the array. And just looking at one
+ 
+
+00:08:45.360 --> 00:08:47.430 align:start position:0%
+in the array. And just looking at one
+element<00:08:45.760><c> will</c><00:08:46.000><c> give</c><00:08:46.160><c> us</c><00:08:46.240><c> the</c><00:08:46.480><c> element</c><00:08:46.800><c> factor.</c>
+
+00:08:47.430 --> 00:08:47.440 align:start position:0%
+element will give us the element factor.
+ 
+
+00:08:47.440 --> 00:08:49.110 align:start position:0%
+element will give us the element factor.
+So<00:08:47.519><c> to</c><00:08:47.760><c> do</c><00:08:47.839><c> that</c><00:08:48.080><c> I</c><00:08:48.240><c> turn</c><00:08:48.480><c> off</c><00:08:48.720><c> all</c><00:08:48.959><c> the</c>
+
+00:08:49.110 --> 00:08:49.120 align:start position:0%
+So to do that I turn off all the
+ 
+
+00:08:49.120 --> 00:08:51.590 align:start position:0%
+So to do that I turn off all the
+elements<00:08:49.600><c> except</c><00:08:49.839><c> for</c><00:08:50.000><c> one.</c><00:08:50.720><c> And</c><00:08:50.880><c> I</c><00:08:51.200><c> respin</c>
+
+00:08:51.590 --> 00:08:51.600 align:start position:0%
+elements except for one. And I respin
+ 
+
+00:08:51.600 --> 00:08:54.870 align:start position:0%
+elements except for one. And I respin
+the<00:08:51.760><c> array.</c>
+
+00:08:54.870 --> 00:08:54.880 align:start position:0%
+ 
+ 
+
+00:08:54.880 --> 00:08:57.829 align:start position:0%
+ 
+And<00:08:55.200><c> we</c><00:08:55.440><c> end</c><00:08:55.600><c> up</c><00:08:55.839><c> with</c><00:08:56.080><c> this</c><00:08:57.040><c> fairly</c><00:08:57.440><c> flat</c>
+
+00:08:57.829 --> 00:08:57.839 align:start position:0%
+And we end up with this fairly flat
+ 
+
+00:08:57.839 --> 00:09:00.150 align:start position:0%
+And we end up with this fairly flat
+gain,<00:08:58.399><c> but</c><00:08:58.720><c> you</c><00:08:58.880><c> can</c><00:08:58.959><c> see</c><00:08:59.120><c> that</c><00:08:59.360><c> gain</c><00:08:59.760><c> rolls</c>
+
+00:09:00.150 --> 00:09:00.160 align:start position:0%
+gain, but you can see that gain rolls
+ 
+
+00:09:00.160 --> 00:09:02.949 align:start position:0%
+gain, but you can see that gain rolls
+off<00:09:00.399><c> near</c><00:09:00.720><c> each</c><00:09:01.040><c> horizon.</c><00:09:02.399><c> And</c><00:09:02.560><c> I</c><00:09:02.720><c> should</c><00:09:02.800><c> say</c>
+
+00:09:02.949 --> 00:09:02.959 align:start position:0%
+off near each horizon. And I should say
+ 
+
+00:09:02.959 --> 00:09:04.470 align:start position:0%
+off near each horizon. And I should say
+that<00:09:03.120><c> I'm</c><00:09:03.279><c> using</c><00:09:03.440><c> the</c><00:09:03.519><c> the</c><00:09:03.839><c> middle</c><00:09:04.080><c> element</c>
+
+00:09:04.470 --> 00:09:04.480 align:start position:0%
+that I'm using the the middle element
+ 
+
+00:09:04.480 --> 00:09:06.470 align:start position:0%
+that I'm using the the middle element
+here.<00:09:05.120><c> And</c><00:09:05.279><c> each</c><00:09:05.440><c> element</c><00:09:05.839><c> does</c><00:09:06.160><c> look</c>
+
+00:09:06.470 --> 00:09:06.480 align:start position:0%
+here. And each element does look
+ 
+
+00:09:06.480 --> 00:09:08.150 align:start position:0%
+here. And each element does look
+slightly<00:09:06.959><c> different,</c><00:09:07.519><c> and</c><00:09:07.680><c> especially</c><00:09:08.000><c> the</c>
+
+00:09:08.150 --> 00:09:08.160 align:start position:0%
+slightly different, and especially the
+ 
+
+00:09:08.160 --> 00:09:09.509 align:start position:0%
+slightly different, and especially the
+elements<00:09:08.480><c> at</c><00:09:08.720><c> the</c><00:09:08.800><c> end</c><00:09:09.040><c> because</c><00:09:09.279><c> those</c>
+
+00:09:09.509 --> 00:09:09.519 align:start position:0%
+elements at the end because those
+ 
+
+00:09:09.519 --> 00:09:11.430 align:start position:0%
+elements at the end because those
+elements<00:09:09.920><c> only</c><00:09:10.240><c> have</c><00:09:10.560><c> coupling</c><00:09:10.959><c> with</c><00:09:11.200><c> one</c>
+
+00:09:11.430 --> 00:09:11.440 align:start position:0%
+elements only have coupling with one
+ 
+
+00:09:11.440 --> 00:09:12.949 align:start position:0%
+elements only have coupling with one
+neighboring<00:09:11.920><c> element</c><00:09:12.320><c> instead</c><00:09:12.720><c> of</c><00:09:12.800><c> the</c>
+
+00:09:12.949 --> 00:09:12.959 align:start position:0%
+neighboring element instead of the
+ 
+
+00:09:12.959 --> 00:09:15.269 align:start position:0%
+neighboring element instead of the
+normal<00:09:13.279><c> two.</c><00:09:14.160><c> So</c><00:09:14.320><c> it</c><00:09:14.640><c> that's</c><00:09:14.880><c> just</c><00:09:15.040><c> something</c>
+
+00:09:15.269 --> 00:09:15.279 align:start position:0%
+normal two. So it that's just something
+ 
+
+00:09:15.279 --> 00:09:17.910 align:start position:0%
+normal two. So it that's just something
+to<00:09:15.600><c> keep</c><00:09:15.760><c> in</c><00:09:16.000><c> mind.</c><00:09:16.640><c> And</c><00:09:16.880><c> we</c><00:09:17.040><c> can</c><00:09:17.200><c> also</c><00:09:17.440><c> look</c><00:09:17.680><c> at</c>
+
+00:09:17.910 --> 00:09:17.920 align:start position:0%
+to keep in mind. And we can also look at
+ 
+
+00:09:17.920 --> 00:09:20.150 align:start position:0%
+to keep in mind. And we can also look at
+what<00:09:18.160><c> the</c><00:09:18.399><c> element</c><00:09:18.800><c> factor</c><00:09:19.200><c> is</c><00:09:19.440><c> on</c><00:09:19.680><c> the</c><00:09:19.920><c> other</c>
+
+00:09:20.150 --> 00:09:20.160 align:start position:0%
+what the element factor is on the other
+ 
+
+00:09:20.160 --> 00:09:22.949 align:start position:0%
+what the element factor is on the other
+axis.<00:09:20.720><c> So</c><00:09:21.040><c> looking</c><00:09:21.279><c> at</c><00:09:21.440><c> elevation</c><00:09:22.000><c> now</c><00:09:22.800><c> and</c>
+
+00:09:22.949 --> 00:09:22.959 align:start position:0%
+axis. So looking at elevation now and
+ 
+
+00:09:22.959 --> 00:09:24.949 align:start position:0%
+axis. So looking at elevation now and
+now<00:09:23.200><c> to</c><00:09:23.360><c> do</c><00:09:23.519><c> this</c><00:09:23.839><c> uh</c><00:09:24.000><c> I</c><00:09:24.160><c> have</c><00:09:24.240><c> to</c><00:09:24.399><c> monkey</c><00:09:24.800><c> with</c>
+
+00:09:24.949 --> 00:09:24.959 align:start position:0%
+now to do this uh I have to monkey with
+ 
+
+00:09:24.959 --> 00:09:26.949 align:start position:0%
+now to do this uh I have to monkey with
+the<00:09:25.040><c> array</c><00:09:25.360><c> fixture.</c><00:09:25.920><c> Uh</c><00:09:26.160><c> and</c><00:09:26.480><c> again</c><00:09:26.720><c> I</c><00:09:26.880><c> hope</c>
+
+00:09:26.949 --> 00:09:26.959 align:start position:0%
+the array fixture. Uh and again I hope
+ 
+
+00:09:26.959 --> 00:09:28.630 align:start position:0%
+the array fixture. Uh and again I hope
+this<00:09:27.120><c> gives</c><00:09:27.279><c> you</c><00:09:27.440><c> some</c><00:09:27.760><c> appreciation</c><00:09:28.320><c> for</c><00:09:28.480><c> the</c>
+
+00:09:28.630 --> 00:09:28.640 align:start position:0%
+this gives you some appreciation for the
+ 
+
+00:09:28.640 --> 00:09:30.630 align:start position:0%
+this gives you some appreciation for the
+antenna<00:09:29.040><c> engineer</c><00:09:29.440><c> in</c><00:09:29.680><c> your</c><00:09:29.839><c> life.</c><00:09:30.240><c> They</c><00:09:30.480><c> have</c>
+
+00:09:30.630 --> 00:09:30.640 align:start position:0%
+antenna engineer in your life. They have
+ 
+
+00:09:30.640 --> 00:09:32.230 align:start position:0%
+antenna engineer in your life. They have
+to<00:09:30.800><c> work</c><00:09:30.959><c> through</c><00:09:31.200><c> all</c><00:09:31.440><c> of</c><00:09:31.519><c> this</c><00:09:31.680><c> fixturing</c>
+
+00:09:32.230 --> 00:09:32.240 align:start position:0%
+to work through all of this fixturing
+ 
+
+00:09:32.240 --> 00:09:34.630 align:start position:0%
+to work through all of this fixturing
+stuff<00:09:32.399><c> and</c><00:09:32.720><c> calibration</c><00:09:33.839><c> and</c><00:09:34.160><c> lining</c><00:09:34.560><c> things</c>
+
+00:09:34.630 --> 00:09:34.640 align:start position:0%
+stuff and calibration and lining things
+ 
+
+00:09:34.640 --> 00:09:36.870 align:start position:0%
+stuff and calibration and lining things
+up<00:09:34.880><c> perfectly.</c><00:09:35.760><c> Uh</c><00:09:36.000><c> and</c><00:09:36.160><c> even</c><00:09:36.399><c> doing</c><00:09:36.640><c> this</c>
+
+00:09:36.870 --> 00:09:36.880 align:start position:0%
+up perfectly. Uh and even doing this
+ 
+
+00:09:36.880 --> 00:09:40.310 align:start position:0%
+up perfectly. Uh and even doing this
+simple<00:09:37.279><c> example</c><00:09:37.839><c> is</c><00:09:38.240><c> kind</c><00:09:38.399><c> of</c><00:09:38.480><c> a</c><00:09:38.720><c> pain.</c>
+
+00:09:40.310 --> 00:09:40.320 align:start position:0%
+simple example is kind of a pain.
+ 
+
+00:09:40.320 --> 00:09:42.630 align:start position:0%
+simple example is kind of a pain.
+But<00:09:40.480><c> anyway,</c><00:09:40.880><c> I</c><00:09:41.120><c> found</c><00:09:41.440><c> a</c><00:09:41.680><c> board</c><00:09:41.920><c> and</c><00:09:42.080><c> a</c><00:09:42.160><c> PCB</c>
+
+00:09:42.630 --> 00:09:42.640 align:start position:0%
+But anyway, I found a board and a PCB
+ 
+
+00:09:42.640 --> 00:09:44.389 align:start position:0%
+But anyway, I found a board and a PCB
+holder<00:09:43.040><c> that</c><00:09:43.279><c> will</c><00:09:43.440><c> sort</c><00:09:43.600><c> of</c><00:09:43.680><c> allow</c><00:09:43.920><c> me</c><00:09:44.080><c> to</c><00:09:44.240><c> do</c>
+
+00:09:44.389 --> 00:09:44.399 align:start position:0%
+holder that will sort of allow me to do
+ 
+
+00:09:44.399 --> 00:09:47.430 align:start position:0%
+holder that will sort of allow me to do
+this.<00:09:45.040><c> So</c><00:09:45.279><c> here</c><00:09:45.440><c> it</c><00:09:45.600><c> is</c><00:09:45.760><c> rotating</c>
+
+00:09:47.430 --> 00:09:47.440 align:start position:0%
+this. So here it is rotating
+ 
+
+00:09:47.440 --> 00:09:49.509 align:start position:0%
+this. So here it is rotating
+and<00:09:47.680><c> you</c><00:09:47.839><c> can</c><00:09:48.000><c> see</c><00:09:48.160><c> that</c><00:09:48.480><c> it</c><00:09:48.720><c> is</c><00:09:48.880><c> forming</c><00:09:49.279><c> the</c>
+
+00:09:49.509 --> 00:09:49.519 align:start position:0%
+and you can see that it is forming the
+ 
+
+00:09:49.519 --> 00:09:52.070 align:start position:0%
+and you can see that it is forming the
+pattern<00:09:49.839><c> of</c><00:09:50.080><c> a</c><00:09:50.320><c> four</c><00:09:50.560><c> element</c><00:09:50.959><c> array.</c><00:09:51.680><c> So</c><00:09:51.839><c> you</c>
+
+00:09:52.070 --> 00:09:52.080 align:start position:0%
+pattern of a four element array. So you
+ 
+
+00:09:52.080 --> 00:09:54.630 align:start position:0%
+pattern of a four element array. So you
+see<00:09:52.320><c> one</c><00:09:52.560><c> main</c><00:09:52.800><c> lobe</c><00:09:53.040><c> and</c><00:09:53.200><c> two</c><00:09:53.440><c> side</c><00:09:53.680><c> lobes.</c><00:09:54.399><c> My</c>
+
+00:09:54.630 --> 00:09:54.640 align:start position:0%
+see one main lobe and two side lobes. My
+ 
+
+00:09:54.640 --> 00:09:56.389 align:start position:0%
+see one main lobe and two side lobes. My
+timing<00:09:55.040><c> is</c><00:09:55.120><c> a</c><00:09:55.279><c> little</c><00:09:55.360><c> off</c><00:09:55.680><c> so</c><00:09:55.760><c> it's</c><00:09:56.000><c> not</c><00:09:56.160><c> quite</c>
+
+00:09:56.389 --> 00:09:56.399 align:start position:0%
+timing is a little off so it's not quite
+ 
+
+00:09:56.399 --> 00:09:58.230 align:start position:0%
+timing is a little off so it's not quite
+centered<00:09:56.720><c> in</c><00:09:56.880><c> the</c><00:09:57.040><c> plot.</c><00:09:57.519><c> But</c><00:09:57.680><c> if</c><00:09:57.920><c> you</c><00:09:58.000><c> just</c>
+
+00:09:58.230 --> 00:09:58.240 align:start position:0%
+centered in the plot. But if you just
+ 
+
+00:09:58.240 --> 00:09:59.750 align:start position:0%
+centered in the plot. But if you just
+ignore<00:09:58.480><c> that</c><00:09:58.720><c> or</c><00:09:58.959><c> if</c><00:09:59.120><c> you</c><00:09:59.200><c> shift</c><00:09:59.360><c> the</c><00:09:59.519><c> plot</c>
+
+00:09:59.750 --> 00:09:59.760 align:start position:0%
+ignore that or if you shift the plot
+ 
+
+00:09:59.760 --> 00:10:02.470 align:start position:0%
+ignore that or if you shift the plot
+over<00:09:59.920><c> about</c><00:10:00.240><c> 20°</c><00:10:01.200><c> then</c><00:10:01.440><c> it</c><00:10:01.600><c> does</c><00:10:01.839><c> look</c><00:10:02.000><c> like</c><00:10:02.160><c> a</c>
+
+00:10:02.470 --> 00:10:02.480 align:start position:0%
+over about 20° then it does look like a
+ 
+
+00:10:02.480 --> 00:10:04.550 align:start position:0%
+over about 20° then it does look like a
+four<00:10:02.880><c> element</c><00:10:03.279><c> array</c><00:10:03.680><c> pattern.</c><00:10:04.320><c> And</c><00:10:04.480><c> of</c>
+
+00:10:04.550 --> 00:10:04.560 align:start position:0%
+four element array pattern. And of
+ 
+
+00:10:04.560 --> 00:10:05.910 align:start position:0%
+four element array pattern. And of
+course<00:10:04.720><c> you</c><00:10:04.959><c> remember</c><00:10:05.200><c> that</c><00:10:05.519><c> what</c><00:10:05.760><c> I'm</c>
+
+00:10:05.910 --> 00:10:05.920 align:start position:0%
+course you remember that what I'm
+ 
+
+00:10:05.920 --> 00:10:07.910 align:start position:0%
+course you remember that what I'm
+calling<00:10:06.240><c> an</c><00:10:06.399><c> element</c><00:10:06.720><c> in</c><00:10:06.959><c> phaser's</c><00:10:07.360><c> array</c><00:10:07.680><c> is</c>
+
+00:10:07.910 --> 00:10:07.920 align:start position:0%
+calling an element in phaser's array is
+ 
+
+00:10:07.920 --> 00:10:09.670 align:start position:0%
+calling an element in phaser's array is
+actually<00:10:08.080><c> the</c><00:10:08.320><c> summation</c><00:10:08.800><c> of</c><00:10:09.040><c> four</c><00:10:09.360><c> patch</c>
+
+00:10:09.670 --> 00:10:09.680 align:start position:0%
+actually the summation of four patch
+ 
+
+00:10:09.680 --> 00:10:11.509 align:start position:0%
+actually the summation of four patch
+antennas.<00:10:10.560><c> Those</c><00:10:10.800><c> are</c><00:10:10.880><c> summed</c><00:10:11.200><c> via</c><00:10:11.440><c> a</c>
+
+00:10:11.509 --> 00:10:11.519 align:start position:0%
+antennas. Those are summed via a
+ 
+
+00:10:11.519 --> 00:10:13.190 align:start position:0%
+antennas. Those are summed via a
+Wilkinson<00:10:12.080><c> combiner</c><00:10:12.480><c> on</c><00:10:12.640><c> the</c><00:10:12.800><c> back</c><00:10:12.959><c> of</c><00:10:13.040><c> the</c>
+
+00:10:13.190 --> 00:10:13.200 align:start position:0%
+Wilkinson combiner on the back of the
+ 
+
+00:10:13.200 --> 00:10:15.750 align:start position:0%
+Wilkinson combiner on the back of the
+board.<00:10:14.000><c> And</c><00:10:14.160><c> that</c><00:10:14.399><c> PCB</c><00:10:14.800><c> is</c><00:10:14.959><c> all</c><00:10:15.120><c> length</c><00:10:15.360><c> match.</c>
+
+00:10:15.750 --> 00:10:15.760 align:start position:0%
+board. And that PCB is all length match.
+ 
+
+00:10:15.760 --> 00:10:17.509 align:start position:0%
+board. And that PCB is all length match.
+So<00:10:15.920><c> you</c><00:10:16.079><c> get</c><00:10:16.160><c> this</c><00:10:16.399><c> nice</c><00:10:16.720><c> four</c><00:10:17.040><c> element</c>
+
+00:10:17.509 --> 00:10:17.519 align:start position:0%
+So you get this nice four element
+ 
+
+00:10:17.519 --> 00:10:20.389 align:start position:0%
+So you get this nice four element
+antenna<00:10:18.079><c> pattern</c><00:10:18.320><c> for</c><00:10:18.560><c> the</c><00:10:18.720><c> elevation</c><00:10:19.120><c> axis.</c>
+
+00:10:20.389 --> 00:10:20.399 align:start position:0%
+antenna pattern for the elevation axis.
+ 
+
+00:10:20.399 --> 00:10:21.750 align:start position:0%
+antenna pattern for the elevation axis.
+So<00:10:20.640><c> hopefully</c><00:10:20.880><c> that</c><00:10:21.040><c> is</c><00:10:21.200><c> interesting</c><00:10:21.519><c> and</c>
+
+00:10:21.750 --> 00:10:21.760 align:start position:0%
+So hopefully that is interesting and
+ 
+
+00:10:21.760 --> 00:10:23.910 align:start position:0%
+So hopefully that is interesting and
+helps<00:10:22.000><c> explain</c><00:10:22.480><c> a</c><00:10:22.720><c> bit</c><00:10:22.880><c> about</c><00:10:23.279><c> element</c><00:10:23.600><c> factor</c>
+
+00:10:23.910 --> 00:10:23.920 align:start position:0%
+helps explain a bit about element factor
+ 
+
+00:10:23.920 --> 00:10:25.590 align:start position:0%
+helps explain a bit about element factor
+and<00:10:24.079><c> total</c><00:10:24.399><c> antenna</c><00:10:24.800><c> gain.</c><00:10:25.200><c> But</c><00:10:25.279><c> just</c><00:10:25.440><c> to</c>
+
+00:10:25.590 --> 00:10:25.600 align:start position:0%
+and total antenna gain. But just to
+ 
+
+00:10:25.600 --> 00:10:26.870 align:start position:0%
+and total antenna gain. But just to
+finish<00:10:25.760><c> out</c><00:10:25.920><c> these</c><00:10:26.160><c> experiments,</c><00:10:26.560><c> I</c><00:10:26.720><c> wanted</c>
+
+00:10:26.870 --> 00:10:26.880 align:start position:0%
+finish out these experiments, I wanted
+ 
+
+00:10:26.880 --> 00:10:28.949 align:start position:0%
+finish out these experiments, I wanted
+to<00:10:27.040><c> do</c><00:10:27.200><c> something</c><00:10:27.600><c> more</c><00:10:27.839><c> precisely</c><00:10:28.560><c> and</c><00:10:28.800><c> then</c>
+
+00:10:28.949 --> 00:10:28.959 align:start position:0%
+to do something more precisely and then
+ 
+
+00:10:28.959 --> 00:10:30.710 align:start position:0%
+to do something more precisely and then
+use<00:10:29.120><c> that</c><00:10:29.360><c> to</c><00:10:29.600><c> compare</c><00:10:29.920><c> the</c><00:10:30.079><c> real</c><00:10:30.320><c> antenna</c>
+
+00:10:30.710 --> 00:10:30.720 align:start position:0%
+use that to compare the real antenna
+ 
+
+00:10:30.720 --> 00:10:32.630 align:start position:0%
+use that to compare the real antenna
+pattern<00:10:31.040><c> to</c><00:10:31.200><c> what</c><00:10:31.360><c> our</c><00:10:31.600><c> electrical</c><00:10:32.079><c> scans</c><00:10:32.480><c> of</c>
+
+00:10:32.630 --> 00:10:32.640 align:start position:0%
+pattern to what our electrical scans of
+ 
+
+00:10:32.640 --> 00:10:34.389 align:start position:0%
+pattern to what our electrical scans of
+the<00:10:32.720><c> received</c><00:10:33.120><c> signal</c><00:10:33.440><c> gave</c><00:10:33.680><c> us</c><00:10:33.839><c> in</c><00:10:34.079><c> the</c><00:10:34.240><c> last</c>
+
+00:10:34.389 --> 00:10:34.399 align:start position:0%
+the received signal gave us in the last
+ 
+
+00:10:34.399 --> 00:10:36.230 align:start position:0%
+the received signal gave us in the last
+video.<00:10:35.120><c> And</c><00:10:35.279><c> again,</c><00:10:35.600><c> I</c><00:10:35.680><c> unfortunately</c><00:10:36.079><c> don't</c>
+
+00:10:36.230 --> 00:10:36.240 align:start position:0%
+video. And again, I unfortunately don't
+ 
+
+00:10:36.240 --> 00:10:37.750 align:start position:0%
+video. And again, I unfortunately don't
+have<00:10:36.320><c> a</c><00:10:36.399><c> stepper</c><00:10:36.720><c> motor</c><00:10:36.959><c> that</c><00:10:37.200><c> I</c><00:10:37.360><c> can</c><00:10:37.440><c> control</c>
+
+00:10:37.750 --> 00:10:37.760 align:start position:0%
+have a stepper motor that I can control
+ 
+
+00:10:37.760 --> 00:10:39.670 align:start position:0%
+have a stepper motor that I can control
+easily.<00:10:38.560><c> Uh,</c><00:10:38.720><c> I</c><00:10:38.880><c> suppose</c><00:10:39.120><c> I</c><00:10:39.279><c> could</c><00:10:39.360><c> get</c><00:10:39.519><c> one</c>
+
+00:10:39.670 --> 00:10:39.680 align:start position:0%
+easily. Uh, I suppose I could get one
+ 
+
+00:10:39.680 --> 00:10:41.509 align:start position:0%
+easily. Uh, I suppose I could get one
+and<00:10:39.839><c> build</c><00:10:40.000><c> up</c><00:10:40.079><c> a</c><00:10:40.240><c> nicer</c><00:10:40.560><c> setup,</c><00:10:41.120><c> but</c><00:10:41.279><c> I</c>
+
+00:10:41.509 --> 00:10:41.519 align:start position:0%
+and build up a nicer setup, but I
+ 
+
+00:10:41.519 --> 00:10:43.509 align:start position:0%
+and build up a nicer setup, but I
+honestly<00:10:41.920><c> don't</c><00:10:42.160><c> do</c><00:10:42.480><c> much</c><00:10:43.040><c> antenna</c>
+
+00:10:43.509 --> 00:10:43.519 align:start position:0%
+honestly don't do much antenna
+ 
+
+00:10:43.519 --> 00:10:45.110 align:start position:0%
+honestly don't do much antenna
+measurements.<00:10:44.240><c> So,</c><00:10:44.480><c> for</c><00:10:44.720><c> just</c><00:10:44.880><c> something</c>
+
+00:10:45.110 --> 00:10:45.120 align:start position:0%
+measurements. So, for just something
+ 
+
+00:10:45.120 --> 00:10:47.350 align:start position:0%
+measurements. So, for just something
+that<00:10:45.440><c> is</c><00:10:45.920><c> a</c><00:10:46.160><c> brute</c><00:10:46.399><c> force</c><00:10:46.640><c> solution,</c><00:10:47.120><c> I'm</c>
+
+00:10:47.350 --> 00:10:47.360 align:start position:0%
+that is a brute force solution, I'm
+ 
+
+00:10:47.360 --> 00:10:50.949 align:start position:0%
+that is a brute force solution, I'm
+using<00:10:47.600><c> this</c><00:10:48.240><c> $12</c><00:10:48.959><c> electronic</c><00:10:49.680><c> protractor.</c>
+
+00:10:50.949 --> 00:10:50.959 align:start position:0%
+using this $12 electronic protractor.
+ 
+
+00:10:50.959 --> 00:10:52.550 align:start position:0%
+using this $12 electronic protractor.
+And<00:10:51.120><c> I'll</c><00:10:51.360><c> move</c><00:10:51.519><c> the</c><00:10:51.680><c> signal</c><00:10:51.920><c> source</c><00:10:52.240><c> around</c>
+
+00:10:52.550 --> 00:10:52.560 align:start position:0%
+And I'll move the signal source around
+ 
+
+00:10:52.560 --> 00:10:54.550 align:start position:0%
+And I'll move the signal source around
+the<00:10:52.800><c> array</c><00:10:53.040><c> in</c><00:10:53.200><c> onederee</c><00:10:53.680><c> increments</c><00:10:54.320><c> and</c>
+
+00:10:54.550 --> 00:10:54.560 align:start position:0%
+the array in onederee increments and
+ 
+
+00:10:54.560 --> 00:10:56.870 align:start position:0%
+the array in onederee increments and
+just<00:10:54.720><c> manually</c><00:10:55.200><c> record</c><00:10:55.519><c> the</c><00:10:55.680><c> signal</c><00:10:56.000><c> level.</c>
+
+00:10:56.870 --> 00:10:56.880 align:start position:0%
+just manually record the signal level.
+ 
+
+00:10:56.880 --> 00:10:58.470 align:start position:0%
+just manually record the signal level.
+Now,<00:10:57.200><c> I'm</c><00:10:57.440><c> going</c><00:10:57.440><c> to</c><00:10:57.600><c> be</c><00:10:57.680><c> rotating</c><00:10:58.000><c> the</c><00:10:58.240><c> signal</c>
+
+00:10:58.470 --> 00:10:58.480 align:start position:0%
+Now, I'm going to be rotating the signal
+ 
+
+00:10:58.480 --> 00:11:00.150 align:start position:0%
+Now, I'm going to be rotating the signal
+source<00:10:58.720><c> instead</c><00:10:59.040><c> of</c><00:10:59.200><c> rotating</c><00:10:59.519><c> the</c><00:10:59.760><c> array</c>
+
+00:11:00.150 --> 00:11:00.160 align:start position:0%
+source instead of rotating the array
+ 
+
+00:11:00.160 --> 00:11:02.069 align:start position:0%
+source instead of rotating the array
+just<00:11:00.399><c> because</c><00:11:00.800><c> it's</c><00:11:01.200><c> easier</c><00:11:01.519><c> to</c><00:11:01.680><c> use</c><00:11:01.920><c> this</c>
+
+00:11:02.069 --> 00:11:02.079 align:start position:0%
+just because it's easier to use this
+ 
+
+00:11:02.079 --> 00:11:04.230 align:start position:0%
+just because it's easier to use this
+protractor<00:11:02.720><c> that</c><00:11:02.880><c> way</c><00:11:03.120><c> and</c><00:11:03.279><c> and</c><00:11:03.360><c> and</c><00:11:03.920><c> I'll</c><00:11:04.160><c> get</c>
+
+00:11:04.230 --> 00:11:04.240 align:start position:0%
+protractor that way and and and I'll get
+ 
+
+00:11:04.240 --> 00:11:07.110 align:start position:0%
+protractor that way and and and I'll get
+a<00:11:04.480><c> more</c><00:11:04.640><c> accurate</c><00:11:04.959><c> angle.</c><00:11:06.079><c> So,</c><00:11:06.560><c> all</c><00:11:06.800><c> this</c><00:11:06.959><c> is</c>
+
+00:11:07.110 --> 00:11:07.120 align:start position:0%
+a more accurate angle. So, all this is
+ 
+
+00:11:07.120 --> 00:11:09.509 align:start position:0%
+a more accurate angle. So, all this is
+not<00:11:07.279><c> super</c><00:11:07.519><c> fun,</c><00:11:08.160><c> but</c><00:11:08.399><c> again,</c><00:11:08.800><c> I</c><00:11:08.959><c> hardly</c><00:11:09.279><c> ever</c>
+
+00:11:09.509 --> 00:11:09.519 align:start position:0%
+not super fun, but again, I hardly ever
+ 
+
+00:11:09.519 --> 00:11:11.430 align:start position:0%
+not super fun, but again, I hardly ever
+look<00:11:09.600><c> at</c><00:11:09.760><c> the</c><00:11:09.920><c> true</c><00:11:10.160><c> antenna</c><00:11:10.640><c> pattern.</c><00:11:11.120><c> So,</c>
+
+00:11:11.430 --> 00:11:11.440 align:start position:0%
+look at the true antenna pattern. So,
+ 
+
+00:11:11.440 --> 00:11:13.190 align:start position:0%
+look at the true antenna pattern. So,
+I'll<00:11:11.680><c> just</c><00:11:11.839><c> do</c><00:11:11.920><c> it</c><00:11:12.079><c> this</c><00:11:12.240><c> one</c><00:11:12.480><c> time,</c><00:11:12.720><c> and</c><00:11:12.959><c> then</c>
+
+00:11:13.190 --> 00:11:13.200 align:start position:0%
+I'll just do it this one time, and then
+ 
+
+00:11:13.200 --> 00:11:14.949 align:start position:0%
+I'll just do it this one time, and then
+we'll<00:11:13.519><c> compare</c><00:11:13.839><c> to</c><00:11:14.160><c> our</c><00:11:14.399><c> very</c><00:11:14.640><c> fast</c>
+
+00:11:14.949 --> 00:11:14.959 align:start position:0%
+we'll compare to our very fast
+ 
+
+00:11:14.959 --> 00:11:17.030 align:start position:0%
+we'll compare to our very fast
+electrical<00:11:15.440><c> scan,</c><00:11:16.079><c> and</c><00:11:16.320><c> that</c><00:11:16.480><c> way</c><00:11:16.640><c> we'll</c><00:11:16.880><c> know</c>
+
+00:11:17.030 --> 00:11:17.040 align:start position:0%
+electrical scan, and that way we'll know
+ 
+
+00:11:17.040 --> 00:11:18.870 align:start position:0%
+electrical scan, and that way we'll know
+how<00:11:17.279><c> far</c><00:11:17.440><c> off</c><00:11:17.680><c> we</c><00:11:17.839><c> are</c><00:11:18.000><c> with</c><00:11:18.160><c> that</c><00:11:18.399><c> electrical</c>
+
+00:11:18.870 --> 00:11:18.880 align:start position:0%
+how far off we are with that electrical
+ 
+
+00:11:18.880 --> 00:11:20.389 align:start position:0%
+how far off we are with that electrical
+scan.
+
+00:11:20.389 --> 00:11:20.399 align:start position:0%
+scan.
+ 
+
+00:11:20.399 --> 00:11:22.069 align:start position:0%
+scan.
+So,<00:11:20.640><c> here's</c><00:11:20.880><c> me</c><00:11:21.040><c> doing</c><00:11:21.279><c> those</c><00:11:21.519><c> measurements.</c>
+
+00:11:22.069 --> 00:11:22.079 align:start position:0%
+So, here's me doing those measurements.
+ 
+
+00:11:22.079 --> 00:11:26.630 align:start position:0%
+So, here's me doing those measurements.
+This<00:11:22.240><c> is</c><00:11:22.399><c> obviously</c><00:11:22.720><c> sped</c><00:11:22.959><c> up</c><00:11:23.120><c> quite</c><00:11:23.279><c> a</c><00:11:23.519><c> bit.</c>
+
+00:11:26.630 --> 00:11:26.640 align:start position:0%
+ 
+ 
+
+00:11:26.640 --> 00:11:29.030 align:start position:0%
+ 
+So,<00:11:26.880><c> I</c><00:11:27.040><c> move</c><00:11:27.200><c> the</c><00:11:27.360><c> HP100</c><00:11:28.160><c> signal</c><00:11:28.480><c> source</c><00:11:28.800><c> by</c>
+
+00:11:29.030 --> 00:11:29.040 align:start position:0%
+So, I move the HP100 signal source by
+ 
+
+00:11:29.040 --> 00:11:30.550 align:start position:0%
+So, I move the HP100 signal source by
+about<00:11:29.360><c> one</c><00:11:29.519><c> degree,</c><00:11:29.839><c> and</c><00:11:30.000><c> then</c><00:11:30.160><c> I</c><00:11:30.320><c> hit</c><00:11:30.399><c> a</c>
+
+00:11:30.550 --> 00:11:30.560 align:start position:0%
+about one degree, and then I hit a
+ 
+
+00:11:30.560 --> 00:11:32.150 align:start position:0%
+about one degree, and then I hit a
+button<00:11:30.800><c> on</c><00:11:31.040><c> the</c><00:11:31.120><c> keyboard</c><00:11:31.440><c> that</c><00:11:31.680><c> records</c><00:11:32.000><c> the</c>
+
+00:11:32.150 --> 00:11:32.160 align:start position:0%
+button on the keyboard that records the
+ 
+
+00:11:32.160 --> 00:11:34.630 align:start position:0%
+button on the keyboard that records the
+signal<00:11:32.399><c> level.</c><00:11:33.120><c> And</c><00:11:33.360><c> I</c><00:11:33.519><c> repeat</c><00:11:33.839><c> that</c><00:11:34.079><c> about</c>
+
+00:11:34.630 --> 00:11:34.640 align:start position:0%
+signal level. And I repeat that about
+ 
+
+00:11:34.640 --> 00:11:39.030 align:start position:0%
+signal level. And I repeat that about
+180<00:11:34.959><c> times.</c>
+
+00:11:39.030 --> 00:11:39.040 align:start position:0%
+ 
+ 
+
+00:11:39.040 --> 00:11:40.790 align:start position:0%
+ 
+And<00:11:39.279><c> the</c><00:11:39.440><c> conclusion</c><00:11:39.760><c> of</c><00:11:39.920><c> all</c><00:11:40.079><c> that,</c><00:11:40.399><c> here's</c>
+
+00:11:40.790 --> 00:11:40.800 align:start position:0%
+And the conclusion of all that, here's
+ 
+
+00:11:40.800 --> 00:11:44.230 align:start position:0%
+And the conclusion of all that, here's
+what<00:11:41.040><c> I</c><00:11:41.360><c> get.</c><00:11:42.240><c> So</c><00:11:42.560><c> in</c><00:11:42.880><c> green</c><00:11:43.200><c> is</c><00:11:43.440><c> the</c><00:11:43.680><c> data</c><00:11:44.000><c> that</c>
+
+00:11:44.230 --> 00:11:44.240 align:start position:0%
+what I get. So in green is the data that
+ 
+
+00:11:44.240 --> 00:11:46.150 align:start position:0%
+what I get. So in green is the data that
+I<00:11:44.399><c> just</c><00:11:44.640><c> collected.</c><00:11:45.279><c> I'm</c><00:11:45.519><c> calling</c><00:11:45.760><c> that</c><00:11:46.000><c> the</c>
+
+00:11:46.150 --> 00:11:46.160 align:start position:0%
+I just collected. I'm calling that the
+ 
+
+00:11:46.160 --> 00:11:48.630 align:start position:0%
+I just collected. I'm calling that the
+mechanical<00:11:46.720><c> scan.</c><00:11:47.360><c> I.e.</c><00:11:47.760><c> it's</c><00:11:47.920><c> the</c><00:11:48.079><c> data</c><00:11:48.399><c> we</c>
+
+00:11:48.630 --> 00:11:48.640 align:start position:0%
+mechanical scan. I.e. it's the data we
+ 
+
+00:11:48.640 --> 00:11:50.870 align:start position:0%
+mechanical scan. I.e. it's the data we
+got<00:11:49.120><c> when</c><00:11:49.360><c> we</c><00:11:49.600><c> mechanically</c><00:11:50.240><c> rotated</c><00:11:50.640><c> the</c>
+
+00:11:50.870 --> 00:11:50.880 align:start position:0%
+got when we mechanically rotated the
+ 
+
+00:11:50.880 --> 00:11:53.269 align:start position:0%
+got when we mechanically rotated the
+array<00:11:51.440><c> or</c><00:11:51.680><c> in</c><00:11:51.839><c> this</c><00:11:52.000><c> case</c><00:11:52.240><c> when</c><00:11:52.480><c> we</c><00:11:52.880><c> rotated</c>
+
+00:11:53.269 --> 00:11:53.279 align:start position:0%
+array or in this case when we rotated
+ 
+
+00:11:53.279 --> 00:11:55.509 align:start position:0%
+array or in this case when we rotated
+the<00:11:53.519><c> signal</c><00:11:53.760><c> source</c><00:11:54.079><c> around</c><00:11:54.320><c> the</c><00:11:54.480><c> array.</c><00:11:55.360><c> And</c>
+
+00:11:55.509 --> 00:11:55.519 align:start position:0%
+the signal source around the array. And
+ 
+
+00:11:55.519 --> 00:11:57.590 align:start position:0%
+the signal source around the array. And
+in<00:11:55.680><c> blue</c><00:11:55.920><c> is</c><00:11:56.079><c> the</c><00:11:56.240><c> electrical</c><00:11:56.640><c> scan.</c><00:11:57.200><c> This</c><00:11:57.440><c> is</c>
+
+00:11:57.590 --> 00:11:57.600 align:start position:0%
+in blue is the electrical scan. This is
+ 
+
+00:11:57.600 --> 00:11:59.430 align:start position:0%
+in blue is the electrical scan. This is
+what<00:11:57.760><c> we</c><00:11:57.920><c> did</c><00:11:58.000><c> in</c><00:11:58.240><c> the</c><00:11:58.399><c> last</c><00:11:58.640><c> video</c><00:11:59.040><c> with</c><00:11:59.279><c> the</c>
+
+00:11:59.430 --> 00:11:59.440 align:start position:0%
+what we did in the last video with the
+ 
+
+00:11:59.440 --> 00:12:01.590 align:start position:0%
+what we did in the last video with the
+phaser<00:11:59.839><c> kit</c><00:12:00.000><c> where</c><00:12:00.240><c> we</c><00:12:00.480><c> are</c><00:12:00.800><c> electronically</c>
+
+00:12:01.590 --> 00:12:01.600 align:start position:0%
+phaser kit where we are electronically
+ 
+
+00:12:01.600 --> 00:12:03.190 align:start position:0%
+phaser kit where we are electronically
+shifting<00:12:02.000><c> the</c><00:12:02.240><c> steering</c><00:12:02.640><c> angle</c><00:12:02.880><c> of</c><00:12:03.040><c> the</c>
+
+00:12:03.190 --> 00:12:03.200 align:start position:0%
+shifting the steering angle of the
+ 
+
+00:12:03.200 --> 00:12:05.269 align:start position:0%
+shifting the steering angle of the
+array.<00:12:03.920><c> So</c><00:12:04.079><c> you</c><00:12:04.240><c> saw</c><00:12:04.399><c> in</c><00:12:04.560><c> that</c><00:12:04.720><c> video</c><00:12:04.880><c> that</c><00:12:05.120><c> we</c>
+
+00:12:05.269 --> 00:12:05.279 align:start position:0%
+array. So you saw in that video that we
+ 
+
+00:12:05.279 --> 00:12:07.750 align:start position:0%
+array. So you saw in that video that we
+can<00:12:05.440><c> do</c><00:12:06.160><c> that</c><00:12:06.399><c> kind</c><00:12:06.560><c> of</c><00:12:06.639><c> measurement</c><00:12:07.360><c> several</c>
+
+00:12:07.750 --> 00:12:07.760 align:start position:0%
+can do that kind of measurement several
+ 
+
+00:12:07.760 --> 00:12:09.750 align:start position:0%
+can do that kind of measurement several
+times<00:12:07.920><c> per</c><00:12:08.240><c> second.</c><00:12:08.560><c> So</c><00:12:08.800><c> so</c><00:12:09.120><c> super</c><00:12:09.360><c> fast</c><00:12:09.519><c> and</c>
+
+00:12:09.750 --> 00:12:09.760 align:start position:0%
+times per second. So so super fast and
+ 
+
+00:12:09.760 --> 00:12:11.829 align:start position:0%
+times per second. So so super fast and
+no<00:12:09.920><c> mechanical</c><00:12:10.320><c> movement.</c><00:12:11.040><c> And</c><00:12:11.279><c> this</c><00:12:11.440><c> is</c><00:12:11.600><c> what</c>
+
+00:12:11.829 --> 00:12:11.839 align:start position:0%
+no mechanical movement. And this is what
+ 
+
+00:12:11.839 --> 00:12:14.230 align:start position:0%
+no mechanical movement. And this is what
+that<00:12:12.079><c> reports</c><00:12:12.639><c> and</c><00:12:12.880><c> you</c><00:12:13.040><c> can</c><00:12:13.200><c> see</c><00:12:13.360><c> that</c><00:12:13.680><c> we</c><00:12:13.920><c> are</c>
+
+00:12:14.230 --> 00:12:14.240 align:start position:0%
+that reports and you can see that we are
+ 
+
+00:12:14.240 --> 00:12:16.550 align:start position:0%
+that reports and you can see that we are
+basically<00:12:14.800><c> pretty</c><00:12:15.120><c> close</c><00:12:15.680><c> at</c><00:12:15.760><c> least</c><00:12:16.000><c> until</c><00:12:16.320><c> we</c>
+
+00:12:16.550 --> 00:12:16.560 align:start position:0%
+basically pretty close at least until we
+ 
+
+00:12:16.560 --> 00:12:19.590 align:start position:0%
+basically pretty close at least until we
+get<00:12:16.720><c> out</c><00:12:16.880><c> to</c><00:12:17.120><c> about</c><00:12:17.440><c> maybe</c><00:12:17.760><c> like</c><00:12:18.079><c> 50°.</c><00:12:19.440><c> And</c>
+
+00:12:19.590 --> 00:12:19.600 align:start position:0%
+get out to about maybe like 50°. And
+ 
+
+00:12:19.600 --> 00:12:21.030 align:start position:0%
+get out to about maybe like 50°. And
+then<00:12:19.680><c> you'll</c><00:12:19.920><c> notice</c><00:12:20.160><c> that</c><00:12:20.320><c> the</c><00:12:20.560><c> mechanical</c>
+
+00:12:21.030 --> 00:12:21.040 align:start position:0%
+then you'll notice that the mechanical
+ 
+
+00:12:21.040 --> 00:12:23.269 align:start position:0%
+then you'll notice that the mechanical
+scan<00:12:21.440><c> starts</c><00:12:21.760><c> to</c><00:12:22.000><c> droop</c><00:12:22.399><c> away</c><00:12:22.639><c> from</c><00:12:22.959><c> the</c>
+
+00:12:23.269 --> 00:12:23.279 align:start position:0%
+scan starts to droop away from the
+ 
+
+00:12:23.279 --> 00:12:25.750 align:start position:0%
+scan starts to droop away from the
+electrical<00:12:23.760><c> scan.</c><00:12:24.720><c> And</c><00:12:24.880><c> this</c><00:12:25.040><c> is</c><00:12:25.200><c> exactly</c><00:12:25.519><c> the</c>
+
+00:12:25.750 --> 00:12:25.760 align:start position:0%
+electrical scan. And this is exactly the
+ 
+
+00:12:25.760 --> 00:12:28.790 align:start position:0%
+electrical scan. And this is exactly the
+effect<00:12:26.079><c> of</c><00:12:26.320><c> the</c><00:12:26.639><c> element</c><00:12:27.040><c> factor.</c><00:12:28.320><c> So</c><00:12:28.480><c> we</c><00:12:28.639><c> did</c>
+
+00:12:28.790 --> 00:12:28.800 align:start position:0%
+effect of the element factor. So we did
+ 
+
+00:12:28.800 --> 00:12:30.710 align:start position:0%
+effect of the element factor. So we did
+that<00:12:28.959><c> element</c><00:12:29.279><c> factor</c><00:12:29.600><c> scan</c><00:12:29.920><c> and</c><00:12:30.160><c> we</c><00:12:30.320><c> saw</c><00:12:30.560><c> that</c>
+
+00:12:30.710 --> 00:12:30.720 align:start position:0%
+that element factor scan and we saw that
+ 
+
+00:12:30.720 --> 00:12:33.509 align:start position:0%
+that element factor scan and we saw that
+droop<00:12:31.600><c> and</c><00:12:31.839><c> and</c><00:12:32.079><c> this</c><00:12:32.320><c> is</c><00:12:32.480><c> that</c><00:12:32.720><c> same</c><00:12:33.040><c> droop</c>
+
+00:12:33.509 --> 00:12:33.519 align:start position:0%
+droop and and this is that same droop
+ 
+
+00:12:33.519 --> 00:12:35.910 align:start position:0%
+droop and and this is that same droop
+but<00:12:33.839><c> but</c><00:12:34.240><c> multiplied</c><00:12:34.880><c> against</c><00:12:35.360><c> our</c><00:12:35.519><c> array</c>
+
+00:12:35.910 --> 00:12:35.920 align:start position:0%
+but but multiplied against our array
+ 
+
+00:12:35.920 --> 00:12:38.470 align:start position:0%
+but but multiplied against our array
+pattern.<00:12:36.639><c> So</c><00:12:36.880><c> the</c><00:12:37.120><c> true</c><00:12:37.360><c> antenna</c><00:12:38.000><c> gain</c><00:12:38.240><c> that</c>
+
+00:12:38.470 --> 00:12:38.480 align:start position:0%
+pattern. So the true antenna gain that
+ 
+
+00:12:38.480 --> 00:12:41.670 align:start position:0%
+pattern. So the true antenna gain that
+we<00:12:38.720><c> get</c><00:12:38.959><c> has</c><00:12:39.279><c> this</c><00:12:39.519><c> droop</c><00:12:39.920><c> in</c><00:12:40.079><c> it</c><00:12:40.720><c> and</c><00:12:40.959><c> and</c><00:12:41.279><c> it's</c>
+
+00:12:41.670 --> 00:12:41.680 align:start position:0%
+we get has this droop in it and and it's
+ 
+
+00:12:41.680 --> 00:12:43.269 align:start position:0%
+we get has this droop in it and and it's
+more<00:12:41.920><c> of</c><00:12:42.000><c> an</c><00:12:42.240><c> effect</c><00:12:42.399><c> as</c><00:12:42.560><c> we</c><00:12:42.720><c> get</c><00:12:42.880><c> closer</c><00:12:43.120><c> to</c>
+
+00:12:43.269 --> 00:12:43.279 align:start position:0%
+more of an effect as we get closer to
+ 
+
+00:12:43.279 --> 00:12:45.590 align:start position:0%
+more of an effect as we get closer to
+the<00:12:43.440><c> horizons.</c><00:12:44.480><c> So</c><00:12:44.720><c> here's</c><00:12:44.959><c> another</c><00:12:45.200><c> way</c><00:12:45.360><c> to</c>
+
+00:12:45.590 --> 00:12:45.600 align:start position:0%
+the horizons. So here's another way to
+ 
+
+00:12:45.600 --> 00:12:47.350 align:start position:0%
+the horizons. So here's another way to
+look<00:12:45.680><c> at</c><00:12:45.839><c> all</c><00:12:46.000><c> of</c><00:12:46.079><c> this.</c><00:12:46.480><c> In</c><00:12:46.720><c> pink</c><00:12:47.040><c> I'm</c><00:12:47.200><c> showing</c>
+
+00:12:47.350 --> 00:12:47.360 align:start position:0%
+look at all of this. In pink I'm showing
+ 
+
+00:12:47.360 --> 00:12:49.110 align:start position:0%
+look at all of this. In pink I'm showing
+the<00:12:47.519><c> array</c><00:12:47.839><c> factor</c><00:12:48.160><c> with</c><00:12:48.320><c> the</c><00:12:48.480><c> beam</c><00:12:48.800><c> steered</c>
+
+00:12:49.110 --> 00:12:49.120 align:start position:0%
+the array factor with the beam steered
+ 
+
+00:12:49.120 --> 00:12:51.750 align:start position:0%
+the array factor with the beam steered
+to<00:12:49.279><c> 60°</c><00:12:50.240><c> and</c><00:12:50.480><c> in</c><00:12:50.720><c> black</c><00:12:51.040><c> I'm</c><00:12:51.279><c> showing</c><00:12:51.519><c> the</c>
+
+00:12:51.750 --> 00:12:51.760 align:start position:0%
+to 60° and in black I'm showing the
+ 
+
+00:12:51.760 --> 00:12:53.750 align:start position:0%
+to 60° and in black I'm showing the
+element<00:12:52.079><c> factor.</c><00:12:52.800><c> And</c><00:12:52.959><c> this</c><00:12:53.120><c> one</c><00:12:53.279><c> follows</c><00:12:53.600><c> a</c>
+
+00:12:53.750 --> 00:12:53.760 align:start position:0%
+element factor. And this one follows a
+ 
+
+00:12:53.760 --> 00:12:55.910 align:start position:0%
+element factor. And this one follows a
+cosine<00:12:54.160><c> squared</c><00:12:54.480><c> shape.</c><00:12:54.959><c> The</c><00:12:55.200><c> true</c><00:12:55.440><c> antenna</c>
+
+00:12:55.910 --> 00:12:55.920 align:start position:0%
+cosine squared shape. The true antenna
+ 
+
+00:12:55.920 --> 00:12:57.990 align:start position:0%
+cosine squared shape. The true antenna
+pattern<00:12:56.240><c> is</c><00:12:56.399><c> the</c><00:12:56.639><c> combination</c><00:12:57.120><c> of</c><00:12:57.279><c> those</c><00:12:57.519><c> two.</c>
+
+00:12:57.990 --> 00:12:58.000 align:start position:0%
+pattern is the combination of those two.
+ 
+
+00:12:58.000 --> 00:12:59.829 align:start position:0%
+pattern is the combination of those two.
+So<00:12:58.160><c> it's</c><00:12:58.480><c> the</c><00:12:58.639><c> multiplication</c><00:12:59.279><c> of</c><00:12:59.440><c> them</c><00:12:59.600><c> in</c>
+
+00:12:59.829 --> 00:12:59.839 align:start position:0%
+So it's the multiplication of them in
+ 
+
+00:12:59.839 --> 00:13:02.389 align:start position:0%
+So it's the multiplication of them in
+the<00:12:59.920><c> linear</c><00:13:00.240><c> realm</c><00:13:00.639><c> or</c><00:13:00.880><c> the</c><00:13:01.040><c> addition</c><00:13:01.360><c> of</c><00:13:01.519><c> them</c>
+
+00:13:02.389 --> 00:13:02.399 align:start position:0%
+the linear realm or the addition of them
+ 
+
+00:13:02.399 --> 00:13:04.790 align:start position:0%
+the linear realm or the addition of them
+if<00:13:02.639><c> you're</c><00:13:02.880><c> using</c><00:13:03.120><c> units</c><00:13:03.360><c> of</c><00:13:03.519><c> decibb.</c><00:13:04.480><c> And</c><00:13:04.639><c> you</c>
+
+00:13:04.790 --> 00:13:04.800 align:start position:0%
+if you're using units of decibb. And you
+ 
+
+00:13:04.800 --> 00:13:06.949 align:start position:0%
+if you're using units of decibb. And you
+can<00:13:04.880><c> see</c><00:13:04.959><c> that</c><00:13:05.200><c> the</c><00:13:05.440><c> element</c><00:13:05.839><c> factor</c><00:13:06.240><c> plays</c><00:13:06.639><c> a</c>
+
+00:13:06.949 --> 00:13:06.959 align:start position:0%
+can see that the element factor plays a
+ 
+
+00:13:06.959 --> 00:13:08.949 align:start position:0%
+can see that the element factor plays a
+big<00:13:07.200><c> role</c><00:13:07.600><c> on</c><00:13:07.839><c> the</c><00:13:08.000><c> antenna</c><00:13:08.480><c> pattern</c>
+
+00:13:08.949 --> 00:13:08.959 align:start position:0%
+big role on the antenna pattern
+ 
+
+00:13:08.959 --> 00:13:11.110 align:start position:0%
+big role on the antenna pattern
+especially<00:13:09.360><c> near</c><00:13:09.680><c> the</c><00:13:09.839><c> horizons.</c><00:13:10.639><c> And</c><00:13:10.800><c> this</c>
+
+00:13:11.110 --> 00:13:11.120 align:start position:0%
+especially near the horizons. And this
+ 
+
+00:13:11.120 --> 00:13:12.790 align:start position:0%
+especially near the horizons. And this
+ultimately<00:13:11.440><c> becomes</c><00:13:11.760><c> the</c><00:13:12.000><c> limiter</c><00:13:12.399><c> for</c><00:13:12.560><c> any</c>
+
+00:13:12.790 --> 00:13:12.800 align:start position:0%
+ultimately becomes the limiter for any
+ 
+
+00:13:12.800 --> 00:13:15.509 align:start position:0%
+ultimately becomes the limiter for any
+phased<00:13:13.200><c> array</c><00:13:13.519><c> on</c><00:13:13.839><c> how</c><00:13:14.240><c> far</c><00:13:14.560><c> we</c><00:13:14.800><c> can</c><00:13:14.959><c> steer</c><00:13:15.279><c> to</c>
+
+00:13:15.509 --> 00:13:15.519 align:start position:0%
+phased array on how far we can steer to
+ 
+
+00:13:15.519 --> 00:13:17.670 align:start position:0%
+phased array on how far we can steer to
+the<00:13:15.680><c> horizons.</c><00:13:16.639><c> Electronically</c><00:13:17.360><c> uh</c><00:13:17.440><c> we</c><00:13:17.600><c> can</c>
+
+00:13:17.670 --> 00:13:17.680 align:start position:0%
+the horizons. Electronically uh we can
+ 
+
+00:13:17.680 --> 00:13:19.110 align:start position:0%
+the horizons. Electronically uh we can
+easily<00:13:17.920><c> steer</c><00:13:18.160><c> from</c><00:13:18.320><c> horizon</c><00:13:18.639><c> to</c><00:13:18.800><c> horizon.</c>
+
+00:13:19.110 --> 00:13:19.120 align:start position:0%
+easily steer from horizon to horizon.
+ 
+
+00:13:19.120 --> 00:13:21.030 align:start position:0%
+easily steer from horizon to horizon.
+That's<00:13:19.200><c> that's</c><00:13:19.519><c> no</c><00:13:19.760><c> problem.</c><00:13:20.320><c> The</c><00:13:20.560><c> problem</c><00:13:20.800><c> is</c>
+
+00:13:21.030 --> 00:13:21.040 align:start position:0%
+That's that's no problem. The problem is
+ 
+
+00:13:21.040 --> 00:13:22.870 align:start position:0%
+That's that's no problem. The problem is
+the<00:13:21.360><c> individual</c><00:13:21.760><c> antenna</c><00:13:22.160><c> elements</c><00:13:22.480><c> will</c><00:13:22.720><c> not</c>
+
+00:13:22.870 --> 00:13:22.880 align:start position:0%
+the individual antenna elements will not
+ 
+
+00:13:22.880 --> 00:13:25.030 align:start position:0%
+the individual antenna elements will not
+have<00:13:22.959><c> any</c><00:13:23.200><c> gain</c><00:13:23.600><c> near</c><00:13:23.839><c> the</c><00:13:24.079><c> horizon.</c><00:13:24.560><c> Um,</c><00:13:24.800><c> and</c>
+
+00:13:25.030 --> 00:13:25.040 align:start position:0%
+have any gain near the horizon. Um, and
+ 
+
+00:13:25.040 --> 00:13:27.190 align:start position:0%
+have any gain near the horizon. Um, and
+so<00:13:25.200><c> they're</c><00:13:25.519><c> basically</c><00:13:25.920><c> useless.</c><00:13:26.800><c> So</c><00:13:26.880><c> in</c><00:13:27.040><c> most</c>
+
+00:13:27.190 --> 00:13:27.200 align:start position:0%
+so they're basically useless. So in most
+ 
+
+00:13:27.200 --> 00:13:28.949 align:start position:0%
+so they're basically useless. So in most
+phased<00:13:27.519><c> array</c><00:13:27.839><c> designs,</c><00:13:28.320><c> uh,</c><00:13:28.480><c> you'd</c><00:13:28.720><c> want</c>
+
+00:13:28.949 --> 00:13:28.959 align:start position:0%
+phased array designs, uh, you'd want
+ 
+
+00:13:28.959 --> 00:13:31.990 align:start position:0%
+phased array designs, uh, you'd want
+something<00:13:29.279><c> like</c><00:13:30.000><c> like</c><00:13:30.240><c> a</c><00:13:30.639><c> 60</c><00:13:31.040><c> to</c><00:13:31.279><c> to</c><00:13:31.519><c> maybe</c><00:13:31.760><c> a</c>
+
+00:13:31.990 --> 00:13:32.000 align:start position:0%
+something like like a 60 to to maybe a
+ 
+
+00:13:32.000 --> 00:13:34.629 align:start position:0%
+something like like a 60 to to maybe a
+75°<00:13:33.120><c> for</c><00:13:33.360><c> your</c><00:13:33.519><c> array</c><00:13:33.839><c> to</c><00:13:34.000><c> be</c><00:13:34.079><c> able</c><00:13:34.240><c> to</c><00:13:34.320><c> steer</c>
+
+00:13:34.629 --> 00:13:34.639 align:start position:0%
+75° for your array to be able to steer
+ 
+
+00:13:34.639 --> 00:13:36.870 align:start position:0%
+75° for your array to be able to steer
+to.<00:13:35.200><c> So</c><00:13:35.440><c> as</c><00:13:35.600><c> we</c><00:13:35.760><c> do</c><00:13:35.839><c> our</c><00:13:36.000><c> experiments,</c><00:13:36.399><c> ju</c><00:13:36.560><c> just</c>
+
+00:13:36.870 --> 00:13:36.880 align:start position:0%
+to. So as we do our experiments, ju just
+ 
+
+00:13:36.880 --> 00:13:38.870 align:start position:0%
+to. So as we do our experiments, ju just
+keep<00:13:37.120><c> that</c><00:13:37.360><c> in</c><00:13:37.519><c> mind.</c><00:13:38.000><c> Uh,</c><00:13:38.320><c> that</c><00:13:38.560><c> we'll</c><00:13:38.720><c> get</c>
+
+00:13:38.870 --> 00:13:38.880 align:start position:0%
+keep that in mind. Uh, that we'll get
+ 
+
+00:13:38.880 --> 00:13:40.870 align:start position:0%
+keep that in mind. Uh, that we'll get
+our<00:13:39.120><c> best</c><00:13:39.360><c> correlation</c><00:13:39.839><c> to</c><00:13:40.079><c> the</c><00:13:40.240><c> true</c><00:13:40.399><c> antenna</c>
+
+00:13:40.870 --> 00:13:40.880 align:start position:0%
+our best correlation to the true antenna
+ 
+
+00:13:40.880 --> 00:13:42.550 align:start position:0%
+our best correlation to the true antenna
+pattern<00:13:41.279><c> if</c><00:13:41.519><c> we're</c><00:13:41.680><c> near</c><00:13:41.920><c> mechanical</c><00:13:42.320><c> bore</c>
+
+00:13:42.550 --> 00:13:42.560 align:start position:0%
+pattern if we're near mechanical bore
+ 
+
+00:13:42.560 --> 00:13:44.389 align:start position:0%
+pattern if we're near mechanical bore
+sight<00:13:43.040><c> and</c><00:13:43.200><c> if</c><00:13:43.360><c> we</c><00:13:43.440><c> don't</c><00:13:43.600><c> steer</c><00:13:43.839><c> too</c><00:13:44.079><c> far</c><00:13:44.240><c> away</c>
+
+00:13:44.389 --> 00:13:44.399 align:start position:0%
+sight and if we don't steer too far away
+ 
+
+00:13:44.399 --> 00:13:46.470 align:start position:0%
+sight and if we don't steer too far away
+from<00:13:44.480><c> the</c><00:13:44.639><c> array.</c><00:13:45.360><c> But</c><00:13:45.519><c> even</c><00:13:45.680><c> if</c><00:13:45.839><c> we</c><00:13:46.000><c> do,</c><00:13:46.320><c> all</c>
+
+00:13:46.470 --> 00:13:46.480 align:start position:0%
+from the array. But even if we do, all
+ 
+
+00:13:46.480 --> 00:13:48.470 align:start position:0%
+from the array. But even if we do, all
+it<00:13:46.639><c> means</c><00:13:46.800><c> is</c><00:13:46.959><c> that</c><00:13:47.120><c> the</c><00:13:47.279><c> side</c><00:13:47.519><c> lobe</c><00:13:47.839><c> levels</c><00:13:48.240><c> we</c>
+
+00:13:48.470 --> 00:13:48.480 align:start position:0%
+it means is that the side lobe levels we
+ 
+
+00:13:48.480 --> 00:13:50.710 align:start position:0%
+it means is that the side lobe levels we
+see<00:13:48.639><c> will</c><00:13:48.880><c> not</c><00:13:49.040><c> be</c><00:13:49.200><c> 100%</c><00:13:49.839><c> accurate.</c><00:13:50.480><c> The</c>
+
+00:13:50.710 --> 00:13:50.720 align:start position:0%
+see will not be 100% accurate. The
+ 
+
+00:13:50.720 --> 00:13:52.389 align:start position:0%
+see will not be 100% accurate. The
+position<00:13:51.040><c> of</c><00:13:51.200><c> them</c><00:13:51.360><c> will</c><00:13:51.600><c> still</c><00:13:51.839><c> be</c><00:13:52.000><c> accurate.</c>
+
+00:13:52.389 --> 00:13:52.399 align:start position:0%
+position of them will still be accurate.
+ 
+
+00:13:52.399 --> 00:13:53.750 align:start position:0%
+position of them will still be accurate.
+It's<00:13:52.560><c> just</c><00:13:52.720><c> the</c><00:13:52.880><c> gain</c><00:13:53.120><c> of</c><00:13:53.279><c> them</c><00:13:53.440><c> that's</c><00:13:53.680><c> going</c>
+
+00:13:53.750 --> 00:13:53.760 align:start position:0%
+It's just the gain of them that's going
+ 
+
+00:13:53.760 --> 00:13:55.750 align:start position:0%
+It's just the gain of them that's going
+to<00:13:53.839><c> be</c><00:13:54.000><c> off.</c><00:13:54.480><c> And</c><00:13:54.639><c> to</c><00:13:54.800><c> me,</c><00:13:55.040><c> that's</c><00:13:55.279><c> not</c><00:13:55.440><c> a</c><00:13:55.519><c> very</c>
+
+00:13:55.750 --> 00:13:55.760 align:start position:0%
+to be off. And to me, that's not a very
+ 
+
+00:13:55.760 --> 00:13:57.269 align:start position:0%
+to be off. And to me, that's not a very
+big<00:13:55.920><c> deal.</c><00:13:56.160><c> But</c><00:13:56.320><c> but</c><00:13:56.560><c> obviously</c><00:13:56.880><c> in</c><00:13:57.120><c> this</c>
+
+00:13:57.269 --> 00:13:57.279 align:start position:0%
+big deal. But but obviously in this
+ 
+
+00:13:57.279 --> 00:13:59.670 align:start position:0%
+big deal. But but obviously in this
+field,<00:13:57.519><c> it's</c><00:13:57.760><c> a</c><00:13:57.920><c> huge</c><00:13:58.399><c> thing</c><00:13:58.560><c> to</c><00:13:58.800><c> be</c><00:13:58.880><c> aware</c><00:13:59.120><c> of</c>
+
+00:13:59.670 --> 00:13:59.680 align:start position:0%
+field, it's a huge thing to be aware of
+ 
+
+00:13:59.680 --> 00:14:01.670 align:start position:0%
+field, it's a huge thing to be aware of
+um<00:14:00.399><c> as</c><00:14:00.560><c> you're</c><00:14:00.720><c> doing</c><00:14:00.959><c> your</c><00:14:01.120><c> phase</c><00:14:01.360><c> array</c>
+
+00:14:01.670 --> 00:14:01.680 align:start position:0%
+um as you're doing your phase array
+ 
+
+00:14:01.680 --> 00:14:03.829 align:start position:0%
+um as you're doing your phase array
+design.<00:14:02.320><c> Uh</c><00:14:02.639><c> there's</c><00:14:02.880><c> these</c><00:14:03.199><c> limitations</c><00:14:03.680><c> on</c>
+
+00:14:03.829 --> 00:14:03.839 align:start position:0%
+design. Uh there's these limitations on
+ 
+
+00:14:03.839 --> 00:14:05.829 align:start position:0%
+design. Uh there's these limitations on
+the<00:14:03.920><c> element</c><00:14:04.320><c> factor</c><00:14:04.800><c> that</c><00:14:05.040><c> are</c><00:14:05.279><c> going</c><00:14:05.360><c> to</c>
+
+00:14:05.829 --> 00:14:05.839 align:start position:0%
+the element factor that are going to
+ 
+
+00:14:05.839 --> 00:14:08.389 align:start position:0%
+the element factor that are going to
+drive<00:14:06.320><c> you</c><00:14:06.560><c> to</c><00:14:06.800><c> a</c><00:14:07.040><c> lot</c><00:14:07.120><c> of</c><00:14:07.279><c> compromises</c><00:14:08.079><c> that</c>
+
+00:14:08.389 --> 00:14:08.399 align:start position:0%
+drive you to a lot of compromises that
+ 
+
+00:14:08.399 --> 00:14:10.629 align:start position:0%
+drive you to a lot of compromises that
+you're<00:14:08.720><c> going</c><00:14:08.800><c> to</c><00:14:08.959><c> need</c><00:14:09.040><c> to</c><00:14:09.279><c> make.</c><00:14:09.920><c> So,</c><00:14:10.320><c> while</c>
+
+00:14:10.629 --> 00:14:10.639 align:start position:0%
+you're going to need to make. So, while
+ 
+
+00:14:10.639 --> 00:14:12.389 align:start position:0%
+you're going to need to make. So, while
+this<00:14:10.880><c> electrical</c><00:14:11.279><c> scan</c><00:14:11.600><c> method</c><00:14:11.839><c> is</c><00:14:12.079><c> not</c><00:14:12.160><c> the</c>
+
+00:14:12.389 --> 00:14:12.399 align:start position:0%
+this electrical scan method is not the
+ 
+
+00:14:12.399 --> 00:14:13.750 align:start position:0%
+this electrical scan method is not the
+traditional<00:14:12.800><c> way</c><00:14:12.880><c> to</c><00:14:13.040><c> measure</c><00:14:13.360><c> the</c><00:14:13.440><c> beam</c>
+
+00:14:13.750 --> 00:14:13.760 align:start position:0%
+traditional way to measure the beam
+ 
+
+00:14:13.760 --> 00:14:16.150 align:start position:0%
+traditional way to measure the beam
+pattern,<00:14:14.399><c> it's</c><00:14:14.639><c> actually</c><00:14:14.959><c> pretty</c><00:14:15.279><c> good</c><00:14:15.519><c> for</c>
+
+00:14:16.150 --> 00:14:16.160 align:start position:0%
+pattern, it's actually pretty good for
+ 
+
+00:14:16.160 --> 00:14:17.590 align:start position:0%
+pattern, it's actually pretty good for
+our<00:14:16.399><c> setup</c><00:14:16.639><c> and</c><00:14:16.880><c> for</c><00:14:16.959><c> the</c><00:14:17.120><c> experiments</c><00:14:17.440><c> that</c>
+
+00:14:17.590 --> 00:14:17.600 align:start position:0%
+our setup and for the experiments that
+ 
+
+00:14:17.600 --> 00:14:19.590 align:start position:0%
+our setup and for the experiments that
+we<00:14:17.760><c> want</c><00:14:17.839><c> to</c><00:14:18.000><c> do</c><00:14:18.320><c> and</c><00:14:18.560><c> allows</c><00:14:18.800><c> us</c><00:14:18.959><c> to</c><00:14:19.120><c> rapidly</c>
+
+00:14:19.590 --> 00:14:19.600 align:start position:0%
+we want to do and allows us to rapidly
+ 
+
+00:14:19.600 --> 00:14:21.509 align:start position:0%
+we want to do and allows us to rapidly
+gauge<00:14:19.839><c> the</c><00:14:20.079><c> impact</c><00:14:20.320><c> of</c><00:14:20.560><c> things</c><00:14:20.800><c> like</c><00:14:21.040><c> tapering</c>
+
+00:14:21.509 --> 00:14:21.519 align:start position:0%
+gauge the impact of things like tapering
+ 
+
+00:14:21.519 --> 00:14:23.670 align:start position:0%
+gauge the impact of things like tapering
+or<00:14:21.680><c> grading</c><00:14:22.000><c> loes</c><00:14:22.560><c> without</c><00:14:22.959><c> waiting</c><00:14:23.360><c> hours</c>
+
+00:14:23.670 --> 00:14:23.680 align:start position:0%
+or grading loes without waiting hours
+ 
+
+00:14:23.680 --> 00:14:26.949 align:start position:0%
+or grading loes without waiting hours
+for<00:14:24.240><c> a</c><00:14:24.480><c> true</c><00:14:24.880><c> antenna</c><00:14:25.360><c> chamber</c><00:14:26.320><c> measurement</c>
+
+00:14:26.949 --> 00:14:26.959 align:start position:0%
+for a true antenna chamber measurement
+ 
+
+00:14:26.959 --> 00:14:28.629 align:start position:0%
+for a true antenna chamber measurement
+to<00:14:27.199><c> be</c><00:14:27.360><c> collected,</c><00:14:27.839><c> calibrated,</c><00:14:28.399><c> and</c>
+
+00:14:28.629 --> 00:14:28.639 align:start position:0%
+to be collected, calibrated, and
+ 
+
+00:14:28.639 --> 00:14:31.030 align:start position:0%
+to be collected, calibrated, and
+plotted.<00:14:29.920><c> However,</c><00:14:30.399><c> uh</c><00:14:30.480><c> we</c><00:14:30.720><c> will</c><00:14:30.800><c> come</c><00:14:30.959><c> back</c>
+
+00:14:31.030 --> 00:14:31.040 align:start position:0%
+plotted. However, uh we will come back
+ 
+
+00:14:31.040 --> 00:14:32.389 align:start position:0%
+plotted. However, uh we will come back
+to<00:14:31.199><c> this</c><00:14:31.360><c> antenna</c><00:14:31.760><c> measurement</c><00:14:32.079><c> method</c>
+
+00:14:32.389 --> 00:14:32.399 align:start position:0%
+to this antenna measurement method
+ 
+
+00:14:32.399 --> 00:14:34.230 align:start position:0%
+to this antenna measurement method
+because<00:14:32.880><c> there</c><00:14:33.120><c> are</c><00:14:33.279><c> some</c><00:14:33.519><c> things</c><00:14:33.760><c> where</c><00:14:34.000><c> we</c>
+
+00:14:34.230 --> 00:14:34.240 align:start position:0%
+because there are some things where we
+ 
+
+00:14:34.240 --> 00:14:36.230 align:start position:0%
+because there are some things where we
+do<00:14:34.399><c> need</c><00:14:34.560><c> to</c><00:14:34.720><c> look</c><00:14:35.040><c> at</c><00:14:35.360><c> something</c><00:14:35.680><c> in</c><00:14:36.000><c> an</c>
+
+00:14:36.230 --> 00:14:36.240 align:start position:0%
+do need to look at something in an
+ 
+
+00:14:36.240 --> 00:14:37.910 align:start position:0%
+do need to look at something in an
+actual<00:14:36.560><c> antenna</c><00:14:37.040><c> chamber</c><00:14:37.360><c> in</c><00:14:37.600><c> order</c><00:14:37.760><c> to</c>
+
+00:14:37.910 --> 00:14:37.920 align:start position:0%
+actual antenna chamber in order to
+ 
+
+00:14:37.920 --> 00:14:40.150 align:start position:0%
+actual antenna chamber in order to
+accurately<00:14:38.240><c> measure</c><00:14:38.560><c> them.</c><00:14:39.199><c> So,</c><00:14:39.680><c> uh,</c><00:14:39.920><c> things</c>
+
+00:14:40.150 --> 00:14:40.160 align:start position:0%
+accurately measure them. So, uh, things
+ 
+
+00:14:40.160 --> 00:14:42.389 align:start position:0%
+accurately measure them. So, uh, things
+like<00:14:40.399><c> null</c><00:14:40.720><c> steering</c><00:14:41.680><c> or</c><00:14:42.079><c> things</c><00:14:42.240><c> like</c>
+
+00:14:42.389 --> 00:14:42.399 align:start position:0%
+like null steering or things like
+ 
+
+00:14:42.399 --> 00:14:44.470 align:start position:0%
+like null steering or things like
+quantization<00:14:43.040><c> side</c><00:14:43.279><c> loops.</c><00:14:43.920><c> But,</c><00:14:44.079><c> but</c><00:14:44.320><c> for</c>
+
+00:14:44.470 --> 00:14:44.480 align:start position:0%
+quantization side loops. But, but for
+ 
+
+00:14:44.480 --> 00:14:46.069 align:start position:0%
+quantization side loops. But, but for
+the<00:14:44.560><c> other</c><00:14:44.720><c> labs,</c><00:14:45.199><c> I</c><00:14:45.360><c> hope</c><00:14:45.519><c> that</c><00:14:45.680><c> this</c><00:14:45.839><c> gives</c>
+
+00:14:46.069 --> 00:14:46.079 align:start position:0%
+the other labs, I hope that this gives
+ 
+
+00:14:46.079 --> 00:14:48.069 align:start position:0%
+the other labs, I hope that this gives
+you<00:14:46.240><c> some</c><00:14:46.560><c> confidence</c><00:14:47.040><c> that</c><00:14:47.360><c> when</c><00:14:47.600><c> we</c><00:14:47.760><c> do</c><00:14:47.839><c> the</c>
+
+00:14:48.069 --> 00:14:48.079 align:start position:0%
+you some confidence that when we do the
+ 
+
+00:14:48.079 --> 00:14:50.069 align:start position:0%
+you some confidence that when we do the
+quick<00:14:48.320><c> electrical</c><00:14:48.800><c> scans,</c><00:14:49.360><c> we're</c><00:14:49.600><c> not</c><00:14:49.760><c> that</c>
+
+00:14:50.069 --> 00:14:50.079 align:start position:0%
+quick electrical scans, we're not that
+ 
+
+00:14:50.079 --> 00:14:52.550 align:start position:0%
+quick electrical scans, we're not that
+far<00:14:50.240><c> off</c><00:14:50.560><c> from</c><00:14:50.720><c> the</c><00:14:50.959><c> rough</c><00:14:51.199><c> antenna</c><00:14:51.680><c> pattern.</c>
+
+00:14:52.550 --> 00:14:52.560 align:start position:0%
+far off from the rough antenna pattern.
+ 
+
+00:14:52.560 --> 00:14:53.910 align:start position:0%
+far off from the rough antenna pattern.
+At least<00:14:52.800><c> the</c><00:14:53.040><c> principles</c><00:14:53.360><c> I'm</c><00:14:53.600><c> trying</c><00:14:53.760><c> to</c>
+
+00:14:53.910 --> 00:14:53.920 align:start position:0%
+At least the principles I'm trying to
+ 
+
+00:14:53.920 --> 00:14:55.990 align:start position:0%
+At least the principles I'm trying to
+convey<00:14:54.240><c> will</c><00:14:54.480><c> be</c><00:14:54.560><c> well</c><00:14:54.800><c> represented,</c><00:14:55.600><c> if</c><00:14:55.839><c> not</c>
+
+00:14:55.990 --> 00:14:56.000 align:start position:0%
+convey will be well represented, if not
+ 
+
+00:14:56.000 --> 00:14:58.310 align:start position:0%
+convey will be well represented, if not
+the<00:14:56.160><c> precise</c><00:14:56.639><c> antenna</c><00:14:57.120><c> pattern.</c><00:14:57.839><c> So,</c><00:14:58.079><c> I</c><00:14:58.240><c> hope</c>
+
+00:14:58.310 --> 00:14:58.320 align:start position:0%
+the precise antenna pattern. So, I hope
+ 
+
+00:14:58.320 --> 00:15:00.150 align:start position:0%
+the precise antenna pattern. So, I hope
+that<00:14:58.560><c> was</c><00:14:58.720><c> helpful</c><00:14:59.040><c> and</c><00:14:59.519><c> thanks</c><00:14:59.760><c> again</c><00:15:00.000><c> for</c>
+
+00:15:00.150 --> 00:15:00.160 align:start position:0%
+that was helpful and thanks again for
+ 
+
+00:15:00.160 --> 00:15:03.040 align:start position:0%
+that was helpful and thanks again for
+watching.
+

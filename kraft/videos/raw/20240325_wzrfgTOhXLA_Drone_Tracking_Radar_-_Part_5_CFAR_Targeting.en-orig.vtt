@@ -1,0 +1,1120 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.359 --> 00:00:01.949 align:start position:0%
+ 
+hello<00:00:00.640><c> again</c><00:00:00.840><c> everyone</c><00:00:01.280><c> we're</c><00:00:01.520><c> continuing</c>
+
+00:00:01.949 --> 00:00:01.959 align:start position:0%
+hello again everyone we're continuing
+ 
+
+00:00:01.959 --> 00:00:03.629 align:start position:0%
+hello again everyone we're continuing
+this<00:00:02.120><c> series</c><00:00:02.480><c> on</c><00:00:02.679><c> how</c><00:00:02.800><c> to</c><00:00:02.960><c> build</c><00:00:03.240><c> a</c><00:00:03.360><c> drone</c>
+
+00:00:03.629 --> 00:00:03.639 align:start position:0%
+this series on how to build a drone
+ 
+
+00:00:03.639 --> 00:00:05.990 align:start position:0%
+this series on how to build a drone
+tracking<00:00:04.000><c> radar</c><00:00:04.839><c> in</c><00:00:04.960><c> the</c><00:00:05.080><c> last</c><00:00:05.279><c> two</c><00:00:05.480><c> videos</c><00:00:05.839><c> we</c>
+
+00:00:05.990 --> 00:00:06.000 align:start position:0%
+tracking radar in the last two videos we
+ 
+
+00:00:06.000 --> 00:00:08.270 align:start position:0%
+tracking radar in the last two videos we
+explored<00:00:06.440><c> frequency</c><00:00:07.000><c> modulated</c><00:00:07.560><c> waveforms</c>
+
+00:00:08.270 --> 00:00:08.280 align:start position:0%
+explored frequency modulated waveforms
+ 
+
+00:00:08.280 --> 00:00:10.749 align:start position:0%
+explored frequency modulated waveforms
+and<00:00:08.400><c> we</c><00:00:08.519><c> saw</c><00:00:08.840><c> how</c><00:00:09.040><c> we</c><00:00:09.240><c> could</c><00:00:09.440><c> detect</c><00:00:09.800><c> range</c><00:00:10.639><c> but</c>
+
+00:00:10.749 --> 00:00:10.759 align:start position:0%
+and we saw how we could detect range but
+ 
+
+00:00:10.759 --> 00:00:12.070 align:start position:0%
+and we saw how we could detect range but
+there<00:00:10.840><c> was</c><00:00:11.000><c> a</c><00:00:11.080><c> lot</c><00:00:11.200><c> of</c><00:00:11.320><c> clutter</c><00:00:11.719><c> in</c><00:00:11.880><c> those</c>
+
+00:00:12.070 --> 00:00:12.080 align:start position:0%
+there was a lot of clutter in those
+ 
+
+00:00:12.080 --> 00:00:14.190 align:start position:0%
+there was a lot of clutter in those
+plots<00:00:12.799><c> and</c><00:00:12.960><c> that</c><00:00:13.120><c> clutter</c><00:00:13.519><c> can</c><00:00:13.679><c> make</c><00:00:13.799><c> it</c><00:00:13.960><c> hard</c>
+
+00:00:14.190 --> 00:00:14.200 align:start position:0%
+plots and that clutter can make it hard
+ 
+
+00:00:14.200 --> 00:00:16.470 align:start position:0%
+plots and that clutter can make it hard
+to<00:00:14.400><c> isolate</c><00:00:14.799><c> real</c><00:00:15.080><c> targets</c><00:00:16.000><c> so</c><00:00:16.119><c> we</c><00:00:16.240><c> need</c><00:00:16.359><c> to</c>
+
+00:00:16.470 --> 00:00:16.480 align:start position:0%
+to isolate real targets so we need to
+ 
+
+00:00:16.480 --> 00:00:18.670 align:start position:0%
+to isolate real targets so we need to
+figure<00:00:16.720><c> out</c><00:00:17.119><c> what</c><00:00:17.240><c> is</c><00:00:17.480><c> clutter</c><00:00:18.000><c> versus</c><00:00:18.480><c> what</c>
+
+00:00:18.670 --> 00:00:18.680 align:start position:0%
+figure out what is clutter versus what
+ 
+
+00:00:18.680 --> 00:00:21.070 align:start position:0%
+figure out what is clutter versus what
+is<00:00:18.880><c> a</c><00:00:19.039><c> real</c><00:00:19.279><c> Target</c><00:00:20.039><c> but</c><00:00:20.199><c> the</c><00:00:20.359><c> problem</c><00:00:20.720><c> is</c><00:00:20.920><c> that</c>
+
+00:00:21.070 --> 00:00:21.080 align:start position:0%
+is a real Target but the problem is that
+ 
+
+00:00:21.080 --> 00:00:23.390 align:start position:0%
+is a real Target but the problem is that
+these<00:00:21.279><c> radar</c><00:00:21.800><c> returns</c><00:00:22.119><c> can</c><00:00:22.320><c> vary</c><00:00:22.680><c> wildly</c><00:00:23.240><c> with</c>
+
+00:00:23.390 --> 00:00:23.400 align:start position:0%
+these radar returns can vary wildly with
+ 
+
+00:00:23.400 --> 00:00:26.029 align:start position:0%
+these radar returns can vary wildly with
+different<00:00:23.880><c> conditions</c><00:00:24.400><c> range</c><00:00:24.880><c> and</c><00:00:25.080><c> movement</c>
+
+00:00:26.029 --> 00:00:26.039 align:start position:0%
+different conditions range and movement
+ 
+
+00:00:26.039 --> 00:00:28.029 align:start position:0%
+different conditions range and movement
+so<00:00:26.240><c> we</c><00:00:26.359><c> usually</c><00:00:26.720><c> can't</c><00:00:27.039><c> just</c><00:00:27.240><c> set</c><00:00:27.480><c> a</c><00:00:27.679><c> constant</c>
+
+00:00:28.029 --> 00:00:28.039 align:start position:0%
+so we usually can't just set a constant
+ 
+
+00:00:28.039 --> 00:00:30.710 align:start position:0%
+so we usually can't just set a constant
+amplitude<00:00:28.519><c> threshold</c><00:00:28.920><c> to</c><00:00:29.080><c> detect</c><00:00:29.359><c> targets</c><00:00:30.400><c> so</c>
+
+00:00:30.710 --> 00:00:30.720 align:start position:0%
+amplitude threshold to detect targets so
+ 
+
+00:00:30.720 --> 00:00:33.150 align:start position:0%
+amplitude threshold to detect targets so
+carar<00:00:31.560><c> which</c><00:00:31.720><c> stands</c><00:00:32.000><c> for</c><00:00:32.360><c> constant</c><00:00:32.759><c> false</c>
+
+00:00:33.150 --> 00:00:33.160 align:start position:0%
+carar which stands for constant false
+ 
+
+00:00:33.160 --> 00:00:35.790 align:start position:0%
+carar which stands for constant false
+alarm<00:00:33.559><c> rate</c><00:00:34.320><c> gives</c><00:00:34.520><c> us</c><00:00:34.719><c> an</c><00:00:34.960><c> Adaptive</c><00:00:35.520><c> method</c>
+
+00:00:35.790 --> 00:00:35.800 align:start position:0%
+alarm rate gives us an Adaptive method
+ 
+
+00:00:35.800 --> 00:00:38.110 align:start position:0%
+alarm rate gives us an Adaptive method
+to<00:00:36.000><c> distinguish</c><00:00:36.520><c> targets</c><00:00:36.920><c> from</c><00:00:37.120><c> clutter</c><00:00:37.960><c> it</c>
+
+00:00:38.110 --> 00:00:38.120 align:start position:0%
+to distinguish targets from clutter it
+ 
+
+00:00:38.120 --> 00:00:39.510 align:start position:0%
+to distinguish targets from clutter it
+does<00:00:38.280><c> this</c><00:00:38.440><c> by</c><00:00:38.559><c> setting</c><00:00:38.879><c> a</c><00:00:39.000><c> signal</c><00:00:39.320><c> level</c>
+
+00:00:39.510 --> 00:00:39.520 align:start position:0%
+does this by setting a signal level
+ 
+
+00:00:39.520 --> 00:00:41.310 align:start position:0%
+does this by setting a signal level
+threshold<00:00:40.039><c> which</c><00:00:40.160><c> is</c><00:00:40.360><c> calculated</c><00:00:40.920><c> based</c><00:00:41.160><c> on</c>
+
+00:00:41.310 --> 00:00:41.320 align:start position:0%
+threshold which is calculated based on
+ 
+
+00:00:41.320 --> 00:00:43.830 align:start position:0%
+threshold which is calculated based on
+nearby<00:00:41.719><c> range</c><00:00:42.200><c> bins</c><00:00:43.200><c> but</c><00:00:43.320><c> before</c><00:00:43.520><c> we</c><00:00:43.600><c> get</c><00:00:43.719><c> too</c>
+
+00:00:43.830 --> 00:00:43.840 align:start position:0%
+nearby range bins but before we get too
+ 
+
+00:00:43.840 --> 00:00:45.069 align:start position:0%
+nearby range bins but before we get too
+far<00:00:44.000><c> into</c><00:00:44.160><c> that</c><00:00:44.320><c> I</c><00:00:44.360><c> want</c><00:00:44.480><c> to</c><00:00:44.559><c> say</c><00:00:44.680><c> a</c><00:00:44.800><c> special</c>
+
+00:00:45.069 --> 00:00:45.079 align:start position:0%
+far into that I want to say a special
+ 
+
+00:00:45.079 --> 00:00:46.910 align:start position:0%
+far into that I want to say a special
+thanks<00:00:45.280><c> to</c><00:00:45.440><c> Marshall</c><00:00:45.719><c> Bruner</c><00:00:46.480><c> a</c><00:00:46.559><c> lot</c><00:00:46.719><c> of</c><00:00:46.800><c> the</c>
+
+00:00:46.910 --> 00:00:46.920 align:start position:0%
+thanks to Marshall Bruner a lot of the
+ 
+
+00:00:46.920 --> 00:00:48.470 align:start position:0%
+thanks to Marshall Bruner a lot of the
+work<00:00:47.120><c> that</c><00:00:47.239><c> I'm</c><00:00:47.399><c> using</c><00:00:47.719><c> here</c><00:00:47.960><c> came</c><00:00:48.120><c> from</c><00:00:48.320><c> his</c>
+
+00:00:48.470 --> 00:00:48.480 align:start position:0%
+work that I'm using here came from his
+ 
+
+00:00:48.480 --> 00:00:49.950 align:start position:0%
+work that I'm using here came from his
+master's<00:00:48.879><c> thesis</c><00:00:49.199><c> at</c><00:00:49.360><c> Colorado</c><00:00:49.719><c> State</c>
+
+00:00:49.950 --> 00:00:49.960 align:start position:0%
+master's thesis at Colorado State
+ 
+
+00:00:49.960 --> 00:00:52.270 align:start position:0%
+master's thesis at Colorado State
+University<00:00:50.960><c> and</c><00:00:51.079><c> then</c><00:00:51.239><c> we</c><00:00:51.360><c> work</c><00:00:51.760><c> together</c><00:00:52.039><c> to</c>
+
+00:00:52.270 --> 00:00:52.280 align:start position:0%
+University and then we work together to
+ 
+
+00:00:52.280 --> 00:00:54.110 align:start position:0%
+University and then we work together to
+implement<00:00:52.680><c> it</c><00:00:52.879><c> on</c><00:00:53.079><c> this</c><00:00:53.199><c> phaser</c><00:00:53.559><c> radar</c>
+
+00:00:54.110 --> 00:00:54.120 align:start position:0%
+implement it on this phaser radar
+ 
+
+00:00:54.120 --> 00:00:57.270 align:start position:0%
+implement it on this phaser radar
+platform<00:00:55.120><c> okay</c><00:00:55.280><c> so</c><00:00:55.520><c> this</c><00:00:55.640><c> CFR</c><00:00:56.239><c> technique</c><00:00:56.960><c> is</c>
+
+00:00:57.270 --> 00:00:57.280 align:start position:0%
+platform okay so this CFR technique is
+ 
+
+00:00:57.280 --> 00:00:59.630 align:start position:0%
+platform okay so this CFR technique is
+very<00:00:57.559><c> popular</c><00:00:58.079><c> and</c><00:00:58.280><c> very</c><00:00:58.519><c> widely</c><00:00:58.840><c> used</c><00:00:59.120><c> today</c>
+
+00:00:59.630 --> 00:00:59.640 align:start position:0%
+very popular and very widely used today
+ 
+
+00:00:59.640 --> 00:01:01.270 align:start position:0%
+very popular and very widely used today
+there's<00:01:00.079><c> actually</c><00:01:00.280><c> several</c><00:01:00.600><c> different</c><00:01:00.960><c> types</c>
+
+00:01:01.270 --> 00:01:01.280 align:start position:0%
+there's actually several different types
+ 
+
+00:01:01.280 --> 00:01:03.869 align:start position:0%
+there's actually several different types
+of<00:01:01.440><c> cfar</c><00:01:02.039><c> algorithms</c><00:01:02.879><c> but</c><00:01:03.039><c> let's</c><00:01:03.239><c> just</c><00:01:03.480><c> focus</c>
+
+00:01:03.869 --> 00:01:03.879 align:start position:0%
+of cfar algorithms but let's just focus
+ 
+
+00:01:03.879 --> 00:01:07.149 align:start position:0%
+of cfar algorithms but let's just focus
+on<00:01:04.159><c> one</c><00:01:04.559><c> called</c><00:01:04.879><c> cell</c><00:01:05.320><c> averaging</c><00:01:05.920><c> cfar</c><00:01:06.920><c> so</c>
+
+00:01:07.149 --> 00:01:07.159 align:start position:0%
+on one called cell averaging cfar so
+ 
+
+00:01:07.159 --> 00:01:08.670 align:start position:0%
+on one called cell averaging cfar so
+cell<00:01:07.439><c> averaging</c><00:01:07.880><c> is</c><00:01:08.040><c> going</c><00:01:08.200><c> to</c><00:01:08.320><c> be</c><00:01:08.479><c> like</c>
+
+00:01:08.670 --> 00:01:08.680 align:start position:0%
+cell averaging is going to be like
+ 
+
+00:01:08.680 --> 00:01:10.910 align:start position:0%
+cell averaging is going to be like
+taking<00:01:08.960><c> a</c><00:01:09.119><c> running</c><00:01:09.640><c> average</c><00:01:10.119><c> across</c><00:01:10.680><c> all</c><00:01:10.799><c> of</c>
+
+00:01:10.910 --> 00:01:10.920 align:start position:0%
+taking a running average across all of
+ 
+
+00:01:10.920 --> 00:01:13.749 align:start position:0%
+taking a running average across all of
+our<00:01:11.080><c> range</c><00:01:11.759><c> bins</c><00:01:12.759><c> the</c><00:01:12.920><c> basic</c><00:01:13.200><c> steps</c><00:01:13.439><c> for</c><00:01:13.600><c> this</c>
+
+00:01:13.749 --> 00:01:13.759 align:start position:0%
+our range bins the basic steps for this
+ 
+
+00:01:13.759 --> 00:01:16.109 align:start position:0%
+our range bins the basic steps for this
+algorithm<00:01:14.320><c> are</c><00:01:15.200><c> acquire</c><00:01:15.520><c> the</c><00:01:15.640><c> data</c><00:01:15.960><c> and</c>
+
+00:01:16.109 --> 00:01:16.119 align:start position:0%
+algorithm are acquire the data and
+ 
+
+00:01:16.119 --> 00:01:17.310 align:start position:0%
+algorithm are acquire the data and
+process<00:01:16.439><c> the</c>
+
+00:01:17.310 --> 00:01:17.320 align:start position:0%
+process the
+ 
+
+00:01:17.320 --> 00:01:20.510 align:start position:0%
+process the
+fft<00:01:18.320><c> pick</c><00:01:18.640><c> one</c><00:01:18.799><c> of</c><00:01:19.000><c> those</c><00:01:19.200><c> fft</c><00:01:19.640><c> range</c><00:01:19.920><c> bins</c><00:01:20.360><c> as</c>
+
+00:01:20.510 --> 00:01:20.520 align:start position:0%
+fft pick one of those fft range bins as
+ 
+
+00:01:20.520 --> 00:01:21.749 align:start position:0%
+fft pick one of those fft range bins as
+your<00:01:20.640><c> sale</c><00:01:20.880><c> of</c>
+
+00:01:21.749 --> 00:01:21.759 align:start position:0%
+your sale of
+ 
+
+00:01:21.759 --> 00:01:24.469 align:start position:0%
+your sale of
+Interest<00:01:22.759><c> then</c><00:01:22.960><c> move</c><00:01:23.280><c> some</c><00:01:23.640><c> number</c><00:01:24.040><c> of</c><00:01:24.159><c> cells</c>
+
+00:01:24.469 --> 00:01:24.479 align:start position:0%
+Interest then move some number of cells
+ 
+
+00:01:24.479 --> 00:01:26.670 align:start position:0%
+Interest then move some number of cells
+away<00:01:24.920><c> we</c><00:01:25.040><c> call</c><00:01:25.280><c> those</c><00:01:25.439><c> the</c><00:01:25.600><c> guard</c>
+
+00:01:26.670 --> 00:01:26.680 align:start position:0%
+away we call those the guard
+ 
+
+00:01:26.680 --> 00:01:29.350 align:start position:0%
+away we call those the guard
+cells<00:01:27.680><c> then</c><00:01:28.000><c> average</c><00:01:28.320><c> some</c><00:01:28.600><c> number</c><00:01:28.799><c> of</c><00:01:28.920><c> cells</c>
+
+00:01:29.350 --> 00:01:29.360 align:start position:0%
+cells then average some number of cells
+ 
+
+00:01:29.360 --> 00:01:31.149 align:start position:0%
+cells then average some number of cells
+we<00:01:29.520><c> call</c><00:01:29.720><c> those</c><00:01:30.079><c> the</c><00:01:30.240><c> reference</c>
+
+00:01:31.149 --> 00:01:31.159 align:start position:0%
+we call those the reference
+ 
+
+00:01:31.159 --> 00:01:34.109 align:start position:0%
+we call those the reference
+cells<00:01:32.159><c> then</c><00:01:32.399><c> multiply</c><00:01:33.000><c> that</c><00:01:33.200><c> average</c><00:01:33.640><c> by</c><00:01:33.840><c> some</c>
+
+00:01:34.109 --> 00:01:34.119 align:start position:0%
+cells then multiply that average by some
+ 
+
+00:01:34.119 --> 00:01:36.789 align:start position:0%
+cells then multiply that average by some
+bias<00:01:34.799><c> and</c><00:01:34.960><c> that</c><00:01:35.040><c> will</c><00:01:35.240><c> give</c><00:01:35.360><c> us</c><00:01:35.479><c> a</c><00:01:35.799><c> threshold</c>
+
+00:01:36.789 --> 00:01:36.799 align:start position:0%
+bias and that will give us a threshold
+ 
+
+00:01:36.799 --> 00:01:38.710 align:start position:0%
+bias and that will give us a threshold
+then<00:01:36.960><c> we</c><00:01:37.119><c> compare</c><00:01:37.560><c> that</c><00:01:37.840><c> threshold</c><00:01:38.360><c> to</c><00:01:38.600><c> the</c>
+
+00:01:38.710 --> 00:01:38.720 align:start position:0%
+then we compare that threshold to the
+ 
+
+00:01:38.720 --> 00:01:40.710 align:start position:0%
+then we compare that threshold to the
+cell<00:01:39.000><c> of</c><00:01:39.200><c> interest</c><00:01:39.880><c> and</c><00:01:40.000><c> if</c><00:01:40.119><c> the</c><00:01:40.240><c> cell</c><00:01:40.520><c> of</c>
+
+00:01:40.710 --> 00:01:40.720 align:start position:0%
+cell of interest and if the cell of
+ 
+
+00:01:40.720 --> 00:01:43.230 align:start position:0%
+cell of interest and if the cell of
+interest<00:01:41.159><c> is</c><00:01:41.399><c> above</c><00:01:41.680><c> the</c><00:01:42.040><c> threshold</c><00:01:43.040><c> then</c>
+
+00:01:43.230 --> 00:01:43.240 align:start position:0%
+interest is above the threshold then
+ 
+
+00:01:43.240 --> 00:01:45.270 align:start position:0%
+interest is above the threshold then
+there<00:01:43.360><c> is</c><00:01:43.680><c> probably</c><00:01:44.040><c> a</c><00:01:44.240><c> Target</c><00:01:44.640><c> in</c><00:01:44.799><c> that</c><00:01:44.960><c> range</c>
+
+00:01:45.270 --> 00:01:45.280 align:start position:0%
+there is probably a Target in that range
+ 
+
+00:01:45.280 --> 00:01:47.670 align:start position:0%
+there is probably a Target in that range
+bin<00:01:46.159><c> so</c><00:01:46.320><c> let</c><00:01:46.439><c> me</c><00:01:46.520><c> distill</c><00:01:46.960><c> all</c><00:01:47.119><c> that</c><00:01:47.280><c> down</c><00:01:47.439><c> into</c>
+
+00:01:47.670 --> 00:01:47.680 align:start position:0%
+bin so let me distill all that down into
+ 
+
+00:01:47.680 --> 00:01:49.749 align:start position:0%
+bin so let me distill all that down into
+Three<00:01:47.880><c> Steps</c><00:01:48.399><c> step</c><00:01:48.640><c> one</c><00:01:49.000><c> is</c><00:01:49.119><c> to</c><00:01:49.320><c> look</c><00:01:49.520><c> at</c><00:01:49.640><c> a</c>
+
+00:01:49.749 --> 00:01:49.759 align:start position:0%
+Three Steps step one is to look at a
+ 
+
+00:01:49.759 --> 00:01:54.230 align:start position:0%
+Three Steps step one is to look at a
+range<00:01:50.079><c> bin</c><00:01:50.439><c> and</c><00:01:50.680><c> compute</c><00:01:51.079><c> the</c><00:01:51.240><c> average</c><00:01:51.600><c> around</c>
+
+00:01:54.230 --> 00:01:54.240 align:start position:0%
+ 
+ 
+
+00:01:54.240 --> 00:01:57.950 align:start position:0%
+ 
+it<00:01:55.240><c> step</c><00:01:55.520><c> two</c><00:01:56.039><c> is</c><00:01:56.200><c> to</c><00:01:56.560><c> offset</c><00:01:57.119><c> that</c><00:01:57.320><c> average</c><00:01:57.759><c> by</c>
+
+00:01:57.950 --> 00:01:57.960 align:start position:0%
+it step two is to offset that average by
+ 
+
+00:01:57.960 --> 00:02:00.990 align:start position:0%
+it step two is to offset that average by
+some<00:01:58.280><c> amount</c><00:01:59.119><c> that</c><00:01:59.240><c> is</c><00:01:59.360><c> our</c><00:01:59.520><c> Thresh</c><00:02:00.159><c> level</c><00:02:00.840><c> and</c>
+
+00:02:00.990 --> 00:02:01.000 align:start position:0%
+some amount that is our Thresh level and
+ 
+
+00:02:01.000 --> 00:02:02.709 align:start position:0%
+some amount that is our Thresh level and
+you<00:02:01.079><c> can</c><00:02:01.240><c> see</c><00:02:01.439><c> it</c><00:02:01.560><c> as</c><00:02:01.680><c> the</c><00:02:01.840><c> red</c>
+
+00:02:02.709 --> 00:02:02.719 align:start position:0%
+you can see it as the red
+ 
+
+00:02:02.719 --> 00:02:05.270 align:start position:0%
+you can see it as the red
+line<00:02:03.719><c> and</c><00:02:03.840><c> then</c><00:02:04.039><c> step</c><00:02:04.320><c> three</c><00:02:04.680><c> is</c><00:02:04.880><c> we</c><00:02:05.079><c> just</c>
+
+00:02:05.270 --> 00:02:05.280 align:start position:0%
+line and then step three is we just
+ 
+
+00:02:05.280 --> 00:02:07.109 align:start position:0%
+line and then step three is we just
+delete<00:02:05.840><c> everything</c><00:02:06.280><c> that</c><00:02:06.399><c> is</c><00:02:06.600><c> below</c><00:02:06.960><c> that</c>
+
+00:02:07.109 --> 00:02:07.119 align:start position:0%
+delete everything that is below that
+ 
+
+00:02:07.119 --> 00:02:09.710 align:start position:0%
+delete everything that is below that
+threshold<00:02:07.960><c> so</c><00:02:08.160><c> what</c><00:02:08.280><c> is</c><00:02:08.479><c> left</c><00:02:08.800><c> over</c><00:02:09.239><c> are</c><00:02:09.520><c> all</c>
+
+00:02:09.710 --> 00:02:09.720 align:start position:0%
+threshold so what is left over are all
+ 
+
+00:02:09.720 --> 00:02:11.790 align:start position:0%
+threshold so what is left over are all
+of<00:02:09.879><c> the</c><00:02:10.119><c> potential</c><00:02:10.599><c> real</c><00:02:10.959><c> targets</c><00:02:11.599><c> and</c>
+
+00:02:11.790 --> 00:02:11.800 align:start position:0%
+of the potential real targets and
+ 
+
+00:02:11.800 --> 00:02:14.070 align:start position:0%
+of the potential real targets and
+hopefully<00:02:12.200><c> not</c><00:02:12.400><c> very</c><00:02:12.599><c> much</c><00:02:12.840><c> clutter</c><00:02:13.720><c> so</c><00:02:13.920><c> this</c>
+
+00:02:14.070 --> 00:02:14.080 align:start position:0%
+hopefully not very much clutter so this
+ 
+
+00:02:14.080 --> 00:02:15.750 align:start position:0%
+hopefully not very much clutter so this
+gives<00:02:14.239><c> us</c><00:02:14.440><c> far</c><00:02:14.640><c> fewer</c><00:02:14.959><c> signals</c><00:02:15.319><c> to</c><00:02:15.480><c> have</c><00:02:15.599><c> to</c>
+
+00:02:15.750 --> 00:02:15.760 align:start position:0%
+gives us far fewer signals to have to
+ 
+
+00:02:15.760 --> 00:02:17.750 align:start position:0%
+gives us far fewer signals to have to
+think<00:02:16.080><c> about</c><00:02:16.360><c> and</c><00:02:16.680><c> process</c><00:02:17.280><c> then</c><00:02:17.480><c> what</c><00:02:17.640><c> we</c>
+
+00:02:17.750 --> 00:02:17.760 align:start position:0%
+think about and process then what we
+ 
+
+00:02:17.760 --> 00:02:20.910 align:start position:0%
+think about and process then what we
+started<00:02:18.200><c> with</c><00:02:19.200><c> and</c><00:02:19.360><c> we</c><00:02:19.480><c> can</c><00:02:19.599><c> modify</c><00:02:20.040><c> our</c><00:02:20.200><c> fmcw</c>
+
+00:02:20.910 --> 00:02:20.920 align:start position:0%
+started with and we can modify our fmcw
+ 
+
+00:02:20.920 --> 00:02:23.790 align:start position:0%
+started with and we can modify our fmcw
+program<00:02:21.200><c> from</c><00:02:21.480><c> last</c><00:02:21.680><c> week</c><00:02:21.920><c> to</c><00:02:22.120><c> do</c><00:02:22.360><c> all</c><00:02:22.519><c> of</c><00:02:22.800><c> this</c>
+
+00:02:23.790 --> 00:02:23.800 align:start position:0%
+program from last week to do all of this
+ 
+
+00:02:23.800 --> 00:02:25.350 align:start position:0%
+program from last week to do all of this
+this<00:02:23.959><c> is</c><00:02:24.080><c> the</c><00:02:24.200><c> python</c><00:02:24.560><c> function</c><00:02:24.959><c> that</c><00:02:25.080><c> we</c><00:02:25.200><c> need</c>
+
+00:02:25.350 --> 00:02:25.360 align:start position:0%
+this is the python function that we need
+ 
+
+00:02:25.360 --> 00:02:27.589 align:start position:0%
+this is the python function that we need
+to<00:02:25.599><c> add</c><00:02:26.239><c> it's</c><00:02:26.440><c> essentially</c><00:02:26.920><c> just</c><00:02:27.120><c> taking</c><00:02:27.440><c> a</c>
+
+00:02:27.589 --> 00:02:27.599 align:start position:0%
+to add it's essentially just taking a
+ 
+
+00:02:27.599 --> 00:02:29.869 align:start position:0%
+to add it's essentially just taking a
+running<00:02:28.040><c> average</c><00:02:28.480><c> around</c><00:02:28.840><c> some</c><00:02:29.160><c> bin</c><00:02:29.400><c> in</c><00:02:29.519><c> our</c>
+
+00:02:29.869 --> 00:02:29.879 align:start position:0%
+running average around some bin in our
+ 
+
+00:02:29.879 --> 00:02:32.790 align:start position:0%
+running average around some bin in our
+FTS<00:02:30.879><c> and</c><00:02:31.000><c> then</c><00:02:31.120><c> we</c><00:02:31.319><c> mask</c><00:02:31.680><c> out</c><00:02:32.080><c> all</c><00:02:32.200><c> the</c><00:02:32.400><c> values</c>
+
+00:02:32.790 --> 00:02:32.800 align:start position:0%
+FTS and then we mask out all the values
+ 
+
+00:02:32.800 --> 00:02:34.390 align:start position:0%
+FTS and then we mask out all the values
+in<00:02:32.920><c> the</c><00:02:33.040><c> fft</c><00:02:33.519><c> that</c><00:02:33.599><c> fall</c><00:02:33.840><c> below</c><00:02:34.120><c> that</c>
+
+00:02:34.390 --> 00:02:34.400 align:start position:0%
+in the fft that fall below that
+ 
+
+00:02:34.400 --> 00:02:36.670 align:start position:0%
+in the fft that fall below that
+threshold<00:02:35.400><c> and</c><00:02:35.519><c> of</c><00:02:35.680><c> course</c><00:02:36.080><c> this</c><00:02:36.160><c> is</c><00:02:36.280><c> up</c><00:02:36.400><c> on</c><00:02:36.519><c> my</c>
+
+00:02:36.670 --> 00:02:36.680 align:start position:0%
+threshold and of course this is up on my
+ 
+
+00:02:36.680 --> 00:02:38.830 align:start position:0%
+threshold and of course this is up on my
+giup<00:02:37.000><c> page</c><00:02:37.680><c> okay</c><00:02:37.920><c> so</c><00:02:38.080><c> let's</c><00:02:38.239><c> take</c><00:02:38.360><c> a</c><00:02:38.480><c> look</c><00:02:38.680><c> at</c>
+
+00:02:38.830 --> 00:02:38.840 align:start position:0%
+giup page okay so let's take a look at
+ 
+
+00:02:38.840 --> 00:02:41.430 align:start position:0%
+giup page okay so let's take a look at
+this<00:02:38.959><c> in</c><00:02:39.159><c> action</c><00:02:39.800><c> now</c><00:02:40.800><c> so</c><00:02:41.000><c> here</c><00:02:41.120><c> is</c><00:02:41.239><c> our</c>
+
+00:02:41.430 --> 00:02:41.440 align:start position:0%
+this in action now so here is our
+ 
+
+00:02:41.440 --> 00:02:43.550 align:start position:0%
+this in action now so here is our
+waterfall<00:02:41.959><c> plot</c><00:02:42.640><c> and</c><00:02:42.760><c> I'm</c><00:02:42.879><c> using</c><00:02:43.120><c> the</c><00:02:43.280><c> chirp</c>
+
+00:02:43.550 --> 00:02:43.560 align:start position:0%
+waterfall plot and I'm using the chirp
+ 
+
+00:02:43.560 --> 00:02:44.990 align:start position:0%
+waterfall plot and I'm using the chirp
+synchronization<00:02:44.280><c> that</c><00:02:44.400><c> we</c><00:02:44.519><c> talked</c><00:02:44.720><c> about</c><00:02:44.920><c> in</c>
+
+00:02:44.990 --> 00:02:45.000 align:start position:0%
+synchronization that we talked about in
+ 
+
+00:02:45.000 --> 00:02:47.190 align:start position:0%
+synchronization that we talked about in
+the<00:02:45.159><c> last</c><00:02:45.360><c> video</c><00:02:46.280><c> and</c><00:02:46.360><c> so</c><00:02:46.599><c> this</c><00:02:46.760><c> plot</c><00:02:47.000><c> should</c>
+
+00:02:47.190 --> 00:02:47.200 align:start position:0%
+the last video and so this plot should
+ 
+
+00:02:47.200 --> 00:02:49.830 align:start position:0%
+the last video and so this plot should
+pretty<00:02:47.440><c> much</c><00:02:47.640><c> look</c><00:02:47.840><c> the</c><00:02:48.000><c> same</c><00:02:48.519><c> as</c><00:02:48.640><c> that</c><00:02:48.840><c> video</c>
+
+00:02:49.830 --> 00:02:49.840 align:start position:0%
+pretty much look the same as that video
+ 
+
+00:02:49.840 --> 00:02:51.350 align:start position:0%
+pretty much look the same as that video
+but<00:02:50.040><c> this</c><00:02:50.239><c> time</c><00:02:50.519><c> I'm</c><00:02:50.640><c> going</c><00:02:50.840><c> to</c><00:02:51.000><c> keep</c><00:02:51.200><c> the</c>
+
+00:02:51.350 --> 00:02:51.360 align:start position:0%
+but this time I'm going to keep the
+ 
+
+00:02:51.360 --> 00:02:53.869 align:start position:0%
+but this time I'm going to keep the
+waterfall<00:02:51.920><c> levels</c><00:02:52.400><c> at</c><00:02:52.599><c> their</c><00:02:52.800><c> extremes</c><00:02:53.680><c> and</c>
+
+00:02:53.869 --> 00:02:53.879 align:start position:0%
+waterfall levels at their extremes and
+ 
+
+00:02:53.879 --> 00:02:56.110 align:start position:0%
+waterfall levels at their extremes and
+the<00:02:54.040><c> past</c><00:02:54.319><c> videos</c><00:02:55.040><c> I</c><00:02:55.159><c> used</c><00:02:55.480><c> the</c><00:02:55.640><c> waterfall</c>
+
+00:02:56.110 --> 00:02:56.120 align:start position:0%
+the past videos I used the waterfall
+ 
+
+00:02:56.120 --> 00:02:58.589 align:start position:0%
+the past videos I used the waterfall
+levels<00:02:56.440><c> to</c><00:02:56.680><c> mask</c><00:02:57.080><c> out</c><00:02:57.480><c> everything</c><00:02:58.080><c> except</c><00:02:58.440><c> the</c>
+
+00:02:58.589 --> 00:02:58.599 align:start position:0%
+levels to mask out everything except the
+ 
+
+00:02:58.599 --> 00:03:00.509 align:start position:0%
+levels to mask out everything except the
+highest<00:02:59.000><c> peak</c><00:02:59.680><c> that</c><00:02:59.879><c> that's</c><00:03:00.159><c> kind</c><00:03:00.319><c> of</c>
+
+00:03:00.509 --> 00:03:00.519 align:start position:0%
+highest peak that that's kind of
+ 
+
+00:03:00.519 --> 00:03:02.190 align:start position:0%
+highest peak that that's kind of
+cheating<00:03:01.400><c> uh</c><00:03:01.480><c> so</c><00:03:01.640><c> we're</c><00:03:01.800><c> not</c><00:03:01.879><c> going</c><00:03:02.000><c> to</c><00:03:02.080><c> do</c>
+
+00:03:02.190 --> 00:03:02.200 align:start position:0%
+cheating uh so we're not going to do
+ 
+
+00:03:02.200 --> 00:03:04.270 align:start position:0%
+cheating uh so we're not going to do
+that<00:03:02.360><c> anymore</c><00:03:03.239><c> instead</c><00:03:03.599><c> we'll</c><00:03:03.840><c> apply</c><00:03:04.120><c> the</c>
+
+00:03:04.270 --> 00:03:04.280 align:start position:0%
+that anymore instead we'll apply the
+ 
+
+00:03:04.280 --> 00:03:06.670 align:start position:0%
+that anymore instead we'll apply the
+cffr<00:03:04.760><c> Clutter</c><00:03:05.120><c> suppression</c><00:03:05.640><c> algorithm</c><00:03:06.519><c> and</c>
+
+00:03:06.670 --> 00:03:06.680 align:start position:0%
+cffr Clutter suppression algorithm and
+ 
+
+00:03:06.680 --> 00:03:09.030 align:start position:0%
+cffr Clutter suppression algorithm and
+see<00:03:06.879><c> if</c><00:03:07.040><c> we</c><00:03:07.120><c> can</c><00:03:07.280><c> use</c><00:03:07.519><c> only</c><00:03:08.120><c> that</c><00:03:08.319><c> to</c><00:03:08.599><c> highlight</c>
+
+00:03:09.030 --> 00:03:09.040 align:start position:0%
+see if we can use only that to highlight
+ 
+
+00:03:09.040 --> 00:03:11.030 align:start position:0%
+see if we can use only that to highlight
+just<00:03:09.239><c> the</c><00:03:09.360><c> moving</c>
+
+00:03:11.030 --> 00:03:11.040 align:start position:0%
+just the moving
+ 
+
+00:03:11.040 --> 00:03:12.990 align:start position:0%
+just the moving
+Target<00:03:12.040><c> and</c><00:03:12.159><c> here's</c><00:03:12.360><c> what</c><00:03:12.480><c> that</c><00:03:12.599><c> threshold</c>
+
+00:03:12.990 --> 00:03:13.000 align:start position:0%
+Target and here's what that threshold
+ 
+
+00:03:13.000 --> 00:03:14.750 align:start position:0%
+Target and here's what that threshold
+looks<00:03:13.200><c> like</c><00:03:13.680><c> you</c><00:03:13.799><c> can</c><00:03:13.959><c> see</c><00:03:14.120><c> it</c><00:03:14.280><c> as</c><00:03:14.400><c> the</c><00:03:14.560><c> red</c>
+
+00:03:14.750 --> 00:03:14.760 align:start position:0%
+looks like you can see it as the red
+ 
+
+00:03:14.760 --> 00:03:17.229 align:start position:0%
+looks like you can see it as the red
+line<00:03:15.640><c> right</c><00:03:15.959><c> now</c><00:03:16.360><c> it</c><00:03:16.519><c> just</c><00:03:16.720><c> roughly</c>
+
+00:03:17.229 --> 00:03:17.239 align:start position:0%
+line right now it just roughly
+ 
+
+00:03:17.239 --> 00:03:19.830 align:start position:0%
+line right now it just roughly
+duplicates<00:03:17.840><c> the</c><00:03:18.000><c> yellow</c><00:03:18.319><c> fft</c><00:03:18.840><c> plot</c><00:03:19.560><c> and</c><00:03:19.720><c> that</c>
+
+00:03:19.830 --> 00:03:19.840 align:start position:0%
+duplicates the yellow fft plot and that
+ 
+
+00:03:19.840 --> 00:03:22.630 align:start position:0%
+duplicates the yellow fft plot and that
+is<00:03:20.040><c> because</c><00:03:20.440><c> our</c><00:03:20.720><c> bias</c><00:03:21.360><c> guard</c><00:03:21.920><c> and</c><00:03:22.120><c> reference</c>
+
+00:03:22.630 --> 00:03:22.640 align:start position:0%
+is because our bias guard and reference
+ 
+
+00:03:22.640 --> 00:03:24.750 align:start position:0%
+is because our bias guard and reference
+values<00:03:23.080><c> are</c><00:03:23.280><c> all</c><00:03:23.440><c> set</c><00:03:23.799><c> at</c><00:03:23.959><c> their</c><00:03:24.080><c> minimum</c>
+
+00:03:24.750 --> 00:03:24.760 align:start position:0%
+values are all set at their minimum
+ 
+
+00:03:24.760 --> 00:03:27.550 align:start position:0%
+values are all set at their minimum
+values<00:03:25.760><c> but</c><00:03:25.920><c> if</c><00:03:26.000><c> I</c><00:03:26.200><c> increase</c><00:03:26.599><c> the</c><00:03:26.720><c> bias</c><00:03:27.080><c> level</c>
+
+00:03:27.550 --> 00:03:27.560 align:start position:0%
+values but if I increase the bias level
+ 
+
+00:03:27.560 --> 00:03:29.470 align:start position:0%
+values but if I increase the bias level
+you<00:03:27.680><c> can</c><00:03:27.840><c> see</c><00:03:28.080><c> how</c><00:03:28.239><c> that</c><00:03:28.480><c> red</c><00:03:28.760><c> threshold</c><00:03:29.280><c> line</c>
+
+00:03:29.470 --> 00:03:29.480 align:start position:0%
+you can see how that red threshold line
+ 
+
+00:03:29.480 --> 00:03:31.149 align:start position:0%
+you can see how that red threshold line
+moves<00:03:29.760><c> moves</c><00:03:30.000><c> away</c><00:03:30.280><c> from</c><00:03:30.439><c> the</c>
+
+00:03:31.149 --> 00:03:31.159 align:start position:0%
+moves moves away from the
+ 
+
+00:03:31.159 --> 00:03:33.509 align:start position:0%
+moves moves away from the
+fft<00:03:32.159><c> next</c><00:03:32.400><c> I</c><00:03:32.480><c> can</c><00:03:32.599><c> change</c><00:03:32.920><c> the</c><00:03:33.080><c> number</c><00:03:33.360><c> of</c>
+
+00:03:33.509 --> 00:03:33.519 align:start position:0%
+fft next I can change the number of
+ 
+
+00:03:33.519 --> 00:03:35.910 align:start position:0%
+fft next I can change the number of
+guard<00:03:33.799><c> cells</c><00:03:34.480><c> and</c><00:03:34.640><c> this</c><00:03:34.720><c> is</c><00:03:34.879><c> setting</c><00:03:35.360><c> how</c><00:03:35.599><c> many</c>
+
+00:03:35.910 --> 00:03:35.920 align:start position:0%
+guard cells and this is setting how many
+ 
+
+00:03:35.920 --> 00:03:38.110 align:start position:0%
+guard cells and this is setting how many
+fft<00:03:36.439><c> bins</c><00:03:36.760><c> do</c><00:03:36.879><c> I</c><00:03:37.040><c> want</c><00:03:37.200><c> to</c><00:03:37.360><c> skip</c><00:03:37.760><c> before</c><00:03:38.000><c> I</c>
+
+00:03:38.110 --> 00:03:38.120 align:start position:0%
+fft bins do I want to skip before I
+ 
+
+00:03:38.120 --> 00:03:40.509 align:start position:0%
+fft bins do I want to skip before I
+start<00:03:38.400><c> applying</c><00:03:38.760><c> a</c><00:03:39.040><c> threshold</c><00:03:40.040><c> so</c><00:03:40.239><c> this</c><00:03:40.319><c> is</c>
+
+00:03:40.509 --> 00:03:40.519 align:start position:0%
+start applying a threshold so this is
+ 
+
+00:03:40.519 --> 00:03:42.350 align:start position:0%
+start applying a threshold so this is
+basically<00:03:40.840><c> setting</c><00:03:41.280><c> how</c><00:03:41.519><c> big</c><00:03:41.720><c> of</c><00:03:41.799><c> a</c><00:03:41.959><c> Target</c><00:03:42.239><c> do</c>
+
+00:03:42.350 --> 00:03:42.360 align:start position:0%
+basically setting how big of a Target do
+ 
+
+00:03:42.360 --> 00:03:44.869 align:start position:0%
+basically setting how big of a Target do
+I<00:03:42.480><c> want</c><00:03:42.599><c> to</c><00:03:42.840><c> detect</c><00:03:43.840><c> a</c><00:03:44.000><c> small</c><00:03:44.280><c> Target</c><00:03:44.640><c> would</c>
+
+00:03:44.869 --> 00:03:44.879 align:start position:0%
+I want to detect a small Target would
+ 
+
+00:03:44.879 --> 00:03:47.070 align:start position:0%
+I want to detect a small Target would
+occupy<00:03:45.319><c> just</c><00:03:45.400><c> a</c><00:03:45.519><c> few</c><00:03:45.760><c> range</c><00:03:46.000><c> bins</c><00:03:46.760><c> while</c><00:03:46.920><c> a</c>
+
+00:03:47.070 --> 00:03:47.080 align:start position:0%
+occupy just a few range bins while a
+ 
+
+00:03:47.080 --> 00:03:48.990 align:start position:0%
+occupy just a few range bins while a
+large<00:03:47.400><c> Target</c><00:03:47.799><c> like</c><00:03:47.920><c> a</c><00:03:48.239><c> airplane</c><00:03:48.720><c> or</c><00:03:48.879><c> a</c>
+
+00:03:48.990 --> 00:03:49.000 align:start position:0%
+large Target like a airplane or a
+ 
+
+00:03:49.000 --> 00:03:51.990 align:start position:0%
+large Target like a airplane or a
+building<00:03:49.760><c> May</c><00:03:50.000><c> occupy</c><00:03:50.360><c> many</c><00:03:50.680><c> bins</c><00:03:51.640><c> so</c><00:03:51.799><c> for</c>
+
+00:03:51.990 --> 00:03:52.000 align:start position:0%
+building May occupy many bins so for
+ 
+
+00:03:52.000 --> 00:03:53.390 align:start position:0%
+building May occupy many bins so for
+something<00:03:52.319><c> like</c><00:03:52.480><c> that</c><00:03:52.720><c> I</c><00:03:52.799><c> would</c><00:03:53.000><c> make</c><00:03:53.239><c> my</c>
+
+00:03:53.390 --> 00:03:53.400 align:start position:0%
+something like that I would make my
+ 
+
+00:03:53.400 --> 00:03:56.110 align:start position:0%
+something like that I would make my
+number<00:03:53.599><c> of</c><00:03:53.760><c> guard</c><00:03:54.000><c> cells</c><00:03:54.360><c> much</c><00:03:55.000><c> larger</c><00:03:56.000><c> and</c>
+
+00:03:56.110 --> 00:03:56.120 align:start position:0%
+number of guard cells much larger and
+ 
+
+00:03:56.120 --> 00:03:57.509 align:start position:0%
+number of guard cells much larger and
+then<00:03:56.319><c> finally</c><00:03:56.640><c> the</c><00:03:56.760><c> number</c><00:03:56.959><c> of</c><00:03:57.120><c> reference</c>
+
+00:03:57.509 --> 00:03:57.519 align:start position:0%
+then finally the number of reference
+ 
+
+00:03:57.519 --> 00:04:00.149 align:start position:0%
+then finally the number of reference
+cells<00:03:58.239><c> this</c><00:03:58.319><c> is</c><00:03:58.519><c> the</c><00:03:58.720><c> number</c><00:03:58.959><c> of</c><00:03:59.120><c> cells</c><00:03:59.840><c> beyond</c>
+
+00:04:00.149 --> 00:04:00.159 align:start position:0%
+cells this is the number of cells beyond
+ 
+
+00:04:00.159 --> 00:04:02.350 align:start position:0%
+cells this is the number of cells beyond
+the<00:04:00.319><c> guard</c><00:04:00.560><c> cells</c><00:04:01.159><c> that</c><00:04:01.360><c> will</c><00:04:01.560><c> be</c><00:04:01.799><c> averaged</c>
+
+00:04:02.350 --> 00:04:02.360 align:start position:0%
+the guard cells that will be averaged
+ 
+
+00:04:02.360 --> 00:04:04.910 align:start position:0%
+the guard cells that will be averaged
+together<00:04:02.640><c> to</c><00:04:02.799><c> set</c><00:04:03.040><c> the</c><00:04:03.480><c> threshold</c><00:04:04.480><c> so</c><00:04:04.640><c> if</c><00:04:04.760><c> I</c>
+
+00:04:04.910 --> 00:04:04.920 align:start position:0%
+together to set the threshold so if I
+ 
+
+00:04:04.920 --> 00:04:07.949 align:start position:0%
+together to set the threshold so if I
+make<00:04:05.200><c> this</c><00:04:05.480><c> value</c><00:04:06.040><c> very</c><00:04:06.519><c> very</c><00:04:06.840><c> large</c><00:04:07.560><c> then</c><00:04:07.799><c> we</c>
+
+00:04:07.949 --> 00:04:07.959 align:start position:0%
+make this value very very large then we
+ 
+
+00:04:07.959 --> 00:04:10.030 align:start position:0%
+make this value very very large then we
+just<00:04:08.120><c> get</c><00:04:08.239><c> a</c><00:04:08.439><c> line</c><00:04:08.879><c> that</c><00:04:09.040><c> follows</c><00:04:09.519><c> the</c><00:04:09.720><c> average</c>
+
+00:04:10.030 --> 00:04:10.040 align:start position:0%
+just get a line that follows the average
+ 
+
+00:04:10.040 --> 00:04:12.789 align:start position:0%
+just get a line that follows the average
+signal<00:04:10.360><c> strength</c><00:04:10.760><c> versus</c><00:04:11.519><c> distance</c><00:04:12.519><c> but</c><00:04:12.680><c> what</c>
+
+00:04:12.789 --> 00:04:12.799 align:start position:0%
+signal strength versus distance but what
+ 
+
+00:04:12.799 --> 00:04:15.110 align:start position:0%
+signal strength versus distance but what
+we<00:04:12.920><c> want</c><00:04:13.079><c> to</c><00:04:13.239><c> do</c><00:04:13.560><c> is</c><00:04:13.760><c> find</c><00:04:14.120><c> some</c><00:04:14.560><c> optimal</c>
+
+00:04:15.110 --> 00:04:15.120 align:start position:0%
+we want to do is find some optimal
+ 
+
+00:04:15.120 --> 00:04:17.990 align:start position:0%
+we want to do is find some optimal
+combination<00:04:15.959><c> of</c><00:04:16.199><c> these</c><00:04:16.479><c> three</c><00:04:17.000><c> variables</c>
+
+00:04:17.990 --> 00:04:18.000 align:start position:0%
+combination of these three variables
+ 
+
+00:04:18.000 --> 00:04:20.550 align:start position:0%
+combination of these three variables
+such<00:04:18.280><c> that</c><00:04:18.519><c> only</c><00:04:18.840><c> our</c><00:04:19.120><c> Target</c><00:04:19.600><c> Peaks</c><00:04:20.120><c> above</c>
+
+00:04:20.550 --> 00:04:20.560 align:start position:0%
+such that only our Target Peaks above
+ 
+
+00:04:20.560 --> 00:04:26.749 align:start position:0%
+such that only our Target Peaks above
+that<00:04:20.799><c> red</c><00:04:21.079><c> threshold</c>
+
+00:04:26.749 --> 00:04:26.759 align:start position:0%
+ 
+ 
+
+00:04:26.759 --> 00:04:29.029 align:start position:0%
+ 
+line<00:04:27.759><c> and</c><00:04:27.880><c> then</c><00:04:28.040><c> after</c><00:04:28.240><c> we've</c><00:04:28.440><c> set</c><00:04:28.800><c> those</c>
+
+00:04:29.029 --> 00:04:29.039 align:start position:0%
+line and then after we've set those
+ 
+
+00:04:29.039 --> 00:04:32.430 align:start position:0%
+line and then after we've set those
+values<00:04:29.560><c> we</c><00:04:29.720><c> we</c><00:04:29.840><c> can</c><00:04:30.080><c> apply</c><00:04:30.400><c> those</c><00:04:30.600><c> values</c><00:04:31.440><c> here</c>
+
+00:04:32.430 --> 00:04:32.440 align:start position:0%
+values we we can apply those values here
+ 
+
+00:04:32.440 --> 00:04:34.550 align:start position:0%
+values we we can apply those values here
+so<00:04:32.600><c> now</c><00:04:32.800><c> the</c><00:04:32.960><c> program</c><00:04:33.479><c> is</c><00:04:33.680><c> deleting</c><00:04:34.080><c> all</c><00:04:34.280><c> range</c>
+
+00:04:34.550 --> 00:04:34.560 align:start position:0%
+so now the program is deleting all range
+ 
+
+00:04:34.560 --> 00:04:36.510 align:start position:0%
+so now the program is deleting all range
+bins<00:04:34.880><c> whose</c><00:04:35.120><c> amplitude</c><00:04:35.600><c> Falls</c><00:04:36.000><c> below</c><00:04:36.360><c> that</c>
+
+00:04:36.510 --> 00:04:36.520 align:start position:0%
+bins whose amplitude Falls below that
+ 
+
+00:04:36.520 --> 00:04:38.469 align:start position:0%
+bins whose amplitude Falls below that
+threshold<00:04:37.479><c> and</c><00:04:37.759><c> you</c><00:04:37.840><c> can</c><00:04:37.960><c> see</c><00:04:38.120><c> that</c><00:04:38.280><c> that</c>
+
+00:04:38.469 --> 00:04:38.479 align:start position:0%
+threshold and you can see that that
+ 
+
+00:04:38.479 --> 00:04:41.189 align:start position:0%
+threshold and you can see that that
+really<00:04:38.680><c> does</c><00:04:38.919><c> clean</c><00:04:39.199><c> up</c><00:04:39.320><c> the</c><00:04:39.440><c> plot</c><00:04:39.720><c> quite</c><00:04:39.919><c> a</c>
+
+00:04:41.189 --> 00:04:41.199 align:start position:0%
+really does clean up the plot quite a
+ 
+
+00:04:41.199 --> 00:04:43.710 align:start position:0%
+really does clean up the plot quite a
+bit<00:04:42.199><c> and</c><00:04:42.360><c> of</c><00:04:42.520><c> course</c><00:04:42.720><c> we</c><00:04:42.840><c> can</c><00:04:43.039><c> tweak</c><00:04:43.440><c> those</c>
+
+00:04:43.710 --> 00:04:43.720 align:start position:0%
+bit and of course we can tweak those
+ 
+
+00:04:43.720 --> 00:04:58.110 align:start position:0%
+bit and of course we can tweak those
+values<00:04:44.199><c> a</c><00:04:44.320><c> bit</c><00:04:44.560><c> further</c><00:04:45.080><c> as</c>
+
+00:04:58.110 --> 00:04:58.120 align:start position:0%
+ 
+ 
+
+00:04:58.120 --> 00:05:00.469 align:start position:0%
+ 
+needed<00:04:59.120><c> and</c><00:04:59.320><c> again</c><00:04:59.800><c> here's</c><00:05:00.000><c> what</c><00:05:00.120><c> it</c><00:05:00.240><c> looks</c>
+
+00:05:00.469 --> 00:05:00.479 align:start position:0%
+needed and again here's what it looks
+ 
+
+00:05:00.479 --> 00:05:16.749 align:start position:0%
+needed and again here's what it looks
+like<00:05:00.680><c> if</c><00:05:00.800><c> I</c><00:05:00.960><c> turn</c><00:05:01.320><c> off</c><00:05:01.600><c> the</c><00:05:01.720><c> C4</c>
+
+00:05:16.749 --> 00:05:16.759 align:start position:0%
+ 
+ 
+
+00:05:16.759 --> 00:05:18.870 align:start position:0%
+ 
+thresholds<00:05:17.759><c> okay</c><00:05:17.960><c> so</c><00:05:18.120><c> hopefully</c><00:05:18.440><c> that</c><00:05:18.600><c> made</c>
+
+00:05:18.870 --> 00:05:18.880 align:start position:0%
+thresholds okay so hopefully that made
+ 
+
+00:05:18.880 --> 00:05:21.029 align:start position:0%
+thresholds okay so hopefully that made
+sense<00:05:19.240><c> and</c><00:05:19.400><c> was</c><00:05:19.600><c> interesting</c><00:05:20.600><c> and</c><00:05:20.759><c> with</c><00:05:20.919><c> that</c>
+
+00:05:21.029 --> 00:05:21.039 align:start position:0%
+sense and was interesting and with that
+ 
+
+00:05:21.039 --> 00:05:22.350 align:start position:0%
+sense and was interesting and with that
+we're<00:05:21.199><c> finally</c><00:05:21.479><c> ready</c><00:05:21.680><c> to</c><00:05:21.840><c> put</c><00:05:21.960><c> it</c><00:05:22.080><c> all</c>
+
+00:05:22.350 --> 00:05:22.360 align:start position:0%
+we're finally ready to put it all
+ 
+
+00:05:22.360 --> 00:05:24.189 align:start position:0%
+we're finally ready to put it all
+together<00:05:22.639><c> into</c><00:05:22.880><c> a</c><00:05:23.000><c> complete</c><00:05:23.319><c> radar</c><00:05:23.840><c> so</c><00:05:24.039><c> that's</c>
+
+00:05:24.189 --> 00:05:24.199 align:start position:0%
+together into a complete radar so that's
+ 
+
+00:05:24.199 --> 00:05:26.189 align:start position:0%
+together into a complete radar so that's
+what<00:05:24.319><c> we'll</c><00:05:24.479><c> do</c><00:05:24.639><c> in</c><00:05:24.720><c> the</c><00:05:24.840><c> next</c><00:05:25.080><c> video</c><00:05:25.840><c> I'll</c><00:05:26.000><c> set</c>
+
+00:05:26.189 --> 00:05:26.199 align:start position:0%
+what we'll do in the next video I'll set
+ 
+
+00:05:26.199 --> 00:05:28.309 align:start position:0%
+what we'll do in the next video I'll set
+this<00:05:26.400><c> radar</c><00:05:26.759><c> up</c><00:05:27.000><c> outside</c><00:05:27.759><c> and</c><00:05:27.840><c> we'll</c><00:05:28.039><c> use</c><00:05:28.199><c> it</c>
+
+00:05:28.309 --> 00:05:28.319 align:start position:0%
+this radar up outside and we'll use it
+ 
+
+00:05:28.319 --> 00:05:30.110 align:start position:0%
+this radar up outside and we'll use it
+to<00:05:28.479><c> track</c><00:05:28.720><c> the</c><00:05:28.880><c> distance</c><00:05:29.240><c> and</c><00:05:29.360><c> veloc</c><00:05:29.960><c> of</c><00:05:30.000><c> a</c>
+
+00:05:30.110 --> 00:05:30.120 align:start position:0%
+to track the distance and veloc of a
+ 
+
+00:05:30.120 --> 00:05:32.629 align:start position:0%
+to track the distance and veloc of a
+small<00:05:30.360><c> drone</c><00:05:31.360><c> in</c><00:05:31.520><c> that</c><00:05:31.759><c> video</c><00:05:32.120><c> I'll</c><00:05:32.360><c> also</c>
+
+00:05:32.629 --> 00:05:32.639 align:start position:0%
+small drone in that video I'll also
+ 
+
+00:05:32.639 --> 00:05:35.350 align:start position:0%
+small drone in that video I'll also
+cover<00:05:33.000><c> multi-p</c><00:05:33.840><c> fmcw</c><00:05:34.840><c> I'll</c><00:05:35.039><c> cover</c>
+
+00:05:35.350 --> 00:05:35.360 align:start position:0%
+cover multi-p fmcw I'll cover
+ 
+
+00:05:35.360 --> 00:05:37.950 align:start position:0%
+cover multi-p fmcw I'll cover
+two-dimensional<00:05:36.000><c> 4A</c><00:05:36.520><c> transforms</c><00:05:37.400><c> and</c><00:05:37.680><c> range</c>
+
+00:05:37.950 --> 00:05:37.960 align:start position:0%
+two-dimensional 4A transforms and range
+ 
+
+00:05:37.960 --> 00:05:40.270 align:start position:0%
+two-dimensional 4A transforms and range
+Doppler<00:05:38.319><c> plotting</c><00:05:38.720><c> as</c><00:05:38.880><c> well</c><00:05:39.720><c> if</c><00:05:39.840><c> that</c><00:05:39.960><c> sounds</c>
+
+00:05:40.270 --> 00:05:40.280 align:start position:0%
+Doppler plotting as well if that sounds
+ 
+
+00:05:40.280 --> 00:05:42.070 align:start position:0%
+Doppler plotting as well if that sounds
+interesting<00:05:40.880><c> be</c><00:05:41.000><c> sure</c><00:05:41.160><c> to</c><00:05:41.360><c> subscribe</c><00:05:41.960><c> and</c>
+
+00:05:42.070 --> 00:05:42.080 align:start position:0%
+interesting be sure to subscribe and
+ 
+
+00:05:42.080 --> 00:05:44.390 align:start position:0%
+interesting be sure to subscribe and
+you'll<00:05:42.240><c> be</c><00:05:42.400><c> notified</c><00:05:42.960><c> when</c><00:05:43.160><c> that</c><00:05:43.319><c> video</c><00:05:43.639><c> posts</c>
+
+00:05:44.390 --> 00:05:44.400 align:start position:0%
+you'll be notified when that video posts
+ 
+
+00:05:44.400 --> 00:05:48.000 align:start position:0%
+you'll be notified when that video posts
+thanks<00:05:44.639><c> again</c><00:05:44.800><c> for</c><00:05:45.000><c> watching</c>
+

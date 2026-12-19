@@ -1,0 +1,51 @@
+# Introducing the "Phaser"!
+# https://www.youtube.com/watch?v=B66JHcZMq_Q  (20230416)
+# source : sous-titres YouTube (20230416_B66JHcZMq_Q_Introducing_the_Phaser.en.vtt)
+
+[00:01] hello everyone this will just be a short video I'm very thrilled to announce that our x-band phased array exploration platform uh the phaser has officially released this week we first announced this at a sold out Workshop that we did at last year's IMS this this board can be used for education and prototyping of various beamformers and radar systems and this is something that you can order now it's available now we've got lots of
+
+[00:24] getting started material for it online so this will just be a quick video to uh to introduce this uh so this is what it looks like it's an eight element receive antenna and that's a linear array that's built right into the phasers PCB but you could also bypass that and add your own antenna and then it's got two channels of transmit they are switch channels though not simultaneous so this will be great
+
+[00:46] for exploring things like virtual arrays the frequency of operation is primarily centered around 10 to 10 and a half gigahertz and the whole thing is is open source the design is online there are programming examples and an open source driver for it uh there's there's presentations and videos all that kind of stuff online as well and we'll be adding a lot more collateral to those online pages over the coming months uh
+
+[01:07] the price is about 2500 and you can order that now on analog.com or digikey or Mauser or or those kinds of sites and that price might seem a bit High to some uh and also a bit low to others we really worked hard to keep the price low uh but even so I realized that it may not be in the budget for the Casual hobbyist in that case I'd recommend you check out my videos on how to turn the 250 Pluto into a two-channel digital
+
+[01:32] beamformer but for those in this uh phased array beamforming industry uh we kind of get the opposite comment which is how did you get the price so low phased arrays just tend to have a lot of expensive stuff in them and so the prices quickly go up especially as the element count goes up so we have a good stock of these in our warehouse now but let me just say that there's really no way to know how long
+
+[01:55] that stock will last we have several companies looking to buy tens of these to train their new college grad Engineers you know kind of give them hands-on experience with a low-cost phased array board and also several universities looking to buy them to outfit their Labs so it's possible that that stock could disappear quickly and with the supply constraints that we have especially around the Raspberry Pi's it could take a few
+
+[02:17] months to uh to rebuild and restock that okay so why are we doing this I like this quote from Paul Brokaw he's a long time Analog Devices and IEEE fellow he says simulation will answer the question you asked the lab will answer the question you didn't know to ask and then I also like this quote from a Google software engineer he says first do it then do it right then do it better spend a lot of time in thought and
+
+[02:45] simulation thinking about how these arrays might work out and and all of that is good but it's also good to just build something and learn from that and even if that something isn't exactly what your end product is going to look like there's so much that a working first iteration will be able to help you with and help you develop software and algorithms for and so that is our hope of what you could do with the phaser kit
+
+[03:09] so what does that phaser look like here's a side-by-side comparison of the block diagram of the phaser RF board so first let's start with the receive antenna this is an eight element antenna it's built right into the phaser board let me give a shout out to Sean mcgivett at first RF he was kind enough to design this antenna for us and allow us to make it open source as part of this project thank you very much Sean your antenna
+
+[03:31] works great that antenna is composed of 32 patches each row of four is Wilkinson combined together so you really have effectively eight elements configured in a linear array and the 3db bandwidth of the antenna is about 9.7 to 10.8 gigahertz so we try to stay generally in a 10 to 10 and a half gigahertz range however you can also bypass that antenna you can solder in these little s p connectors and then run a cable to your
+
+[03:58] own antenna this also allows you to do different receive arrays like a 2x4 or something or you can do different frequencies with a minimum of modification you can easily do frequencies from 8 to 14 gigahertz with this board so continuing from the receive side our 10 gigahertz signal exits that antenna and then goes into the ADL 8107 LNA so the signal is Amplified and then enters one of two 8r 1000 beamformer chips
+
+[04:23] these chips allow each element's gain and phase to be individually set and that's basically the heart of beamforming this array so then those phase and gain shifted signals get combined and then they go through a filter to attenuate the image in yellow frequency and then they are down converted to 2.2 gigahertz with the LTC 5548 mixer this is a great little x-band mixer and it puts our signal in a Range that can now be digitized by the
+
+[04:47] Pluto software fine radio and and that Pluto is included in the kit the Lo for all the mixers is generated by the adf4159 we can output an Lo of about 10 to 13 gigahertz that can be routed out of the phaser if you want to look at it or send it to another phaser board but more commonly it just gets routed to the two receive mixers and the one transmit mixer the adf4159 also has an fmcw ramp generator so we can make
+
+[05:10] all kinds of different chirps and add some fairly high bandwidths too and we use that for most of the phasers radar projects on the transmit side phaser takes in a 2.2 gigahertz signal from Pluto and up converts that to 10 gigahertz and then there's some filters and amplifier in there too and then there are two transmit outputs and they are switched so this was added in for constructing virtual arrays so you can have two
+
+[05:34] antennas at two different angles and get some better angular resolution that way this is this is an overview of some of the material that we've already put together for phaser in the upper left hand corner what's called digitizer is really about the software ecosystem around phaser and the the Pluto radio so how do we program in Python and Matlab and then we have Labs on steering angle how do we point a beam we have Labs on
+
+[05:57] antenna pattern like what is uh what does the half power bandwidth mean and and what's the impact of increasing the number of elements in an array so you can you can see that live real time and then we have Labs on various antenna impairments so these are things like tapering and side lobes we talk about beam squint we talk about grading lobes we talk about quantization side lobes we have Labs on all those online and then
+
+[06:21] we do do a fun lab on monopolis tracking where we use the the two beams coming out of phaser from the two different 8r 1000 ships we digitize those with the two different receive elements of Pluto and and we're able to implement an Adaptive tracking routine and then finally we have some some simple radar Labs online fmcw radar where we can generate a chirp or a series of chirps and we see that reflection back and look
+
+[06:47] at the distance to a Target look at the speed of the target we can do ranged Doppler plots we can do groups of chirps so we can do 64 or 128 sherps or however many chirps that you want in a row and we can capture that in one synchronous buffer of Pluto here's a standard configuration for what a radar lab would look like we hook up one transmitter output a phaser to an expand antenna which is also included
+
+[07:09] with this kit and that radiates out and then we use the receive array to find where that Target is and then we mix that down to the beat frequency and of course we can do all kinds of interesting processing with that so here we just have that transmit antenna just pointing back at the array so this is useful for looking at the array pattern or doing things like model pulse tracking and phaser is really intended to be a
+
+[07:34] getting started vehicle for larger phased array prototyping and you can continue that prototyping in the ADI ecosystem all with exactly the same software so these very same software that you use on phaser all the algorithms and things that you're going to do you can scale that up with more real world systems or more real-world prototypes for what you're trying to accomplish without having to redo a
+
+[07:55] bunch of software and so here I show two main vehicles for doing that one is the X microwave system which is fantastic it has a lot of different RF Parts in there including from Analog Devices the 801000 is in there as well as a lot of our Pas lnas mixers and so you can you can completely prototype a phased array system using their blocks and that gives you a lot of flexibility Analog Devices also sells an
+
+[08:18] expand developers kit and this is much closer to what a real world final solution would look like the standard kit is 32 elements controlled by eight eight or one thousand so it's a it's a much larger two-dimensional array and that array is both transmit and receive so you can do a lot of interesting pulse radar experiments and prototyping with that and all three of these platforms are very complementary the software is the
+
+[08:43] same for all of them the the kinds of terminology and the things that you're doing is the same for all of them so the goal is really to allow you to start small with a simpler array like phaser kind of learn and experiment with that and then move on to something that is closer to the Prototype or the system that you're trying to develop so that's it I'll put some links in the description below on where you can find
+
+[09:05] all of this and um yeah let me let me know what you think about it thank you

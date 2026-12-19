@@ -1,0 +1,14 @@
+This is the third video of the DIY Phased Array Beamformer using the ADALM-PLUTO.  In previous videos, we've used phase shifting to form the beam.  But in this video, we'll dig into why and how to use baseband digital time delays instead.  
+
+The python files used in this video are found here: https://github.com/jonkraft/Pluto_Beamformer 
+
+Part 1 of this series, and the best place to get started, is here:
+https://youtu.be/2QXKuEYR4Bw
+
+Here are the links I mentioned:
+ADALM-PLUTO, rev C:  https://www.digikey.com/short/8q0t4hf2
+Crystek CLPFL-2400 Filters:  https://www.digikey.com/short/ht1q39zp
+2.3 GHz Antenna:  https://a.co/d/hMSP3xR
+300MHz antenna:  https://www.amazon.com/gp/product/B0BG9252P7
+Stand:  https://a.co/d/6VuwgZ8
+ERA Synth Micro:  http://erainstruments.com/

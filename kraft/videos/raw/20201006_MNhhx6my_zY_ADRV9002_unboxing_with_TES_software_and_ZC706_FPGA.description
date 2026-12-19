@@ -1,0 +1,5 @@
+ADRV9002, connected to ZYNQ3 or ZC706 FPGA board.  
+https://www.analog.com/en/design-center/evaluation-hardware-and-software/evaluation-boards-kits/eval-adrv9002.html
+
+Connection to the FPGA used in this video is the "DHCP Server Method", not the "Static IP" method.  Both methods are explained here:
+https://github.com/jonkraft/ADRV90xx-Transceiver-Setup/blob/master/Connecting%20to%20Transceiver%20FPGA%20Boards%20Jan%202020.pdf

@@ -1,0 +1,22 @@
+This is the 6th video in the DIY radar project.  In this video, 
+  
+0:00 -- Introduction
+0:26 -- Multiple FMCW Chirps
+2:33 -- Range Doppler Plot
+3:45 -- Python Program
+4:22 -- Street Demo
+6:59 -- Drone Radar Setup
+7:30 -- Output Power Measurement
+9:11 -- Drone Radar
+9:55 -- Radar Data Cube
+11:28 -- Future Videos
+
+Please post all requests for technical support here:
+https://ez.analog.com/adieducation/university-program/
+
+Here are the links used in this video:
+Phaser:  https://wiki.analog.com/phaser
+Radar Software:  https://github.com/jonkraft/PhaserRadarLabs
+YouTube Playlist:  https://www.youtube.com/playlist?list=PLxC4LYGYcMqmPDEr8E8AlktQPcuHx4izm
+Pluto and PYSDR-IIO getting started:
+https://youtu.be/ph0Kv4SgSuI

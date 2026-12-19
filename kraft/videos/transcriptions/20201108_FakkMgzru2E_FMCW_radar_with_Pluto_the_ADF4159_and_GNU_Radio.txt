@@ -1,0 +1,11 @@
+# FMCW radar with Pluto, the ADF4159, and GNU Radio
+# https://www.youtube.com/watch?v=FakkMgzru2E  (20201108)
+# source : sous-titres YouTube (20201108_FakkMgzru2E_FMCW_radar_with_Pluto_the_ADF4159_and_GNU_Radio.en.vtt)
+
+[00:01] Okay, this is just a little test of the 8R1000 setup with an FMCW radar. I've got the ADF 4159 eval board there hooked up to a couple of mixers and this X-microwave 8R1000 plates going out to four phased array antennas. And then I have a transmit antenna. So the transmit antenna is transmitting an FMCW chirp from the ADF 4159 connected to an 8 GHz VCO. And uh let's look at uh let's look at what the
+
+[00:35] uh waterfall looks like in that. So we'll move the car back and forth along the driveway. And as we do so, you can see we started about uh 95 kHz. And you can see that white line at the bottom there moving further and further away as the car moves further away. And now the car is coming back. And you can see it coming back. Uh we laid down a tape measure just to kind of get a feel for the distance.
+
+[01:09] And um it it actually is computing computing uh the the correct distance. We can also take a look at what the FFT looks like. And this is playing this is kind of interesting cuz you'll uh you'll see that beat frequency move back and forth. So there it is all the way over to the left. And as the car comes back, you'll see it slide back up closer to our carrier signal there. And there's that FFT signal moving away
+
+[01:44] again. This is the beat frequency. And it's coming back. And now our waterfall display. All right. That's it. That's the car moving back and forth. The x-axis is frequency. I could calibrate it to to range. Uh but basically the the range equation is uh is this guy here. 55 kHz deviation is about 18 m and that's that's about the length of my driveway. That's it.

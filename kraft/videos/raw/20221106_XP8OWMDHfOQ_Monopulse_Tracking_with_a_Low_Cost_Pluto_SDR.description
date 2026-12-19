@@ -1,0 +1,17 @@
+This is the second video of the DIY Phased Array Beamformer using the ADALM0-PLUTO.  In this video, we explore why we need monopulse tracking for our phased array.  Then we discuss how it works, and finally we implement it with the setup that we built in Part 1 of this series.  The conclusion is a monopulse tracking algorithm which finds an RF signal and locks onto it as it moves around.  
+You can follow my blog series on this topic here:  
+https://ez.analog.com/tags/DIYRadio
+
+The python files used in this video are found here: https://github.com/jonkraft/Pluto_Beamformer 
+
+Part 1 of this series, and the best place to get started, is here:
+https://youtu.be/2QXKuEYR4Bw
+
+Chapters: 
+0:00 Introduction 
+1:11 Why do we Need Monopulse Tracking?
+2:52 How Does it Work? 
+6:17 Monopulse Concepts in Python
+12:12 Monopulse Operating on our Phased Array
+13:58 Build an Adaptive Tracking Algorithm in Python
+17:30 Demonstration of the Monopulse Tracker in Action

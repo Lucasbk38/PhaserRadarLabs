@@ -1,0 +1,14 @@
+This is the operation of the X Band (10.5GHz) monopulse tracker using X Microwave blocks.  This program was written in Python under GNU Radio. There's three demonstrations in this video:
+1.  The first shows the sum and delta of the two ADRV9361 Rx channels (each channel is one beam from a seperate ADAR1000 chip).  And then the phase and magnitude difference between sum and delta.  This "error" information can then be used to form a tracker (i.e. which way to shift the beam).
+2.  That tracking function is implemented in the next demo, where I move the RF source (mounted on the selfie stand), and the position is tracked over time.
+3.  Finally, just for fun, I mounted the RF source on a toy cable car.  And now we can track toy cable cars!
+
+All ICs are from Analog Devices:
+https://wiki.analog.com/resources/eval/user-guides/adrv9361-z7035
+www.analog.com/adar1000
+www.analog.com/adtr1107
+www.analog.com/adf4371
+www.analog.com/ltc5553
+
+The X Microwave module blocks can be purchased at:
+www.xmicrowave.com

@@ -1,0 +1,22 @@
+This is the 3rd video in this series where I will show you how to build and program your own radar.  At the end, we'll use it to locate a small drone.  In this video, I explore the fundamentals of frequency modulated CW radar.  We'll conclude with a demonstration and examination of the Python program to implement this.  
+0:00 -- Introduction
+0:31 -- FMCW Radar Fundamentals
+2:35 -- FMCW Equations
+3:58 -- Stretch LO Processing
+5:25 -- ADF4159 Ramp Programming
+7:44 -- FMCW Radar Experiments
+14:25 -- Conclusion
+
+Here are the links used in this video:
+
+Technical Support Questions on any of these products from Analog Devices should go here:
+https://ez.analog.com/adieducation/university-program/
+
+Phaser:  https://wiki.analog.com/phaser
+
+Radar Software:  https://github.com/jonkraft/PhaserRadarLabs
+
+YouTube Playlist:  https://www.youtube.com/playlist?list=PLxC4LYGYcMqmPDEr8E8AlktQPcuHx4izm
+
+Pluto and PYSDR-IIO getting started:
+https://youtu.be/ph0Kv4SgSuI

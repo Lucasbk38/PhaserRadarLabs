@@ -1,0 +1,35 @@
+# ADRV9002 unboxing with TES software and ZC706 FPGA
+# https://www.youtube.com/watch?v=MNhhx6my_zY  (20201006)
+# source : sous-titres YouTube (20201006_MNhhx6my_zY_ADRV9002_unboxing_with_TES_software_and_ZC706_FPGA.en.vtt)
+
+[00:01] okay this is an unboxing video for the avrv 9002 eval board it's connected up here to the zinc 3 board from analog devices but the zc706 board from xilinx would be the same so you get the board um and uh you plug it into that fmc slot closest to the sd card there's two sd cards that ship with this board um you use the one entitled tes and uh i want you to notice the led lighting sequence as i power this on and
+
+[00:32] it will it will show what a successful boot looks like when the board powers on you can see in the lower left hand corner there the kind of the knight rider sequence of the leds flashing back and forth you can also notice on the eval board that there's a green and a red led on that red led will will turn off after startup leaving just the green led on that green led is like a system okay for the uh for the fmc eval board
+
+[01:01] and then after the fpga has finished its boot successfully then those those leds that were flashing back and forth those will all turn off and just that row of other leds a little hard to see because they're all um because they're they're they're too bright those leds will turn on we'll uh we'll stay on uh so now uh let's talk to the board here and to do that we can use putty so this putty is just connected uh into
+
+[01:38] the uarts through a usb cable a couple returns that brings up the prompt i'm using the dhcp method to communicate with the board the other method is the static ip method and this is talked about in the in the eval board guide i have better success with the dhcp method i'll post a link on this video how you can connect via via either method but if using the dhcp method you just enter in this command
+
+[02:14] dh client space eth0 space dash v and that will respond with some ip address it'll be different for you but for me it's 192.168.0.3 and then i use that in test so ts is launching now and i put that ip address in here 0.3 and hit connect and you can see that it identified the 9002 board and the variant of the 9002 board that i have which is the 30 megahertz to three gigahertz version of it and uh so this is all
+
+[03:08] connected now i'm going to hit program here in a minute but before i hit program i want to make sure that everything is configured properly so we just step through these pages over here on the left for the configuration the device configuration i want fdd since i'm doing a loop back from tx to rx and i want something with a little more bandwidth so we can see some more signals i'll choose an lte profile
+
+[03:30] with a higher data rate we're not going to change anything else on these tabs but i'll cycle through them just so you can see what they look like uh on this tab is where we configure all of our clocks uh we could also switch to a lower power uh receiver to save some power dissipation and we can switch to a lower power clock too to save save power dissipation uh filters we'll leave those and this is what the receive filter
+
+[04:07] looks like and the transmit filter okay so everything there is is as we want it and we hit the program button and in the lower right hand corner it will say programming and then when programming is successful it will let us know that okay so it is all programmed now and now we can start using these tabs up here at the top before i do that though i want to open up a couple more interesting things if you go to view
+
+[04:46] you can view the radio state this has the different statuses of of the receivers and transmitters you can see they go from reset to calibrated to prime to rf enabled and you can either set these here or you'll see these update as we do different interactions with the gui we started in the reset state before before i hit hit the program button and now it's in a calibrated state so that's one interesting thing to view
+
+[05:11] and then the other is this interesting thing is this power monitoring window this allows us to keep track of the instantaneous current draw from all the supply rails and this is interesting because because um you know we looked at a couple of things that we could click to enter into lower power dissipation modes and so you can kind of track that as things start to turn on you can track the power dissipation from each of these
+
+[05:33] rails real time so we've programmed our board uh we got these panels all set up and just note kind of how they change uh the radio states changes as we enable different things and the power dissipation changes as we enable different things so we go to the transmit tab and you notice when i click transmit it automatically went to the primed state on the transmit tab i can now output a single tone two tones or or some uh iq
+
+[06:01] uh data file so we can do a two tone here here's a three let's do three and five megahertz and we can play that see what that looks like adjust the attenuation i also have a 10 db attenuator in line with my sma cable just as extra insurance that's that and then on the receive side and you can see when i hit receive it went to the prime state there we can do a do a capture and we're just looking at channel one
+
+[06:39] and we can adjust the gain on the received side and you can you can uh note the total power dissipation now from each of the rails and and all of our transmitters and all of our receivers are enabled now here you can manually adjust the gain by using the rx gain index this the gain index is the gain table which is configured for this setup in 0.5 db steps but you could change that by changing the the gain table but we can also go to
+
+[07:15] automatic gain control and now if we come back to receive the rx gain index is now grayed out it's automatically adjusting the rx gain based on an agc loop that we can program in the in the gain control box there's some other interesting tabs here i'll just i'll just show them to you briefly but we're not going to discuss them but just so you kind of get an idea of what's there the receive side automatic gain control
+
+[07:52] tabs there's there's quite a few settings here that you could set on the receive side transmitter attenuation control some interesting new power savings and monitor modes tdd modes and options uh tracking cows that you i suppose you could disable if you wanted to but best just to leave these alone um and then uh digital pre-distortion algorithms and finally some some auxiliary functions that you could
+
+[08:25] enable or use okay that's about it so let's shut things down here and to shut things down safely we want to shut down the fpga first so shut down platform and when we do that it's uh you can see the fpga log of what's going on there does all those things here then we can quit uh ts and finally we can turn off our fpga board and that's it

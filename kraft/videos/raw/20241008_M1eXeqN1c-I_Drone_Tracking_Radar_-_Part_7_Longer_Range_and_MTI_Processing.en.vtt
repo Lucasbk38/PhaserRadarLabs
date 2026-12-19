@@ -1,0 +1,2120 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.760 --> 00:00:02.669 align:start position:0%
+ 
+hey<00:00:00.919><c> everybody</c><00:00:01.480><c> so</c><00:00:01.760><c> I</c><00:00:01.839><c> had</c><00:00:02.040><c> meant</c><00:00:02.280><c> for</c><00:00:02.480><c> the</c>
+
+00:00:02.669 --> 00:00:02.679 align:start position:0%
+hey everybody so I had meant for the
+ 
+
+00:00:02.679 --> 00:00:04.430 align:start position:0%
+hey everybody so I had meant for the
+previous<00:00:03.080><c> video</c><00:00:03.360><c> in</c><00:00:03.520><c> this</c><00:00:03.639><c> radar</c><00:00:04.000><c> series</c><00:00:04.319><c> to</c>
+
+00:00:04.430 --> 00:00:04.440 align:start position:0%
+previous video in this radar series to
+ 
+
+00:00:04.440 --> 00:00:06.550 align:start position:0%
+previous video in this radar series to
+be<00:00:04.600><c> the</c><00:00:04.759><c> last</c><00:00:05.000><c> one</c><00:00:05.640><c> but</c><00:00:05.839><c> I've</c><00:00:06.160><c> received</c><00:00:06.319><c> a</c><00:00:06.440><c> lot</c>
+
+00:00:06.550 --> 00:00:06.560 align:start position:0%
+be the last one but I've received a lot
+ 
+
+00:00:06.560 --> 00:00:08.270 align:start position:0%
+be the last one but I've received a lot
+of<00:00:06.680><c> great</c><00:00:06.879><c> feedback</c><00:00:07.279><c> on</c><00:00:07.439><c> that</c><00:00:07.600><c> video</c><00:00:08.040><c> and</c><00:00:08.160><c> that</c>
+
+00:00:08.270 --> 00:00:08.280 align:start position:0%
+of great feedback on that video and that
+ 
+
+00:00:08.280 --> 00:00:09.870 align:start position:0%
+of great feedback on that video and that
+made<00:00:08.440><c> me</c><00:00:08.599><c> want</c><00:00:08.760><c> to</c><00:00:08.880><c> try</c><00:00:09.120><c> a</c><00:00:09.240><c> few</c><00:00:09.400><c> more</c><00:00:09.639><c> things</c>
+
+00:00:09.870 --> 00:00:09.880 align:start position:0%
+made me want to try a few more things
+ 
+
+00:00:09.880 --> 00:00:11.470 align:start position:0%
+made me want to try a few more things
+that<00:00:10.000><c> we</c><00:00:10.120><c> could</c><00:00:10.320><c> do</c><00:00:10.559><c> or</c><00:00:10.759><c> improve</c><00:00:11.160><c> on</c><00:00:11.280><c> this</c>
+
+00:00:11.470 --> 00:00:11.480 align:start position:0%
+that we could do or improve on this
+ 
+
+00:00:11.480 --> 00:00:14.070 align:start position:0%
+that we could do or improve on this
+setup<00:00:12.320><c> so</c><00:00:12.519><c> that's</c><00:00:12.639><c> what</c><00:00:12.799><c> this</c><00:00:12.960><c> video</c><00:00:13.240><c> is</c><00:00:13.880><c> and</c>
+
+00:00:14.070 --> 00:00:14.080 align:start position:0%
+setup so that's what this video is and
+ 
+
+00:00:14.080 --> 00:00:15.470 align:start position:0%
+setup so that's what this video is and
+specifically<00:00:14.639><c> I</c><00:00:14.719><c> want</c><00:00:14.839><c> to</c><00:00:14.960><c> cover</c><00:00:15.240><c> three</c>
+
+00:00:15.470 --> 00:00:15.480 align:start position:0%
+specifically I want to cover three
+ 
+
+00:00:15.480 --> 00:00:17.790 align:start position:0%
+specifically I want to cover three
+things<00:00:16.199><c> first</c><00:00:16.440><c> I'll</c><00:00:16.600><c> use</c><00:00:16.760><c> MTI</c><00:00:17.240><c> processing</c><00:00:17.640><c> to</c>
+
+00:00:17.790 --> 00:00:17.800 align:start position:0%
+things first I'll use MTI processing to
+ 
+
+00:00:17.800 --> 00:00:19.349 align:start position:0%
+things first I'll use MTI processing to
+eliminate<00:00:18.160><c> ground</c><00:00:18.439><c> clutter</c><00:00:19.000><c> and</c><00:00:19.119><c> this</c><00:00:19.199><c> is</c>
+
+00:00:19.349 --> 00:00:19.359 align:start position:0%
+eliminate ground clutter and this is
+ 
+
+00:00:19.359 --> 00:00:21.150 align:start position:0%
+eliminate ground clutter and this is
+really<00:00:19.560><c> going</c><00:00:19.720><c> to</c><00:00:19.880><c> highlight</c><00:00:20.160><c> the</c><00:00:20.279><c> Drone</c>
+
+00:00:21.150 --> 00:00:21.160 align:start position:0%
+really going to highlight the Drone
+ 
+
+00:00:21.160 --> 00:00:22.630 align:start position:0%
+really going to highlight the Drone
+secondly<00:00:21.600><c> I</c><00:00:21.680><c> want</c><00:00:21.800><c> to</c><00:00:21.920><c> try</c><00:00:22.080><c> this</c><00:00:22.199><c> in</c><00:00:22.279><c> a</c><00:00:22.400><c> bigger</c>
+
+00:00:22.630 --> 00:00:22.640 align:start position:0%
+secondly I want to try this in a bigger
+ 
+
+00:00:22.640 --> 00:00:24.630 align:start position:0%
+secondly I want to try this in a bigger
+field<00:00:23.199><c> my</c><00:00:23.400><c> goal</c><00:00:23.680><c> was</c><00:00:23.840><c> to</c><00:00:24.000><c> be</c><00:00:24.080><c> able</c><00:00:24.279><c> to</c><00:00:24.359><c> see</c><00:00:24.519><c> a</c>
+
+00:00:24.630 --> 00:00:24.640 align:start position:0%
+field my goal was to be able to see a
+ 
+
+00:00:24.640 --> 00:00:27.550 align:start position:0%
+field my goal was to be able to see a
+small<00:00:24.960><c> drone</c><00:00:25.359><c> at</c><00:00:25.519><c> about</c><00:00:25.960><c> 100</c><00:00:26.160><c> m</c><00:00:26.519><c> away</c><00:00:27.199><c> so</c><00:00:27.439><c> I've</c>
+
+00:00:27.550 --> 00:00:27.560 align:start position:0%
+small drone at about 100 m away so I've
+ 
+
+00:00:27.560 --> 00:00:29.390 align:start position:0%
+small drone at about 100 m away so I've
+moved<00:00:27.840><c> to</c><00:00:27.920><c> a</c><00:00:28.000><c> bigger</c><00:00:28.320><c> space</c><00:00:28.920><c> uh</c><00:00:29.039><c> and</c><00:00:29.119><c> I'm</c><00:00:29.240><c> also</c>
+
+00:00:29.390 --> 00:00:29.400 align:start position:0%
+moved to a bigger space uh and I'm also
+ 
+
+00:00:29.400 --> 00:00:31.150 align:start position:0%
+moved to a bigger space uh and I'm also
+going<00:00:29.519><c> to</c><00:00:29.599><c> try</c><00:00:29.800><c> out</c><00:00:30.160><c> a</c><00:00:30.240><c> new</c><00:00:30.400><c> antenna</c><00:00:30.800><c> and</c><00:00:30.880><c> a</c><00:00:31.000><c> new</c>
+
+00:00:31.150 --> 00:00:31.160 align:start position:0%
+going to try out a new antenna and a new
+ 
+
+00:00:31.160 --> 00:00:33.270 align:start position:0%
+going to try out a new antenna and a new
+transmit<00:00:31.599><c> amplifier</c><00:00:32.399><c> so</c><00:00:32.520><c> I'll</c><00:00:32.640><c> show</c><00:00:32.840><c> you</c><00:00:33.120><c> what</c>
+
+00:00:33.270 --> 00:00:33.280 align:start position:0%
+transmit amplifier so I'll show you what
+ 
+
+00:00:33.280 --> 00:00:34.709 align:start position:0%
+transmit amplifier so I'll show you what
+that<00:00:33.440><c> looks</c><00:00:33.719><c> like</c><00:00:34.200><c> uh</c><00:00:34.280><c> and</c><00:00:34.440><c> what</c><00:00:34.559><c> those</c>
+
+00:00:34.709 --> 00:00:34.719 align:start position:0%
+that looks like uh and what those
+ 
+
+00:00:34.719 --> 00:00:36.750 align:start position:0%
+that looks like uh and what those
+results<00:00:35.079><c> are</c><00:00:35.640><c> and</c><00:00:35.760><c> then</c><00:00:35.920><c> finally</c><00:00:36.280><c> and</c><00:00:36.399><c> perhaps</c>
+
+00:00:36.750 --> 00:00:36.760 align:start position:0%
+results are and then finally and perhaps
+ 
+
+00:00:36.760 --> 00:00:38.790 align:start position:0%
+results are and then finally and perhaps
+most<00:00:36.960><c> exciting</c><00:00:37.559><c> is</c><00:00:37.760><c> I</c><00:00:37.960><c> have</c><00:00:38.079><c> a</c><00:00:38.200><c> way</c><00:00:38.360><c> for</c><00:00:38.520><c> you</c><00:00:38.600><c> to</c>
+
+00:00:38.790 --> 00:00:38.800 align:start position:0%
+most exciting is I have a way for you to
+ 
+
+00:00:38.800 --> 00:00:40.630 align:start position:0%
+most exciting is I have a way for you to
+try<00:00:39.079><c> out</c><00:00:39.399><c> some</c><00:00:39.559><c> of</c><00:00:39.719><c> this</c><00:00:39.879><c> radar</c><00:00:40.200><c> signal</c>
+
+00:00:40.630 --> 00:00:40.640 align:start position:0%
+try out some of this radar signal
+ 
+
+00:00:40.640 --> 00:00:42.709 align:start position:0%
+try out some of this radar signal
+processing<00:00:41.160><c> at</c><00:00:41.360><c> home</c><00:00:41.920><c> so</c><00:00:42.120><c> even</c><00:00:42.280><c> if</c><00:00:42.360><c> you</c><00:00:42.480><c> don't</c>
+
+00:00:42.709 --> 00:00:42.719 align:start position:0%
+processing at home so even if you don't
+ 
+
+00:00:42.719 --> 00:00:44.869 align:start position:0%
+processing at home so even if you don't
+have<00:00:42.879><c> a</c><00:00:43.000><c> Pluto</c><00:00:43.440><c> or</c><00:00:43.559><c> a</c><00:00:43.680><c> phaser</c><00:00:44.200><c> or</c><00:00:44.360><c> any</c><00:00:44.559><c> radar</c>
+
+00:00:44.869 --> 00:00:44.879 align:start position:0%
+have a Pluto or a phaser or any radar
+ 
+
+00:00:44.879 --> 00:00:46.830 align:start position:0%
+have a Pluto or a phaser or any radar
+Hardware<00:00:45.559><c> you</c><00:00:45.680><c> will</c><00:00:45.800><c> be</c><00:00:45.960><c> able</c><00:00:46.120><c> to</c><00:00:46.280><c> experiment</c>
+
+00:00:46.830 --> 00:00:46.840 align:start position:0%
+Hardware you will be able to experiment
+ 
+
+00:00:46.840 --> 00:00:48.110 align:start position:0%
+Hardware you will be able to experiment
+with<00:00:46.960><c> the</c><00:00:47.079><c> Drone</c><00:00:47.360><c> data</c><00:00:47.600><c> that</c><00:00:47.680><c> you'll</c><00:00:47.840><c> see</c><00:00:48.000><c> in</c>
+
+00:00:48.110 --> 00:00:48.120 align:start position:0%
+with the Drone data that you'll see in
+ 
+
+00:00:48.120 --> 00:00:49.869 align:start position:0%
+with the Drone data that you'll see in
+this<00:00:48.320><c> video</c><00:00:49.079><c> and</c><00:00:49.199><c> I'm</c><00:00:49.360><c> hoping</c><00:00:49.600><c> you</c><00:00:49.680><c> will</c>
+
+00:00:49.869 --> 00:00:49.879 align:start position:0%
+this video and I'm hoping you will
+ 
+
+00:00:49.879 --> 00:00:51.670 align:start position:0%
+this video and I'm hoping you will
+figure<00:00:50.160><c> out</c><00:00:50.360><c> some</c><00:00:50.559><c> new</c><00:00:50.800><c> things</c><00:00:51.160><c> or</c><00:00:51.360><c> or</c><00:00:51.480><c> maybe</c>
+
+00:00:51.670 --> 00:00:51.680 align:start position:0%
+figure out some new things or or maybe
+ 
+
+00:00:51.680 --> 00:00:53.310 align:start position:0%
+figure out some new things or or maybe
+correct<00:00:52.000><c> something</c><00:00:52.320><c> that</c><00:00:52.440><c> I've</c><00:00:52.600><c> done</c><00:00:53.199><c> and</c>
+
+00:00:53.310 --> 00:00:53.320 align:start position:0%
+correct something that I've done and
+ 
+
+00:00:53.320 --> 00:00:54.750 align:start position:0%
+correct something that I've done and
+then<00:00:53.440><c> let</c><00:00:53.559><c> me</c><00:00:53.680><c> know</c><00:00:53.800><c> about</c><00:00:54.039><c> it</c><00:00:54.399><c> if</c><00:00:54.480><c> a</c><00:00:54.600><c> few</c>
+
+00:00:54.750 --> 00:00:54.760 align:start position:0%
+then let me know about it if a few
+ 
+
+00:00:54.760 --> 00:00:56.389 align:start position:0%
+then let me know about it if a few
+people<00:00:55.000><c> respond</c><00:00:55.520><c> I'll</c><00:00:55.719><c> publish</c><00:00:56.199><c> their</c>
+
+00:00:56.389 --> 00:00:56.399 align:start position:0%
+people respond I'll publish their
+ 
+
+00:00:56.399 --> 00:00:58.470 align:start position:0%
+people respond I'll publish their
+suggestions<00:00:56.920><c> in</c><00:00:57.079><c> a</c><00:00:57.199><c> new</c><00:00:57.399><c> video</c><00:00:58.000><c> and</c><00:00:58.120><c> of</c><00:00:58.239><c> course</c>
+
+00:00:58.470 --> 00:00:58.480 align:start position:0%
+suggestions in a new video and of course
+ 
+
+00:00:58.480 --> 00:01:00.310 align:start position:0%
+suggestions in a new video and of course
+give<00:00:58.680><c> credit</c><00:00:58.960><c> and</c><00:00:59.160><c> shout</c><00:00:59.399><c> out</c><00:00:59.559><c> to</c><00:01:00.079><c> all</c><00:01:00.199><c> those</c>
+
+00:01:00.310 --> 00:01:00.320 align:start position:0%
+give credit and shout out to all those
+ 
+
+00:01:00.320 --> 00:01:02.590 align:start position:0%
+give credit and shout out to all those
+that<00:01:00.840><c> contributed</c><00:01:01.840><c> so</c><00:01:02.039><c> first</c><00:01:02.239><c> let's</c><00:01:02.399><c> start</c>
+
+00:01:02.590 --> 00:01:02.600 align:start position:0%
+that contributed so first let's start
+ 
+
+00:01:02.600 --> 00:01:04.789 align:start position:0%
+that contributed so first let's start
+with<00:01:02.719><c> this</c><00:01:02.879><c> MTI</c><00:01:03.359><c> processing</c><00:01:03.800><c> thing</c><00:01:04.400><c> my</c><00:01:04.519><c> friend</c>
+
+00:01:04.789 --> 00:01:04.799 align:start position:0%
+with this MTI processing thing my friend
+ 
+
+00:01:04.799 --> 00:01:06.390 align:start position:0%
+with this MTI processing thing my friend
+Dr<00:01:05.000><c> Matt</c><00:01:05.159><c> Richie</c><00:01:05.519><c> from</c><00:01:05.640><c> University</c><00:01:06.119><c> College</c>
+
+00:01:06.390 --> 00:01:06.400 align:start position:0%
+Dr Matt Richie from University College
+ 
+
+00:01:06.400 --> 00:01:08.830 align:start position:0%
+Dr Matt Richie from University College
+London<00:01:06.760><c> saw</c><00:01:07.119><c> my</c><00:01:07.360><c> last</c><00:01:07.560><c> video</c><00:01:08.080><c> and</c><00:01:08.280><c> commented</c>
+
+00:01:08.830 --> 00:01:08.840 align:start position:0%
+London saw my last video and commented
+ 
+
+00:01:08.840 --> 00:01:10.749 align:start position:0%
+London saw my last video and commented
+that<00:01:09.040><c> I</c><00:01:09.119><c> should</c><00:01:09.360><c> try</c><00:01:09.600><c> MTI</c><00:01:10.040><c> processing</c><00:01:10.520><c> and</c><00:01:10.640><c> I</c>
+
+00:01:10.749 --> 00:01:10.759 align:start position:0%
+that I should try MTI processing and I
+ 
+
+00:01:10.759 --> 00:01:12.990 align:start position:0%
+that I should try MTI processing and I
+said<00:01:11.560><c> I</c><00:01:11.640><c> would</c><00:01:11.840><c> love</c><00:01:12.000><c> to</c><00:01:12.119><c> do</c><00:01:12.280><c> that</c><00:01:12.640><c> just</c><00:01:12.799><c> tell</c>
+
+00:01:12.990 --> 00:01:13.000 align:start position:0%
+said I would love to do that just tell
+ 
+
+00:01:13.000 --> 00:01:15.630 align:start position:0%
+said I would love to do that just tell
+me<00:01:13.360><c> what</c><00:01:13.479><c> it</c><00:01:13.640><c> is</c><00:01:14.080><c> and</c><00:01:14.320><c> how</c><00:01:14.479><c> do</c><00:01:14.600><c> I</c><00:01:14.720><c> do</c><00:01:14.880><c> it</c><00:01:15.320><c> so</c><00:01:15.520><c> he</c>
+
+00:01:15.630 --> 00:01:15.640 align:start position:0%
+me what it is and how do I do it so he
+ 
+
+00:01:15.640 --> 00:01:17.109 align:start position:0%
+me what it is and how do I do it so he
+ran<00:01:15.920><c> through</c><00:01:16.080><c> it</c><00:01:16.200><c> with</c><00:01:16.320><c> me</c><00:01:16.640><c> and</c><00:01:16.720><c> it</c><00:01:16.920><c> really</c>
+
+00:01:17.109 --> 00:01:17.119 align:start position:0%
+ran through it with me and it really
+ 
+
+00:01:17.119 --> 00:01:19.870 align:start position:0%
+ran through it with me and it really
+does<00:01:17.400><c> make</c><00:01:17.759><c> a</c><00:01:17.960><c> huge</c><00:01:18.520><c> Improvement</c><00:01:19.520><c> and</c><00:01:19.680><c> before</c>
+
+00:01:19.870 --> 00:01:19.880 align:start position:0%
+does make a huge Improvement and before
+ 
+
+00:01:19.880 --> 00:01:21.830 align:start position:0%
+does make a huge Improvement and before
+I<00:01:20.040><c> describe</c><00:01:20.520><c> what</c><00:01:20.680><c> it</c><00:01:20.840><c> is</c><00:01:21.040><c> and</c><00:01:21.240><c> how</c><00:01:21.360><c> it</c><00:01:21.479><c> works</c>
+
+00:01:21.830 --> 00:01:21.840 align:start position:0%
+I describe what it is and how it works
+ 
+
+00:01:21.840 --> 00:01:23.270 align:start position:0%
+I describe what it is and how it works
+let<00:01:21.960><c> me</c><00:01:22.119><c> just</c><00:01:22.240><c> show</c><00:01:22.439><c> you</c><00:01:22.600><c> the</c><00:01:22.759><c> results</c><00:01:23.079><c> of</c>
+
+00:01:23.270 --> 00:01:23.280 align:start position:0%
+let me just show you the results of
+ 
+
+00:01:23.280 --> 00:01:26.230 align:start position:0%
+let me just show you the results of
+applying
+
+00:01:26.230 --> 00:01:26.240 align:start position:0%
+ 
+ 
+
+00:01:26.240 --> 00:01:28.910 align:start position:0%
+ 
+it<00:01:27.240><c> so</c><00:01:27.439><c> this</c><00:01:27.520><c> is</c><00:01:27.720><c> the</c><00:01:27.880><c> same</c><00:01:28.200><c> drone</c><00:01:28.680><c> and</c><00:01:28.799><c> the</c>
+
+00:01:28.910 --> 00:01:28.920 align:start position:0%
+it so this is the same drone and the
+ 
+
+00:01:28.920 --> 00:01:30.830 align:start position:0%
+it so this is the same drone and the
+data<00:01:29.200><c> from</c><00:01:29.320><c> the</c><00:01:29.439><c> previous</c><00:01:29.720><c> video</c><00:01:29.960><c> video</c><00:01:30.720><c> and</c>
+
+00:01:30.830 --> 00:01:30.840 align:start position:0%
+data from the previous video video and
+ 
+
+00:01:30.840 --> 00:01:33.389 align:start position:0%
+data from the previous video video and
+this<00:01:30.960><c> is</c><00:01:31.079><c> the</c><00:01:31.159><c> range</c><00:01:31.439><c> Doppler</c><00:01:31.880><c> plot</c><00:01:32.200><c> of</c><00:01:32.439><c> that</c>
+
+00:01:33.389 --> 00:01:33.399 align:start position:0%
+this is the range Doppler plot of that
+ 
+
+00:01:33.399 --> 00:01:34.990 align:start position:0%
+this is the range Doppler plot of that
+and<00:01:33.520><c> you</c><00:01:33.600><c> can</c><00:01:33.799><c> kind</c><00:01:33.920><c> of</c><00:01:34.040><c> see</c><00:01:34.200><c> the</c><00:01:34.320><c> Drone</c><00:01:34.880><c> but</c>
+
+00:01:34.990 --> 00:01:35.000 align:start position:0%
+and you can kind of see the Drone but
+ 
+
+00:01:35.000 --> 00:01:37.429 align:start position:0%
+and you can kind of see the Drone but
+you<00:01:35.159><c> also</c><00:01:35.360><c> see</c><00:01:35.560><c> all</c><00:01:35.720><c> this</c><00:01:35.880><c> ground</c><00:01:36.280><c> clutter</c><00:01:37.280><c> but</c>
+
+00:01:37.429 --> 00:01:37.439 align:start position:0%
+you also see all this ground clutter but
+ 
+
+00:01:37.439 --> 00:01:40.149 align:start position:0%
+you also see all this ground clutter but
+now<00:01:37.640><c> if</c><00:01:37.759><c> we</c><00:01:38.000><c> apply</c><00:01:38.320><c> an</c><00:01:38.439><c> MTI</c><00:01:38.960><c> filter</c><00:01:39.759><c> a</c><00:01:39.880><c> lot</c><00:01:40.040><c> of</c>
+
+00:01:40.149 --> 00:01:40.159 align:start position:0%
+now if we apply an MTI filter a lot of
+ 
+
+00:01:40.159 --> 00:01:41.710 align:start position:0%
+now if we apply an MTI filter a lot of
+that<00:01:40.320><c> ground</c><00:01:40.560><c> clutter</c><00:01:41.000><c> is</c>
+
+00:01:41.710 --> 00:01:41.720 align:start position:0%
+that ground clutter is
+ 
+
+00:01:41.720 --> 00:01:44.389 align:start position:0%
+that ground clutter is
+eliminated<00:01:42.720><c> but</c><00:01:43.040><c> things</c><00:01:43.360><c> that</c><00:01:43.560><c> move</c><00:01:43.960><c> are</c><00:01:44.159><c> not</c>
+
+00:01:44.389 --> 00:01:44.399 align:start position:0%
+eliminated but things that move are not
+ 
+
+00:01:44.399 --> 00:01:46.590 align:start position:0%
+eliminated but things that move are not
+attenuated<00:01:45.159><c> at</c><00:01:45.280><c> all</c><00:01:45.520><c> so</c><00:01:45.719><c> the</c><00:01:45.880><c> Drone</c><00:01:46.200><c> stands</c>
+
+00:01:46.590 --> 00:01:46.600 align:start position:0%
+attenuated at all so the Drone stands
+ 
+
+00:01:46.600 --> 00:01:48.749 align:start position:0%
+attenuated at all so the Drone stands
+out<00:01:46.920><c> quite</c><00:01:47.079><c> a</c><00:01:47.200><c> bit</c><00:01:47.399><c> more</c><00:01:48.000><c> so</c><00:01:48.240><c> that</c><00:01:48.360><c> is</c><00:01:48.520><c> very</c>
+
+00:01:48.749 --> 00:01:48.759 align:start position:0%
+out quite a bit more so that is very
+ 
+
+00:01:48.759 --> 00:01:50.590 align:start position:0%
+out quite a bit more so that is very
+cool<00:01:49.119><c> and</c><00:01:49.240><c> of</c><00:01:49.360><c> course</c><00:01:49.560><c> the</c><00:01:49.719><c> question</c><00:01:50.079><c> is</c><00:01:50.439><c> how</c>
+
+00:01:50.590 --> 00:01:50.600 align:start position:0%
+cool and of course the question is how
+ 
+
+00:01:50.600 --> 00:01:53.030 align:start position:0%
+cool and of course the question is how
+does<00:01:50.799><c> that</c><00:01:50.960><c> work</c><00:01:51.479><c> how</c><00:01:51.560><c> do</c><00:01:51.680><c> we</c><00:01:51.840><c> apply</c><00:01:52.119><c> it</c><00:01:52.759><c> so</c>
+
+00:01:53.030 --> 00:01:53.040 align:start position:0%
+does that work how do we apply it so
+ 
+
+00:01:53.040 --> 00:01:55.830 align:start position:0%
+does that work how do we apply it so
+let's<00:01:53.280><c> get</c><00:01:53.439><c> into</c><00:01:53.680><c> that</c><00:01:54.439><c> first</c><00:01:54.719><c> what</c><00:01:54.840><c> is</c><00:01:55.000><c> MTI</c>
+
+00:01:55.830 --> 00:01:55.840 align:start position:0%
+let's get into that first what is MTI
+ 
+
+00:01:55.840 --> 00:01:58.149 align:start position:0%
+let's get into that first what is MTI
+MTI<00:01:56.280><c> stands</c><00:01:56.479><c> for</c><00:01:56.680><c> moving</c><00:01:56.960><c> Target</c><00:01:57.320><c> indicator</c>
+
+00:01:58.149 --> 00:01:58.159 align:start position:0%
+MTI stands for moving Target indicator
+ 
+
+00:01:58.159 --> 00:02:00.270 align:start position:0%
+MTI stands for moving Target indicator
+and<00:01:58.280><c> the</c><00:01:58.399><c> goal</c><00:01:58.560><c> of</c><00:01:58.680><c> MTI</c><00:01:59.079><c> radar</c><00:01:59.439><c> processor</c><00:02:00.200><c> is</c>
+
+00:02:00.270 --> 00:02:00.280 align:start position:0%
+and the goal of MTI radar processor is
+ 
+
+00:02:00.280 --> 00:02:01.870 align:start position:0%
+and the goal of MTI radar processor is
+to<00:02:00.439><c> enhance</c><00:02:00.840><c> the</c><00:02:01.000><c> detection</c><00:02:01.399><c> of</c><00:02:01.520><c> moving</c>
+
+00:02:01.870 --> 00:02:01.880 align:start position:0%
+to enhance the detection of moving
+ 
+
+00:02:01.880 --> 00:02:03.870 align:start position:0%
+to enhance the detection of moving
+targets<00:02:02.399><c> by</c><00:02:02.560><c> eliminating</c><00:02:03.320><c> everything</c><00:02:03.759><c> that</c>
+
+00:02:03.870 --> 00:02:03.880 align:start position:0%
+targets by eliminating everything that
+ 
+
+00:02:03.880 --> 00:02:06.469 align:start position:0%
+targets by eliminating everything that
+is<00:02:04.200><c> not</c><00:02:04.479><c> moving</c><00:02:05.360><c> MP</c><00:02:05.799><c> processing</c><00:02:06.200><c> is</c><00:02:06.280><c> also</c>
+
+00:02:06.469 --> 00:02:06.479 align:start position:0%
+is not moving MP processing is also
+ 
+
+00:02:06.479 --> 00:02:08.150 align:start position:0%
+is not moving MP processing is also
+known<00:02:06.640><c> as</c><00:02:06.759><c> pulse</c><00:02:07.039><c> Doppler</c><00:02:07.399><c> radar</c><00:02:07.759><c> because</c><00:02:08.039><c> it</c>
+
+00:02:08.150 --> 00:02:08.160 align:start position:0%
+known as pulse Doppler radar because it
+ 
+
+00:02:08.160 --> 00:02:10.469 align:start position:0%
+known as pulse Doppler radar because it
+is<00:02:08.319><c> using</c><00:02:08.640><c> the</c><00:02:08.840><c> Doppler</c><00:02:09.319><c> shift</c><00:02:09.759><c> in</c><00:02:09.959><c> frequency</c>
+
+00:02:10.469 --> 00:02:10.479 align:start position:0%
+is using the Doppler shift in frequency
+ 
+
+00:02:10.479 --> 00:02:12.430 align:start position:0%
+is using the Doppler shift in frequency
+from<00:02:10.679><c> moving</c><00:02:11.039><c> Targets</c><00:02:11.920><c> in</c><00:02:12.040><c> order</c><00:02:12.239><c> to</c>
+
+00:02:12.430 --> 00:02:12.440 align:start position:0%
+from moving Targets in order to
+ 
+
+00:02:12.440 --> 00:02:14.430 align:start position:0%
+from moving Targets in order to
+distinguish<00:02:12.959><c> them</c><00:02:13.599><c> some</c><00:02:13.840><c> also</c><00:02:14.080><c> call</c><00:02:14.280><c> it</c>
+
+00:02:14.430 --> 00:02:14.440 align:start position:0%
+distinguish them some also call it
+ 
+
+00:02:14.440 --> 00:02:16.190 align:start position:0%
+distinguish them some also call it
+coherent<00:02:14.840><c> charge</c><00:02:15.200><c> detection</c><00:02:15.879><c> you'll</c><00:02:16.040><c> see</c>
+
+00:02:16.190 --> 00:02:16.200 align:start position:0%
+coherent charge detection you'll see
+ 
+
+00:02:16.200 --> 00:02:17.790 align:start position:0%
+coherent charge detection you'll see
+this<00:02:16.280><c> in</c><00:02:16.440><c> Dr</c><00:02:16.640><c> Gregory</c><00:02:16.959><c> sharat's</c><00:02:17.440><c> book</c><00:02:17.599><c> small</c>
+
+00:02:17.790 --> 00:02:17.800 align:start position:0%
+this in Dr Gregory sharat's book small
+ 
+
+00:02:17.800 --> 00:02:20.509 align:start position:0%
+this in Dr Gregory sharat's book small
+and<00:02:17.879><c> short-range</c><00:02:18.519><c> radar</c><00:02:19.519><c> but</c><00:02:19.680><c> two</c><00:02:20.000><c> pulse</c>
+
+00:02:20.509 --> 00:02:20.519 align:start position:0%
+and short-range radar but two pulse
+ 
+
+00:02:20.519 --> 00:02:23.270 align:start position:0%
+and short-range radar but two pulse
+cancel<00:02:21.519><c> is</c><00:02:21.800><c> also</c><00:02:22.040><c> a</c><00:02:22.239><c> common</c><00:02:22.560><c> way</c><00:02:22.720><c> to</c><00:02:22.879><c> refer</c><00:02:23.120><c> to</c>
+
+00:02:23.270 --> 00:02:23.280 align:start position:0%
+cancel is also a common way to refer to
+ 
+
+00:02:23.280 --> 00:02:25.350 align:start position:0%
+cancel is also a common way to refer to
+MTI<00:02:23.680><c> processing</c><00:02:24.480><c> and</c><00:02:24.640><c> this</c><00:02:24.760><c> one</c><00:02:24.959><c> I</c><00:02:25.120><c> kind</c><00:02:25.239><c> of</c>
+
+00:02:25.350 --> 00:02:25.360 align:start position:0%
+MTI processing and this one I kind of
+ 
+
+00:02:25.360 --> 00:02:27.110 align:start position:0%
+MTI processing and this one I kind of
+like<00:02:25.599><c> the</c><00:02:25.760><c> most</c><00:02:26.040><c> because</c><00:02:26.280><c> it</c><00:02:26.440><c> explains</c>
+
+00:02:27.110 --> 00:02:27.120 align:start position:0%
+like the most because it explains
+ 
+
+00:02:27.120 --> 00:02:29.470 align:start position:0%
+like the most because it explains
+exactly<00:02:27.599><c> what</c><00:02:27.720><c> we're</c><00:02:27.920><c> doing</c><00:02:28.599><c> so</c><00:02:28.800><c> let's</c><00:02:29.080><c> see</c>
+
+00:02:29.470 --> 00:02:29.480 align:start position:0%
+exactly what we're doing so let's see
+ 
+
+00:02:29.480 --> 00:02:32.470 align:start position:0%
+exactly what we're doing so let's see
+how<00:02:29.920><c> we</c><00:02:30.040><c> do</c><00:02:30.239><c> MTI</c><00:02:31.160><c> and</c><00:02:31.400><c> also</c><00:02:31.760><c> why</c><00:02:31.959><c> I</c><00:02:32.120><c> like</c><00:02:32.280><c> to</c>
+
+00:02:32.470 --> 00:02:32.480 align:start position:0%
+how we do MTI and also why I like to
+ 
+
+00:02:32.480 --> 00:02:34.790 align:start position:0%
+how we do MTI and also why I like to
+call<00:02:32.640><c> it</c><00:02:32.879><c> two</c><00:02:33.160><c> pulse</c><00:02:33.400><c> cancellor</c><00:02:34.400><c> so</c><00:02:34.560><c> in</c><00:02:34.640><c> the</c>
+
+00:02:34.790 --> 00:02:34.800 align:start position:0%
+call it two pulse cancellor so in the
+ 
+
+00:02:34.800 --> 00:02:36.110 align:start position:0%
+call it two pulse cancellor so in the
+last<00:02:34.959><c> video</c><00:02:35.200><c> we</c><00:02:35.319><c> saw</c><00:02:35.480><c> the</c><00:02:35.640><c> advantage</c><00:02:35.959><c> of</c>
+
+00:02:36.110 --> 00:02:36.120 align:start position:0%
+last video we saw the advantage of
+ 
+
+00:02:36.120 --> 00:02:38.030 align:start position:0%
+last video we saw the advantage of
+transmitting<00:02:36.640><c> multiple</c><00:02:37.000><c> chirps</c><00:02:37.640><c> and</c><00:02:37.760><c> then</c>
+
+00:02:38.030 --> 00:02:38.040 align:start position:0%
+transmitting multiple chirps and then
+ 
+
+00:02:38.040 --> 00:02:40.270 align:start position:0%
+transmitting multiple chirps and then
+keeping<00:02:38.400><c> track</c><00:02:38.800><c> of</c><00:02:39.040><c> those</c><00:02:39.239><c> troops</c><00:02:40.040><c> and</c><00:02:40.159><c> then</c>
+
+00:02:40.270 --> 00:02:40.280 align:start position:0%
+keeping track of those troops and then
+ 
+
+00:02:40.280 --> 00:02:42.270 align:start position:0%
+keeping track of those troops and then
+we<00:02:40.400><c> ordered</c><00:02:40.760><c> those</c><00:02:40.879><c> trps</c><00:02:41.239><c> into</c><00:02:41.480><c> columns</c><00:02:42.120><c> so</c>
+
+00:02:42.270 --> 00:02:42.280 align:start position:0%
+we ordered those trps into columns so
+ 
+
+00:02:42.280 --> 00:02:44.750 align:start position:0%
+we ordered those trps into columns so
+the<00:02:42.440><c> MTI</c><00:02:43.040><c> filter</c><00:02:43.440><c> is</c><00:02:43.560><c> a</c><00:02:43.760><c> very</c><00:02:44.040><c> simple</c><00:02:44.400><c> change</c>
+
+00:02:44.750 --> 00:02:44.760 align:start position:0%
+the MTI filter is a very simple change
+ 
+
+00:02:44.760 --> 00:02:47.030 align:start position:0%
+the MTI filter is a very simple change
+to<00:02:45.040><c> this</c><00:02:45.319><c> we</c><00:02:45.480><c> just</c><00:02:45.640><c> subtract</c><00:02:46.280><c> the</c><00:02:46.440><c> time</c><00:02:46.680><c> domain</c>
+
+00:02:47.030 --> 00:02:47.040 align:start position:0%
+to this we just subtract the time domain
+ 
+
+00:02:47.040 --> 00:02:49.589 align:start position:0%
+to this we just subtract the time domain
+received<00:02:47.519><c> signal</c><00:02:47.959><c> from</c><00:02:48.159><c> the</c><00:02:48.360><c> previous</c><00:02:48.760><c> pulse</c>
+
+00:02:49.589 --> 00:02:49.599 align:start position:0%
+received signal from the previous pulse
+ 
+
+00:02:49.599 --> 00:02:51.350 align:start position:0%
+received signal from the previous pulse
+if<00:02:49.720><c> the</c><00:02:49.840><c> target</c><00:02:50.120><c> is</c><00:02:50.280><c> stationary</c><00:02:50.879><c> the</c><00:02:51.000><c> signals</c>
+
+00:02:51.350 --> 00:02:51.360 align:start position:0%
+if the target is stationary the signals
+ 
+
+00:02:51.360 --> 00:02:53.309 align:start position:0%
+if the target is stationary the signals
+will<00:02:51.480><c> be</c><00:02:51.599><c> nearly</c><00:02:51.959><c> identical</c><00:02:52.720><c> resulting</c><00:02:53.120><c> in</c><00:02:53.200><c> a</c>
+
+00:02:53.309 --> 00:02:53.319 align:start position:0%
+will be nearly identical resulting in a
+ 
+
+00:02:53.319 --> 00:02:55.110 align:start position:0%
+will be nearly identical resulting in a
+difference<00:02:53.640><c> close</c><00:02:53.879><c> to</c><00:02:54.080><c> zero</c><00:02:54.720><c> so</c><00:02:54.920><c> these</c>
+
+00:02:55.110 --> 00:02:55.120 align:start position:0%
+difference close to zero so these
+ 
+
+00:02:55.120 --> 00:02:57.190 align:start position:0%
+difference close to zero so these
+targets<00:02:55.440><c> will</c><00:02:55.560><c> be</c><00:02:55.760><c> largely</c><00:02:56.159><c> canceled</c><00:02:56.560><c> out</c><00:02:57.080><c> if</c>
+
+00:02:57.190 --> 00:02:57.200 align:start position:0%
+targets will be largely canceled out if
+ 
+
+00:02:57.200 --> 00:02:58.830 align:start position:0%
+targets will be largely canceled out if
+the<00:02:57.319><c> target</c><00:02:57.560><c> is</c><00:02:57.760><c> moving</c><00:02:58.159><c> the</c><00:02:58.280><c> signals</c><00:02:58.640><c> will</c>
+
+00:02:58.830 --> 00:02:58.840 align:start position:0%
+the target is moving the signals will
+ 
+
+00:02:58.840 --> 00:03:00.790 align:start position:0%
+the target is moving the signals will
+differ<00:02:59.200><c> due</c><00:02:59.360><c> to</c><00:02:59.480><c> their</c><00:02:59.840><c> Toler</c><00:03:00.159><c> shift</c><00:03:00.480><c> and</c><00:03:00.599><c> so</c>
+
+00:03:00.790 --> 00:03:00.800 align:start position:0%
+differ due to their Toler shift and so
+ 
+
+00:03:00.800 --> 00:03:02.910 align:start position:0%
+differ due to their Toler shift and so
+they<00:03:00.920><c> will</c><00:03:01.120><c> not</c><00:03:01.280><c> be</c><00:03:01.480><c> canceled</c><00:03:01.879><c> out</c><00:03:02.599><c> and</c><00:03:02.760><c> here's</c>
+
+00:03:02.910 --> 00:03:02.920 align:start position:0%
+they will not be canceled out and here's
+ 
+
+00:03:02.920 --> 00:03:04.350 align:start position:0%
+they will not be canceled out and here's
+what<00:03:03.080><c> that</c><00:03:03.200><c> looks</c><00:03:03.400><c> like</c><00:03:03.799><c> we're</c><00:03:04.120><c> just</c>
+
+00:03:04.350 --> 00:03:04.360 align:start position:0%
+what that looks like we're just
+ 
+
+00:03:04.360 --> 00:03:06.750 align:start position:0%
+what that looks like we're just
+subtracting<00:03:05.040><c> two</c><00:03:05.360><c> consecutive</c><00:03:05.840><c> chirps</c><00:03:06.400><c> so</c>
+
+00:03:06.750 --> 00:03:06.760 align:start position:0%
+subtracting two consecutive chirps so
+ 
+
+00:03:06.760 --> 00:03:08.350 align:start position:0%
+subtracting two consecutive chirps so
+subtracting<00:03:07.239><c> the</c><00:03:07.319><c> first</c><00:03:07.519><c> two</c><00:03:07.640><c> chirps</c><00:03:08.080><c> gives</c><00:03:08.280><c> a</c>
+
+00:03:08.350 --> 00:03:08.360 align:start position:0%
+subtracting the first two chirps gives a
+ 
+
+00:03:08.360 --> 00:03:11.149 align:start position:0%
+subtracting the first two chirps gives a
+new<00:03:08.519><c> chirp</c><00:03:08.799><c> that</c><00:03:08.920><c> I'm</c><00:03:09.040><c> calling</c><00:03:09.360><c> chirp</c><00:03:09.720><c> 2</c><00:03:10.159><c> p</c>
+
+00:03:11.149 --> 00:03:11.159 align:start position:0%
+new chirp that I'm calling chirp 2 p
+ 
+
+00:03:11.159 --> 00:03:13.190 align:start position:0%
+new chirp that I'm calling chirp 2 p
+then<00:03:11.400><c> we</c><00:03:11.599><c> slide</c><00:03:11.959><c> to</c><00:03:12.120><c> the</c><00:03:12.239><c> next</c><00:03:12.400><c> chirp</c><00:03:13.000><c> and</c>
+
+00:03:13.190 --> 00:03:13.200 align:start position:0%
+then we slide to the next chirp and
+ 
+
+00:03:13.200 --> 00:03:15.309 align:start position:0%
+then we slide to the next chirp and
+subtract<00:03:13.840><c> those</c><00:03:14.400><c> and</c><00:03:14.519><c> we</c><00:03:14.680><c> keep</c><00:03:14.879><c> doing</c><00:03:15.200><c> this</c>
+
+00:03:15.309 --> 00:03:15.319 align:start position:0%
+subtract those and we keep doing this
+ 
+
+00:03:15.319 --> 00:03:17.470 align:start position:0%
+subtract those and we keep doing this
+for<00:03:15.519><c> all</c><00:03:15.840><c> the</c><00:03:15.959><c> pulses</c><00:03:16.480><c> in</c><00:03:16.599><c> the</c><00:03:16.720><c> CPI</c><00:03:17.319><c> the</c>
+
+00:03:17.470 --> 00:03:17.480 align:start position:0%
+for all the pulses in the CPI the
+ 
+
+00:03:17.480 --> 00:03:19.670 align:start position:0%
+for all the pulses in the CPI the
+coherent<00:03:17.920><c> processing</c><00:03:18.480><c> interval</c><00:03:19.480><c> so</c>
+
+00:03:19.670 --> 00:03:19.680 align:start position:0%
+coherent processing interval so
+ 
+
+00:03:19.680 --> 00:03:21.190 align:start position:0%
+coherent processing interval so
+hopefully<00:03:20.040><c> calling</c><00:03:20.400><c> this</c><00:03:20.599><c> a</c><00:03:20.720><c> two</c><00:03:20.959><c> pulse</c>
+
+00:03:21.190 --> 00:03:21.200 align:start position:0%
+hopefully calling this a two pulse
+ 
+
+00:03:21.200 --> 00:03:23.589 align:start position:0%
+hopefully calling this a two pulse
+cancellor<00:03:21.840><c> kind</c><00:03:21.920><c> of</c><00:03:22.040><c> makes</c><00:03:22.280><c> sense</c><00:03:22.560><c> now</c><00:03:23.400><c> and</c><00:03:23.519><c> we</c>
+
+00:03:23.589 --> 00:03:23.599 align:start position:0%
+cancellor kind of makes sense now and we
+ 
+
+00:03:23.599 --> 00:03:25.589 align:start position:0%
+cancellor kind of makes sense now and we
+don't<00:03:23.799><c> have</c><00:03:23.920><c> to</c><00:03:24.040><c> stop</c><00:03:24.280><c> at</c><00:03:24.400><c> two</c><00:03:24.680><c> pulses</c><00:03:25.319><c> we</c><00:03:25.440><c> can</c>
+
+00:03:25.589 --> 00:03:25.599 align:start position:0%
+don't have to stop at two pulses we can
+ 
+
+00:03:25.599 --> 00:03:27.470 align:start position:0%
+don't have to stop at two pulses we can
+do<00:03:25.840><c> another</c><00:03:26.159><c> round</c><00:03:26.360><c> of</c><00:03:26.519><c> pulse</c><00:03:26.799><c> cancellation</c>
+
+00:03:27.470 --> 00:03:27.480 align:start position:0%
+do another round of pulse cancellation
+ 
+
+00:03:27.480 --> 00:03:29.509 align:start position:0%
+do another round of pulse cancellation
+and<00:03:27.599><c> get</c><00:03:27.720><c> to</c><00:03:27.840><c> a</c><00:03:27.959><c> three</c><00:03:28.239><c> pulse</c><00:03:28.480><c> cancel</c><00:03:29.280><c> and</c><00:03:29.439><c> this</c>
+
+00:03:29.509 --> 00:03:29.519 align:start position:0%
+and get to a three pulse cancel and this
+ 
+
+00:03:29.519 --> 00:03:31.550 align:start position:0%
+and get to a three pulse cancel and this
+is<00:03:29.640><c> what</c><00:03:29.920><c> that</c><00:03:30.040><c> looks</c>
+
+00:03:31.550 --> 00:03:31.560 align:start position:0%
+is what that looks
+ 
+
+00:03:31.560 --> 00:03:33.750 align:start position:0%
+is what that looks
+like<00:03:32.560><c> there's</c><00:03:32.720><c> a</c><00:03:32.799><c> lot</c><00:03:32.959><c> more</c><00:03:33.159><c> detail</c><00:03:33.599><c> that</c>
+
+00:03:33.750 --> 00:03:33.760 align:start position:0%
+like there's a lot more detail that
+ 
+
+00:03:33.760 --> 00:03:36.030 align:start position:0%
+like there's a lot more detail that
+could<00:03:33.879><c> be</c><00:03:34.040><c> gone</c><00:03:34.239><c> into</c><00:03:34.599><c> here</c><00:03:35.239><c> but</c><00:03:35.400><c> instead</c><00:03:35.920><c> I'm</c>
+
+00:03:36.030 --> 00:03:36.040 align:start position:0%
+could be gone into here but instead I'm
+ 
+
+00:03:36.040 --> 00:03:37.750 align:start position:0%
+could be gone into here but instead I'm
+just<00:03:36.200><c> going</c><00:03:36.319><c> to</c><00:03:36.519><c> direct</c><00:03:36.799><c> you</c><00:03:36.920><c> to</c><00:03:37.120><c> this</c><00:03:37.280><c> Lincoln</c>
+
+00:03:37.750 --> 00:03:37.760 align:start position:0%
+just going to direct you to this Lincoln
+ 
+
+00:03:37.760 --> 00:03:39.589 align:start position:0%
+just going to direct you to this Lincoln
+Laboratories<00:03:38.319><c> online</c><00:03:38.640><c> radar</c><00:03:39.040><c> class</c><00:03:39.439><c> I've</c>
+
+00:03:39.589 --> 00:03:39.599 align:start position:0%
+Laboratories online radar class I've
+ 
+
+00:03:39.599 --> 00:03:41.070 align:start position:0%
+Laboratories online radar class I've
+referenced<00:03:40.000><c> this</c><00:03:40.120><c> online</c><00:03:40.400><c> radar</c><00:03:40.760><c> course</c>
+
+00:03:41.070 --> 00:03:41.080 align:start position:0%
+referenced this online radar course
+ 
+
+00:03:41.080 --> 00:03:42.830 align:start position:0%
+referenced this online radar course
+before<00:03:41.760><c> but</c><00:03:41.879><c> let</c><00:03:41.959><c> me</c><00:03:42.080><c> draw</c><00:03:42.280><c> attention</c><00:03:42.560><c> to</c><00:03:42.680><c> it</c>
+
+00:03:42.830 --> 00:03:42.840 align:start position:0%
+before but let me draw attention to it
+ 
+
+00:03:42.840 --> 00:03:44.509 align:start position:0%
+before but let me draw attention to it
+again<00:03:43.319><c> it's</c><00:03:43.439><c> a</c><00:03:43.519><c> free</c><00:03:43.720><c> online</c><00:03:44.080><c> course</c><00:03:44.360><c> with</c>
+
+00:03:44.509 --> 00:03:44.519 align:start position:0%
+again it's a free online course with
+ 
+
+00:03:44.519 --> 00:03:46.350 align:start position:0%
+again it's a free online course with
+both<00:03:44.720><c> videos</c><00:03:45.040><c> and</c><00:03:45.239><c> presentations</c><00:03:45.879><c> from</c><00:03:46.120><c> Dr</c>
+
+00:03:46.350 --> 00:03:46.360 align:start position:0%
+both videos and presentations from Dr
+ 
+
+00:03:46.360 --> 00:03:48.869 align:start position:0%
+both videos and presentations from Dr
+Robert<00:03:46.640><c> odonnell</c><00:03:47.200><c> at</c><00:03:47.319><c> MIT</c><00:03:47.680><c> Lincoln</c><00:03:48.000><c> Labs</c><00:03:48.640><c> Dr</c>
+
+00:03:48.869 --> 00:03:48.879 align:start position:0%
+Robert odonnell at MIT Lincoln Labs Dr
+ 
+
+00:03:48.879 --> 00:03:51.710 align:start position:0%
+Robert odonnell at MIT Lincoln Labs Dr
+odonnell<00:03:49.319><c> passed</c><00:03:49.599><c> away</c><00:03:50.239><c> in</c><00:03:50.400><c> 2015</c><00:03:51.319><c> but</c><00:03:51.480><c> a</c><00:03:51.560><c> few</c>
+
+00:03:51.710 --> 00:03:51.720 align:start position:0%
+odonnell passed away in 2015 but a few
+ 
+
+00:03:51.720 --> 00:03:53.390 align:start position:0%
+odonnell passed away in 2015 but a few
+years<00:03:51.959><c> prior</c><00:03:52.239><c> to</c><00:03:52.400><c> that</c><00:03:52.560><c> he</c><00:03:52.720><c> made</c><00:03:52.959><c> this</c><00:03:53.159><c> series</c>
+
+00:03:53.390 --> 00:03:53.400 align:start position:0%
+years prior to that he made this series
+ 
+
+00:03:53.400 --> 00:03:55.670 align:start position:0%
+years prior to that he made this series
+of<00:03:53.560><c> videos</c><00:03:53.959><c> to</c><00:03:54.120><c> help</c><00:03:54.319><c> others</c><00:03:54.519><c> in</c><00:03:54.680><c> this</c><00:03:54.840><c> field</c>
+
+00:03:55.670 --> 00:03:55.680 align:start position:0%
+of videos to help others in this field
+ 
+
+00:03:55.680 --> 00:03:57.990 align:start position:0%
+of videos to help others in this field
+and<00:03:55.840><c> they</c><00:03:56.000><c> are</c><00:03:56.200><c> still</c><00:03:56.560><c> fantastic</c><00:03:57.079><c> today</c><00:03:57.879><c> and</c>
+
+00:03:57.990 --> 00:03:58.000 align:start position:0%
+and they are still fantastic today and
+ 
+
+00:03:58.000 --> 00:04:00.509 align:start position:0%
+and they are still fantastic today and
+in<00:03:58.159><c> particular</c><00:03:58.720><c> check</c><00:03:58.920><c> out</c><00:03:59.120><c> lecture</c><00:04:00.040><c> entitled</c>
+
+00:04:00.509 --> 00:04:00.519 align:start position:0%
+in particular check out lecture entitled
+ 
+
+00:04:00.519 --> 00:04:02.789 align:start position:0%
+in particular check out lecture entitled
+signal<00:04:00.920><c> processing</c><00:04:01.400><c> MTI</c><00:04:01.959><c> and</c><00:04:02.120><c> PSE</c><00:04:02.400><c> stoppler</c>
+
+00:04:02.789 --> 00:04:02.799 align:start position:0%
+signal processing MTI and PSE stoppler
+ 
+
+00:04:02.799 --> 00:04:04.789 align:start position:0%
+signal processing MTI and PSE stoppler
+techniques<00:04:03.640><c> he</c><00:04:03.760><c> did</c><00:04:03.879><c> a</c><00:04:04.040><c> great</c><00:04:04.280><c> job</c><00:04:04.480><c> covering</c>
+
+00:04:04.789 --> 00:04:04.799 align:start position:0%
+techniques he did a great job covering
+ 
+
+00:04:04.799 --> 00:04:06.309 align:start position:0%
+techniques he did a great job covering
+all<00:04:04.920><c> the</c><00:04:05.079><c> basics</c><00:04:05.599><c> and</c><00:04:05.720><c> there's</c><00:04:05.959><c> really</c><00:04:06.159><c> no</c>
+
+00:04:06.309 --> 00:04:06.319 align:start position:0%
+all the basics and there's really no
+ 
+
+00:04:06.319 --> 00:04:08.229 align:start position:0%
+all the basics and there's really no
+sense<00:04:06.599><c> in</c><00:04:06.720><c> me</c><00:04:06.879><c> trying</c><00:04:07.079><c> to</c><00:04:07.239><c> redo</c><00:04:07.680><c> what</c><00:04:07.879><c> he</c><00:04:08.040><c> did</c>
+
+00:04:08.229 --> 00:04:08.239 align:start position:0%
+sense in me trying to redo what he did
+ 
+
+00:04:08.239 --> 00:04:10.509 align:start position:0%
+sense in me trying to redo what he did
+so<00:04:08.480><c> perfectly</c><00:04:09.480><c> so</c><00:04:09.640><c> check</c><00:04:09.799><c> out</c><00:04:09.959><c> those</c><00:04:10.079><c> lectures</c>
+
+00:04:10.509 --> 00:04:10.519 align:start position:0%
+so perfectly so check out those lectures
+ 
+
+00:04:10.519 --> 00:04:12.030 align:start position:0%
+so perfectly so check out those lectures
+if<00:04:10.599><c> you</c><00:04:10.680><c> want</c><00:04:10.840><c> to</c><00:04:11.159><c> understand</c><00:04:11.280><c> more</c><00:04:11.439><c> about</c><00:04:11.599><c> MTI</c>
+
+00:04:12.030 --> 00:04:12.040 align:start position:0%
+if you want to understand more about MTI
+ 
+
+00:04:12.040 --> 00:04:14.030 align:start position:0%
+if you want to understand more about MTI
+processing<00:04:12.560><c> and</c><00:04:12.720><c> also</c><00:04:13.000><c> cover</c><00:04:13.599><c> some</c><00:04:13.760><c> of</c><00:04:13.879><c> the</c>
+
+00:04:14.030 --> 00:04:14.040 align:start position:0%
+processing and also cover some of the
+ 
+
+00:04:14.040 --> 00:04:16.349 align:start position:0%
+processing and also cover some of the
+caveats<00:04:14.599><c> to</c><00:04:14.720><c> it</c><00:04:14.920><c> like</c><00:04:15.079><c> blind</c>
+
+00:04:16.349 --> 00:04:16.359 align:start position:0%
+caveats to it like blind
+ 
+
+00:04:16.359 --> 00:04:19.469 align:start position:0%
+caveats to it like blind
+speeds<00:04:17.359><c> okay</c><00:04:17.600><c> so</c><00:04:18.000><c> now</c><00:04:18.359><c> how</c><00:04:18.519><c> do</c><00:04:18.680><c> we</c><00:04:18.919><c> implement</c>
+
+00:04:19.469 --> 00:04:19.479 align:start position:0%
+speeds okay so now how do we implement
+ 
+
+00:04:19.479 --> 00:04:21.710 align:start position:0%
+speeds okay so now how do we implement
+this<00:04:19.720><c> in</c><00:04:19.880><c> our</c><00:04:20.160><c> python</c><00:04:20.519><c> code</c><00:04:21.239><c> again</c><00:04:21.479><c> you</c><00:04:21.560><c> can</c>
+
+00:04:21.710 --> 00:04:21.720 align:start position:0%
+this in our python code again you can
+ 
+
+00:04:21.720 --> 00:04:24.150 align:start position:0%
+this in our python code again you can
+find<00:04:21.959><c> this</c><00:04:22.120><c> example</c><00:04:22.479><c> code</c><00:04:22.759><c> on</c><00:04:22.919><c> my</c><00:04:23.080><c> GitHub</c><00:04:23.479><c> page</c>
+
+00:04:24.150 --> 00:04:24.160 align:start position:0%
+find this example code on my GitHub page
+ 
+
+00:04:24.160 --> 00:04:25.710 align:start position:0%
+find this example code on my GitHub page
+um<00:04:24.400><c> and</c><00:04:24.560><c> there's</c><00:04:24.759><c> really</c><00:04:24.919><c> not</c><00:04:25.080><c> much</c><00:04:25.240><c> to</c><00:04:25.440><c> say</c>
+
+00:04:25.710 --> 00:04:25.720 align:start position:0%
+um and there's really not much to say
+ 
+
+00:04:25.720 --> 00:04:27.670 align:start position:0%
+um and there's really not much to say
+here<00:04:25.960><c> we're</c><00:04:26.120><c> just</c><00:04:26.320><c> subtracting</c><00:04:26.919><c> two</c><00:04:27.120><c> chirps</c>
+
+00:04:27.670 --> 00:04:27.680 align:start position:0%
+here we're just subtracting two chirps
+ 
+
+00:04:27.680 --> 00:04:29.350 align:start position:0%
+here we're just subtracting two chirps
+and<00:04:27.840><c> creating</c><00:04:28.199><c> a</c><00:04:28.400><c> new</c><00:04:28.639><c> array</c><00:04:29.000><c> from</c><00:04:29.199><c> those</c>
+
+00:04:29.350 --> 00:04:29.360 align:start position:0%
+and creating a new array from those
+ 
+
+00:04:29.360 --> 00:04:32.070 align:start position:0%
+and creating a new array from those
+subtra<00:04:29.720><c> Ed</c><00:04:30.160><c> chirps</c><00:04:31.160><c> the</c><00:04:31.280><c> only</c><00:04:31.479><c> thing</c><00:04:31.639><c> I'll</c><00:04:31.880><c> add</c>
+
+00:04:32.070 --> 00:04:32.080 align:start position:0%
+subtra Ed chirps the only thing I'll add
+ 
+
+00:04:32.080 --> 00:04:33.629 align:start position:0%
+subtra Ed chirps the only thing I'll add
+is<00:04:32.240><c> that</c><00:04:32.400><c> I</c><00:04:32.520><c> found</c><00:04:32.759><c> that</c><00:04:32.919><c> this</c><00:04:33.080><c> subtraction</c>
+
+00:04:33.629 --> 00:04:33.639 align:start position:0%
+is that I found that this subtraction
+ 
+
+00:04:33.639 --> 00:04:35.870 align:start position:0%
+is that I found that this subtraction
+worked<00:04:34.000><c> better</c><00:04:34.320><c> if</c><00:04:34.440><c> I</c><00:04:34.600><c> first</c><00:04:34.919><c> these</c><00:04:35.440><c> aligned</c>
+
+00:04:35.870 --> 00:04:35.880 align:start position:0%
+worked better if I first these aligned
+ 
+
+00:04:35.880 --> 00:04:38.270 align:start position:0%
+worked better if I first these aligned
+the<00:04:36.000><c> two</c><00:04:36.199><c> chirps</c><00:04:37.120><c> so</c><00:04:37.360><c> I</c><00:04:37.440><c> do</c><00:04:37.759><c> a</c><00:04:37.919><c> quick</c>
+
+00:04:38.270 --> 00:04:38.280 align:start position:0%
+the two chirps so I do a quick
+ 
+
+00:04:38.280 --> 00:04:40.590 align:start position:0%
+the two chirps so I do a quick
+correlation<00:04:38.919><c> to</c><00:04:39.039><c> get</c><00:04:39.160><c> the</c><00:04:39.280><c> phase</c><00:04:39.680><c> offset</c><00:04:40.520><c> and</c>
+
+00:04:40.590 --> 00:04:40.600 align:start position:0%
+correlation to get the phase offset and
+ 
+
+00:04:40.600 --> 00:04:42.469 align:start position:0%
+correlation to get the phase offset and
+then<00:04:40.720><c> I</c><00:04:40.800><c> shift</c><00:04:41.199><c> one</c><00:04:41.320><c> of</c><00:04:41.400><c> the</c><00:04:41.520><c> chirs</c><00:04:41.960><c> by</c><00:04:42.160><c> that</c>
+
+00:04:42.469 --> 00:04:42.479 align:start position:0%
+then I shift one of the chirs by that
+ 
+
+00:04:42.479 --> 00:04:44.670 align:start position:0%
+then I shift one of the chirs by that
+offset<00:04:43.479><c> I</c><00:04:43.600><c> hadn't</c><00:04:43.800><c> seen</c><00:04:43.960><c> that</c><00:04:44.080><c> done</c><00:04:44.280><c> anywhere</c>
+
+00:04:44.670 --> 00:04:44.680 align:start position:0%
+offset I hadn't seen that done anywhere
+ 
+
+00:04:44.680 --> 00:04:47.150 align:start position:0%
+offset I hadn't seen that done anywhere
+so<00:04:45.000><c> I</c><00:04:45.080><c> don't</c><00:04:45.320><c> totally</c><00:04:45.680><c> know</c><00:04:45.880><c> if</c><00:04:46.000><c> this</c><00:04:46.120><c> is</c><00:04:46.520><c> the</c>
+
+00:04:47.150 --> 00:04:47.160 align:start position:0%
+so I don't totally know if this is the
+ 
+
+00:04:47.160 --> 00:04:49.070 align:start position:0%
+so I don't totally know if this is the
+absolute<00:04:47.600><c> right</c><00:04:47.800><c> thing</c><00:04:47.960><c> to</c><00:04:48.120><c> do</c><00:04:48.600><c> but</c><00:04:48.759><c> it</c><00:04:48.880><c> made</c>
+
+00:04:49.070 --> 00:04:49.080 align:start position:0%
+absolute right thing to do but it made
+ 
+
+00:04:49.080 --> 00:04:50.909 align:start position:0%
+absolute right thing to do but it made
+sense<00:04:49.280><c> to</c><00:04:49.440><c> me</c><00:04:49.840><c> and</c><00:04:50.000><c> it</c><00:04:50.120><c> did</c><00:04:50.320><c> seem</c><00:04:50.479><c> to</c><00:04:50.639><c> improve</c>
+
+00:04:50.909 --> 00:04:50.919 align:start position:0%
+sense to me and it did seem to improve
+ 
+
+00:04:50.919 --> 00:04:53.070 align:start position:0%
+sense to me and it did seem to improve
+my<00:04:51.240><c> results</c><00:04:52.240><c> and</c><00:04:52.479><c> and</c><00:04:52.600><c> here's</c><00:04:52.800><c> what</c><00:04:52.919><c> those</c>
+
+00:04:53.070 --> 00:04:53.080 align:start position:0%
+my results and and here's what those
+ 
+
+00:04:53.080 --> 00:04:55.469 align:start position:0%
+my results and and here's what those
+results<00:04:53.360><c> look</c>
+
+00:04:55.469 --> 00:04:55.479 align:start position:0%
+results look
+ 
+
+00:04:55.479 --> 00:04:58.870 align:start position:0%
+results look
+like<00:04:56.479><c> so</c><00:04:56.759><c> again</c><00:04:57.039><c> the</c><00:04:57.320><c> top</c><00:04:57.639><c> plot</c><00:04:58.080><c> is</c><00:04:58.440><c> with</c><00:04:58.600><c> no</c>
+
+00:04:58.870 --> 00:04:58.880 align:start position:0%
+like so again the top plot is with no
+ 
+
+00:04:58.880 --> 00:05:01.710 align:start position:0%
+like so again the top plot is with no
+MTI<00:04:59.320><c> filter</c><00:04:59.960><c> on</c><00:05:00.039><c> it</c><00:05:00.240><c> at</c><00:05:00.360><c> all</c><00:05:01.120><c> and</c><00:05:01.240><c> then</c><00:05:01.360><c> the</c><00:05:01.440><c> two</c>
+
+00:05:01.710 --> 00:05:01.720 align:start position:0%
+MTI filter on it at all and then the two
+ 
+
+00:05:01.720 --> 00:05:03.790 align:start position:0%
+MTI filter on it at all and then the two
+pulse<00:05:02.039><c> cancel</c><00:05:02.600><c> is</c><00:05:02.720><c> in</c><00:05:02.880><c> the</c><00:05:03.000><c> middle</c><00:05:03.600><c> and</c><00:05:03.720><c> you</c>
+
+00:05:03.790 --> 00:05:03.800 align:start position:0%
+pulse cancel is in the middle and you
+ 
+
+00:05:03.800 --> 00:05:05.310 align:start position:0%
+pulse cancel is in the middle and you
+can<00:05:03.919><c> see</c><00:05:04.080><c> that</c><00:05:04.240><c> the</c><00:05:04.400><c> transmit</c><00:05:04.840><c> leakage</c><00:05:05.160><c> and</c>
+
+00:05:05.310 --> 00:05:05.320 align:start position:0%
+can see that the transmit leakage and
+ 
+
+00:05:05.320 --> 00:05:06.830 align:start position:0%
+can see that the transmit leakage and
+ground<00:05:05.520><c> clutter</c><00:05:05.880><c> are</c><00:05:06.120><c> significantly</c>
+
+00:05:06.830 --> 00:05:06.840 align:start position:0%
+ground clutter are significantly
+ 
+
+00:05:06.840 --> 00:05:09.230 align:start position:0%
+ground clutter are significantly
+attenuated<00:05:07.840><c> but</c><00:05:07.960><c> the</c><00:05:08.080><c> Drone</c><00:05:08.440><c> retains</c><00:05:09.039><c> its</c>
+
+00:05:09.230 --> 00:05:09.240 align:start position:0%
+attenuated but the Drone retains its
+ 
+
+00:05:09.240 --> 00:05:11.390 align:start position:0%
+attenuated but the Drone retains its
+full<00:05:09.520><c> signal</c><00:05:09.960><c> amplitude</c><00:05:10.960><c> and</c><00:05:11.039><c> then</c><00:05:11.160><c> on</c><00:05:11.280><c> the</c>
+
+00:05:11.390 --> 00:05:11.400 align:start position:0%
+full signal amplitude and then on the
+ 
+
+00:05:11.400 --> 00:05:13.150 align:start position:0%
+full signal amplitude and then on the
+bottom<00:05:11.759><c> I've</c><00:05:11.880><c> added</c><00:05:12.320><c> what</c><00:05:12.440><c> the</c><00:05:12.560><c> three</c><00:05:12.880><c> pulse</c>
+
+00:05:13.150 --> 00:05:13.160 align:start position:0%
+bottom I've added what the three pulse
+ 
+
+00:05:13.160 --> 00:05:15.230 align:start position:0%
+bottom I've added what the three pulse
+cancellor<00:05:13.639><c> looks</c><00:05:13.919><c> like</c><00:05:14.520><c> and</c><00:05:14.680><c> here</c><00:05:14.840><c> the</c><00:05:15.000><c> ground</c>
+
+00:05:15.230 --> 00:05:15.240 align:start position:0%
+cancellor looks like and here the ground
+ 
+
+00:05:15.240 --> 00:05:17.550 align:start position:0%
+cancellor looks like and here the ground
+clutter<00:05:15.720><c> is</c><00:05:15.919><c> completely</c><00:05:16.320><c> eliminated</c><00:05:17.320><c> however</c>
+
+00:05:17.550 --> 00:05:17.560 align:start position:0%
+clutter is completely eliminated however
+ 
+
+00:05:17.560 --> 00:05:19.110 align:start position:0%
+clutter is completely eliminated however
+of<00:05:17.639><c> course</c><00:05:17.800><c> a</c><00:05:17.919><c> downside</c><00:05:18.280><c> to</c><00:05:18.360><c> MTI</c><00:05:18.800><c> is</c><00:05:18.919><c> that</c><00:05:19.039><c> when</c>
+
+00:05:19.110 --> 00:05:19.120 align:start position:0%
+of course a downside to MTI is that when
+ 
+
+00:05:19.120 --> 00:05:20.830 align:start position:0%
+of course a downside to MTI is that when
+the<00:05:19.240><c> Drone</c><00:05:19.440><c> is</c><00:05:19.600><c> stationary</c><00:05:20.360><c> then</c><00:05:20.560><c> you</c><00:05:20.639><c> won't</c>
+
+00:05:20.830 --> 00:05:20.840 align:start position:0%
+the Drone is stationary then you won't
+ 
+
+00:05:20.840 --> 00:05:22.469 align:start position:0%
+the Drone is stationary then you won't
+be<00:05:20.919><c> able</c><00:05:21.080><c> to</c><00:05:21.160><c> see</c><00:05:21.319><c> it</c><00:05:21.800><c> but</c><00:05:21.919><c> you</c><00:05:22.000><c> will</c><00:05:22.160><c> see</c><00:05:22.360><c> the</c>
+
+00:05:22.469 --> 00:05:22.479 align:start position:0%
+be able to see it but you will see the
+ 
+
+00:05:22.479 --> 00:05:23.790 align:start position:0%
+be able to see it but you will see the
+micro<00:05:22.840><c> Doppler</c><00:05:23.120><c> signature</c><00:05:23.479><c> from</c><00:05:23.680><c> the</c>
+
+00:05:23.790 --> 00:05:23.800 align:start position:0%
+micro Doppler signature from the
+ 
+
+00:05:23.800 --> 00:05:25.189 align:start position:0%
+micro Doppler signature from the
+propeller<00:05:24.120><c> blades</c><00:05:24.560><c> so</c><00:05:24.680><c> in</c><00:05:24.800><c> the</c><00:05:24.880><c> case</c><00:05:25.000><c> of</c><00:05:25.120><c> a</c>
+
+00:05:25.189 --> 00:05:25.199 align:start position:0%
+propeller blades so in the case of a
+ 
+
+00:05:25.199 --> 00:05:26.830 align:start position:0%
+propeller blades so in the case of a
+quadcopter<00:05:25.800><c> you</c><00:05:25.919><c> might</c><00:05:26.039><c> be</c><00:05:26.160><c> able</c><00:05:26.280><c> to</c><00:05:26.440><c> just</c><00:05:26.560><c> use</c>
+
+00:05:26.830 --> 00:05:26.840 align:start position:0%
+quadcopter you might be able to just use
+ 
+
+00:05:26.840 --> 00:05:28.270 align:start position:0%
+quadcopter you might be able to just use
+that<00:05:27.360><c> although</c><00:05:27.639><c> keep</c><00:05:27.800><c> in</c><00:05:27.919><c> mind</c><00:05:28.080><c> that</c><00:05:28.199><c> the</c>
+
+00:05:28.270 --> 00:05:28.280 align:start position:0%
+that although keep in mind that the
+ 
+
+00:05:28.280 --> 00:05:29.909 align:start position:0%
+that although keep in mind that the
+propeller<00:05:28.600><c> blades</c><00:05:28.919><c> are</c><00:05:29.080><c> a</c><00:05:29.199><c> much</c><00:05:29.319><c> smaller</c>
+
+00:05:29.909 --> 00:05:29.919 align:start position:0%
+propeller blades are a much smaller
+ 
+
+00:05:29.919 --> 00:05:32.510 align:start position:0%
+propeller blades are a much smaller
+reflection<00:05:30.440><c> than</c><00:05:30.560><c> the</c><00:05:30.680><c> Drone</c><00:05:31.199><c> body</c><00:05:32.199><c> so</c><00:05:32.360><c> now</c>
+
+00:05:32.510 --> 00:05:32.520 align:start position:0%
+reflection than the Drone body so now
+ 
+
+00:05:32.520 --> 00:05:34.510 align:start position:0%
+reflection than the Drone body so now
+let's<00:05:32.680><c> use</c><00:05:32.840><c> this</c><00:05:33.000><c> MTI</c><00:05:33.440><c> processing</c><00:05:34.080><c> as</c><00:05:34.199><c> we</c><00:05:34.360><c> try</c>
+
+00:05:34.510 --> 00:05:34.520 align:start position:0%
+let's use this MTI processing as we try
+ 
+
+00:05:34.520 --> 00:05:36.670 align:start position:0%
+let's use this MTI processing as we try
+to<00:05:34.720><c> get</c><00:05:34.960><c> further</c><00:05:35.360><c> range</c><00:05:35.800><c> from</c><00:05:36.039><c> this</c><00:05:36.240><c> phaser</c>
+
+00:05:36.670 --> 00:05:36.680 align:start position:0%
+to get further range from this phaser
+ 
+
+00:05:36.680 --> 00:05:39.029 align:start position:0%
+to get further range from this phaser
+radar<00:05:37.120><c> setup</c><00:05:38.120><c> when</c><00:05:38.280><c> I</c><00:05:38.360><c> started</c><00:05:38.600><c> this</c><00:05:38.759><c> project</c>
+
+00:05:39.029 --> 00:05:39.039 align:start position:0%
+radar setup when I started this project
+ 
+
+00:05:39.039 --> 00:05:40.629 align:start position:0%
+radar setup when I started this project
+I<00:05:39.120><c> was</c><00:05:39.240><c> hoping</c><00:05:39.440><c> to</c><00:05:39.520><c> be</c><00:05:39.639><c> able</c><00:05:39.800><c> to</c><00:05:39.880><c> see</c><00:05:40.160><c> this</c><00:05:40.360><c> tiny</c>
+
+00:05:40.629 --> 00:05:40.639 align:start position:0%
+I was hoping to be able to see this tiny
+ 
+
+00:05:40.639 --> 00:05:43.390 align:start position:0%
+I was hoping to be able to see this tiny
+drone<00:05:41.520><c> at</c><00:05:41.639><c> least</c><00:05:41.960><c> 100</c><00:05:42.160><c> meters</c><00:05:42.479><c> away</c><00:05:43.000><c> now</c><00:05:43.199><c> a</c>
+
+00:05:43.390 --> 00:05:43.400 align:start position:0%
+drone at least 100 meters away now a
+ 
+
+00:05:43.400 --> 00:05:45.430 align:start position:0%
+drone at least 100 meters away now a
+professional<00:05:43.960><c> higher</c><00:05:44.360><c> power</c><00:05:44.639><c> radar</c><00:05:45.160><c> might</c><00:05:45.319><c> be</c>
+
+00:05:45.430 --> 00:05:45.440 align:start position:0%
+professional higher power radar might be
+ 
+
+00:05:45.440 --> 00:05:47.670 align:start position:0%
+professional higher power radar might be
+able<00:05:45.680><c> to</c><00:05:45.840><c> see</c><00:05:46.280><c> something</c><00:05:46.639><c> like</c><00:05:46.840><c> this</c><00:05:47.240><c> a</c><00:05:47.360><c> couple</c>
+
+00:05:47.670 --> 00:05:47.680 align:start position:0%
+able to see something like this a couple
+ 
+
+00:05:47.680 --> 00:05:49.830 align:start position:0%
+able to see something like this a couple
+kilometers<00:05:48.199><c> away</c><00:05:48.720><c> but</c><00:05:48.840><c> for</c><00:05:49.000><c> my</c><00:05:49.160><c> simple</c><00:05:49.440><c> setup</c>
+
+00:05:49.830 --> 00:05:49.840 align:start position:0%
+kilometers away but for my simple setup
+ 
+
+00:05:49.840 --> 00:05:53.469 align:start position:0%
+kilometers away but for my simple setup
+I<00:05:49.919><c> wanted</c><00:05:50.240><c> to</c><00:05:50.560><c> be</c><00:05:50.680><c> able</c><00:05:50.880><c> to</c><00:05:51.000><c> do</c><00:05:51.160><c> at</c><00:05:51.280><c> least</c><00:05:51.759><c> 100</c><00:05:52.479><c> m</c>
+
+00:05:53.469 --> 00:05:53.479 align:start position:0%
+I wanted to be able to do at least 100 m
+ 
+
+00:05:53.479 --> 00:05:55.390 align:start position:0%
+I wanted to be able to do at least 100 m
+so<00:05:53.680><c> to</c><00:05:53.840><c> test</c><00:05:54.039><c> this</c><00:05:54.160><c> out</c><00:05:54.360><c> I</c><00:05:54.479><c> took</c><00:05:54.600><c> my</c><00:05:54.759><c> setup</c><00:05:55.080><c> to</c><00:05:55.240><c> a</c>
+
+00:05:55.390 --> 00:05:55.400 align:start position:0%
+so to test this out I took my setup to a
+ 
+
+00:05:55.400 --> 00:05:58.870 align:start position:0%
+so to test this out I took my setup to a
+park<00:05:55.720><c> that</c><00:05:55.880><c> had</c><00:05:56.080><c> about</c><00:05:56.440><c> 110</c><00:05:57.160><c> M</c><00:05:57.560><c> of</c><00:05:57.759><c> open</c><00:05:58.080><c> space</c>
+
+00:05:58.870 --> 00:05:58.880 align:start position:0%
+park that had about 110 M of open space
+ 
+
+00:05:58.880 --> 00:06:00.909 align:start position:0%
+park that had about 110 M of open space
+and<00:05:59.000><c> you</c><00:05:59.080><c> can</c><00:05:59.199><c> see</c><00:05:59.360><c> that</c><00:05:59.639><c> setup</c><00:06:00.000><c> here</c><00:06:00.680><c> but</c><00:06:00.800><c> I</c>
+
+00:06:00.909 --> 00:06:00.919 align:start position:0%
+and you can see that setup here but I
+ 
+
+00:06:00.919 --> 00:06:02.230 align:start position:0%
+and you can see that setup here but I
+also<00:06:01.080><c> wanted</c><00:06:01.280><c> to</c><00:06:01.360><c> change</c><00:06:01.560><c> out</c><00:06:01.720><c> the</c><00:06:01.800><c> transmit</c>
+
+00:06:02.230 --> 00:06:02.240 align:start position:0%
+also wanted to change out the transmit
+ 
+
+00:06:02.240 --> 00:06:03.990 align:start position:0%
+also wanted to change out the transmit
+antenna<00:06:02.759><c> the</c><00:06:02.840><c> antenna</c><00:06:03.199><c> that</c><00:06:03.319><c> I</c><00:06:03.400><c> used</c><00:06:03.759><c> last</c>
+
+00:06:03.990 --> 00:06:04.000 align:start position:0%
+antenna the antenna that I used last
+ 
+
+00:06:04.000 --> 00:06:07.950 align:start position:0%
+antenna the antenna that I used last
+time<00:06:04.360><c> was</c><00:06:04.520><c> a</c><00:06:04.759><c> pastor</c><00:06:05.160><c> neck</c><00:06:05.680><c> PE</c><00:06:06.599><c> 9856</c><00:06:07.599><c> expand</c>
+
+00:06:07.950 --> 00:06:07.960 align:start position:0%
+time was a pastor neck PE 9856 expand
+ 
+
+00:06:07.960 --> 00:06:10.110 align:start position:0%
+time was a pastor neck PE 9856 expand
+horn<00:06:08.199><c> antenna</c><00:06:08.840><c> it's</c><00:06:08.960><c> a</c><00:06:09.120><c> fantastic</c><00:06:09.599><c> antenna</c>
+
+00:06:10.110 --> 00:06:10.120 align:start position:0%
+horn antenna it's a fantastic antenna
+ 
+
+00:06:10.120 --> 00:06:11.950 align:start position:0%
+horn antenna it's a fantastic antenna
+and<00:06:10.240><c> you</c><00:06:10.319><c> can</c><00:06:10.400><c> read</c><00:06:10.560><c> the</c><00:06:10.639><c> specs</c><00:06:10.919><c> online</c><00:06:11.639><c> but</c><00:06:11.800><c> it</c>
+
+00:06:11.950 --> 00:06:11.960 align:start position:0%
+and you can read the specs online but it
+ 
+
+00:06:11.960 --> 00:06:14.589 align:start position:0%
+and you can read the specs online but it
+costs<00:06:12.319><c> around</c><00:06:12.919><c> $1,000</c><00:06:13.919><c> and</c><00:06:14.039><c> I</c><00:06:14.160><c> was</c><00:06:14.280><c> hoping</c><00:06:14.479><c> to</c>
+
+00:06:14.589 --> 00:06:14.599 align:start position:0%
+costs around $1,000 and I was hoping to
+ 
+
+00:06:14.599 --> 00:06:15.870 align:start position:0%
+costs around $1,000 and I was hoping to
+find<00:06:14.840><c> something</c><00:06:15.080><c> that</c><00:06:15.240><c> might</c><00:06:15.360><c> be</c><00:06:15.599><c> a</c><00:06:15.720><c> little</c>
+
+00:06:15.870 --> 00:06:15.880 align:start position:0%
+find something that might be a little
+ 
+
+00:06:15.880 --> 00:06:18.350 align:start position:0%
+find something that might be a little
+bit<00:06:16.039><c> more</c><00:06:16.280><c> accessible</c><00:06:16.680><c> to</c><00:06:16.840><c> everyone</c><00:06:17.840><c> so</c><00:06:18.280><c> I</c>
+
+00:06:18.350 --> 00:06:18.360 align:start position:0%
+bit more accessible to everyone so I
+ 
+
+00:06:18.360 --> 00:06:19.749 align:start position:0%
+bit more accessible to everyone so I
+want<00:06:18.440><c> to</c><00:06:18.599><c> thank</c><00:06:18.759><c> Robert</c><00:06:19.080><c> bowling</c><00:06:19.479><c> for</c>
+
+00:06:19.749 --> 00:06:19.759 align:start position:0%
+want to thank Robert bowling for
+ 
+
+00:06:19.759 --> 00:06:21.950 align:start position:0%
+want to thank Robert bowling for
+pointing<00:06:20.120><c> me</c><00:06:20.280><c> to</c><00:06:20.440><c> an</c><00:06:20.560><c> xand</c><00:06:21.039><c> antenna</c><00:06:21.680><c> that</c><00:06:21.800><c> is</c>
+
+00:06:21.950 --> 00:06:21.960 align:start position:0%
+pointing me to an xand antenna that is
+ 
+
+00:06:21.960 --> 00:06:23.390 align:start position:0%
+pointing me to an xand antenna that is
+normally<00:06:22.280><c> used</c><00:06:22.520><c> for</c><00:06:22.680><c> communications</c><00:06:23.240><c> with</c>
+
+00:06:23.390 --> 00:06:23.400 align:start position:0%
+normally used for communications with
+ 
+
+00:06:23.400 --> 00:06:25.270 align:start position:0%
+normally used for communications with
+Amer<00:06:23.759><c> radio</c><00:06:24.039><c> satellites</c><00:06:24.599><c> I'll</c><00:06:24.720><c> put</c><00:06:24.840><c> a</c><00:06:24.960><c> link</c><00:06:25.120><c> to</c>
+
+00:06:25.270 --> 00:06:25.280 align:start position:0%
+Amer radio satellites I'll put a link to
+ 
+
+00:06:25.280 --> 00:06:27.550 align:start position:0%
+Amer radio satellites I'll put a link to
+this<00:06:25.440><c> antenna</c><00:06:25.800><c> on</c><00:06:25.919><c> eBay</c><00:06:26.840><c> I</c><00:06:26.919><c> got</c><00:06:27.120><c> this</c><00:06:27.240><c> antenna</c>
+
+00:06:27.550 --> 00:06:27.560 align:start position:0%
+this antenna on eBay I got this antenna
+ 
+
+00:06:27.560 --> 00:06:29.670 align:start position:0%
+this antenna on eBay I got this antenna
+for<00:06:27.680><c> about</c><00:06:27.800><c> $100</c><00:06:28.720><c> and</c><00:06:28.840><c> with</c><00:06:28.960><c> each</c><00:06:29.120><c> antenna</c>
+
+00:06:29.670 --> 00:06:29.680 align:start position:0%
+for about $100 and with each antenna
+ 
+
+00:06:29.680 --> 00:06:31.749 align:start position:0%
+for about $100 and with each antenna
+this<00:06:29.800><c> seller</c><00:06:30.199><c> also</c><00:06:30.479><c> measures</c><00:06:30.880><c> the</c><00:06:31.000><c> S11</c><00:06:31.599><c> and</c>
+
+00:06:31.749 --> 00:06:31.759 align:start position:0%
+this seller also measures the S11 and
+ 
+
+00:06:31.759 --> 00:06:33.710 align:start position:0%
+this seller also measures the S11 and
+prints<00:06:32.000><c> out</c><00:06:32.240><c> plot</c><00:06:32.440><c> for</c><00:06:32.560><c> you</c><00:06:32.759><c> so</c><00:06:32.960><c> that</c><00:06:33.160><c> is</c><00:06:33.520><c> very</c>
+
+00:06:33.710 --> 00:06:33.720 align:start position:0%
+prints out plot for you so that is very
+ 
+
+00:06:33.720 --> 00:06:35.670 align:start position:0%
+prints out plot for you so that is very
+valuable<00:06:34.039><c> to</c><00:06:34.160><c> know</c><00:06:34.720><c> and</c><00:06:34.919><c> as</c><00:06:35.039><c> I've</c><00:06:35.199><c> used</c><00:06:35.440><c> it</c><00:06:35.560><c> in</c>
+
+00:06:35.670 --> 00:06:35.680 align:start position:0%
+valuable to know and as I've used it in
+ 
+
+00:06:35.680 --> 00:06:37.790 align:start position:0%
+valuable to know and as I've used it in
+my<00:06:35.840><c> setup</c><00:06:36.199><c> it</c><00:06:36.319><c> seems</c><00:06:36.720><c> fairly</c><00:06:37.120><c> comparable</c><00:06:37.599><c> in</c>
+
+00:06:37.790 --> 00:06:37.800 align:start position:0%
+my setup it seems fairly comparable in
+ 
+
+00:06:37.800 --> 00:06:40.270 align:start position:0%
+my setup it seems fairly comparable in
+gain<00:06:38.000><c> to</c><00:06:38.120><c> the</c><00:06:38.240><c> past</c><00:06:38.639><c> neack</c><00:06:39.319><c> so</c><00:06:39.599><c> I</c><00:06:39.720><c> set</c><00:06:39.919><c> all</c><00:06:40.160><c> this</c>
+
+00:06:40.270 --> 00:06:40.280 align:start position:0%
+gain to the past neack so I set all this
+ 
+
+00:06:40.280 --> 00:06:41.870 align:start position:0%
+gain to the past neack so I set all this
+up<00:06:40.400><c> in</c><00:06:40.479><c> the</c><00:06:40.599><c> park</c><00:06:40.960><c> and</c><00:06:41.120><c> here's</c><00:06:41.360><c> what</c><00:06:41.479><c> the</c><00:06:41.599><c> range</c>
+
+00:06:41.870 --> 00:06:41.880 align:start position:0%
+up in the park and here's what the range
+ 
+
+00:06:41.880 --> 00:06:51.230 align:start position:0%
+up in the park and here's what the range
+stopper<00:06:42.240><c> plots</c><00:06:42.520><c> look</c><00:06:42.720><c> like</c><00:06:42.960><c> with</c><00:06:43.120><c> that</c>
+
+00:06:51.230 --> 00:06:51.240 align:start position:0%
+ 
+ 
+
+00:06:51.240 --> 00:06:53.390 align:start position:0%
+ 
+antenna<00:06:52.240><c> and</c><00:06:52.319><c> then</c><00:06:52.440><c> if</c><00:06:52.520><c> we</c><00:06:52.680><c> apply</c><00:06:52.960><c> two</c><00:06:53.160><c> pulse</c>
+
+00:06:53.390 --> 00:06:53.400 align:start position:0%
+antenna and then if we apply two pulse
+ 
+
+00:06:53.400 --> 00:06:56.150 align:start position:0%
+antenna and then if we apply two pulse
+cancellor<00:06:53.919><c> here's</c><00:06:54.160><c> what</c><00:06:54.280><c> that</c><00:06:54.440><c> looks</c>
+
+00:06:56.150 --> 00:06:56.160 align:start position:0%
+cancellor here's what that looks
+ 
+
+00:06:56.160 --> 00:06:58.790 align:start position:0%
+cancellor here's what that looks
+like<00:06:57.160><c> so</c><00:06:57.560><c> overall</c><00:06:57.879><c> this</c><00:06:58.000><c> is</c><00:06:58.160><c> pretty</c><00:06:58.319><c> decent</c><00:06:58.720><c> uh</c>
+
+00:06:58.790 --> 00:06:58.800 align:start position:0%
+like so overall this is pretty decent uh
+ 
+
+00:06:58.800 --> 00:07:00.029 align:start position:0%
+like so overall this is pretty decent uh
+you<00:06:58.879><c> can</c><00:06:59.039><c> actually</c><00:06:59.199><c> see</c><00:06:59.360><c> the</c><00:06:59.599><c> drone</c><00:06:59.840><c> from</c>
+
+00:07:00.029 --> 00:07:00.039 align:start position:0%
+you can actually see the drone from
+ 
+
+00:07:00.039 --> 00:07:02.430 align:start position:0%
+you can actually see the drone from
+about<00:07:00.319><c> 100</c><00:07:00.479><c> m</c><00:07:00.759><c> away</c><00:07:01.400><c> but</c><00:07:01.560><c> I</c><00:07:01.680><c> still</c><00:07:01.919><c> wanted</c><00:07:02.199><c> to</c>
+
+00:07:02.430 --> 00:07:02.440 align:start position:0%
+about 100 m away but I still wanted to
+ 
+
+00:07:02.440 --> 00:07:04.950 align:start position:0%
+about 100 m away but I still wanted to
+see<00:07:02.960><c> if</c><00:07:03.240><c> I</c><00:07:03.360><c> could</c><00:07:03.680><c> improve</c><00:07:04.120><c> the</c><00:07:04.240><c> range</c><00:07:04.720><c> even</c>
+
+00:07:04.950 --> 00:07:04.960 align:start position:0%
+see if I could improve the range even
+ 
+
+00:07:04.960 --> 00:07:06.869 align:start position:0%
+see if I could improve the range even
+further<00:07:05.479><c> or</c><00:07:05.639><c> or</c><00:07:05.800><c> at</c><00:07:05.919><c> least</c><00:07:06.240><c> increase</c><00:07:06.639><c> the</c>
+
+00:07:06.869 --> 00:07:06.879 align:start position:0%
+further or or at least increase the
+ 
+
+00:07:06.879 --> 00:07:09.830 align:start position:0%
+further or or at least increase the
+return<00:07:07.120><c> signal</c><00:07:07.759><c> so</c><00:07:07.879><c> I</c><00:07:08.000><c> added</c><00:07:08.240><c> an</c><00:07:08.400><c> HMC</c><00:07:09.080><c> 451</c>
+
+00:07:09.830 --> 00:07:09.840 align:start position:0%
+return signal so I added an HMC 451
+ 
+
+00:07:09.840 --> 00:07:11.869 align:start position:0%
+return signal so I added an HMC 451
+amplifier<00:07:10.840><c> it's</c><00:07:10.919><c> a</c><00:07:11.039><c> good</c><00:07:11.199><c> amplifier</c><00:07:11.720><c> that</c>
+
+00:07:11.869 --> 00:07:11.879 align:start position:0%
+amplifier it's a good amplifier that
+ 
+
+00:07:11.879 --> 00:07:14.350 align:start position:0%
+amplifier it's a good amplifier that
+provided<00:07:12.199><c> me</c><00:07:12.319><c> with</c><00:07:12.479><c> about</c><00:07:12.680><c> 22</c><00:07:13.039><c> DB</c><00:07:13.360><c> of</c><00:07:13.520><c> gain</c><00:07:14.199><c> so</c>
+
+00:07:14.350 --> 00:07:14.360 align:start position:0%
+provided me with about 22 DB of gain so
+ 
+
+00:07:14.360 --> 00:07:17.830 align:start position:0%
+provided me with about 22 DB of gain so
+now<00:07:14.520><c> my</c><00:07:14.680><c> transmit</c><00:07:15.240><c> power</c><00:07:15.680><c> is</c><00:07:15.919><c> around</c><00:07:16.360><c> 100</c><00:07:16.720><c> m</c><00:07:17.720><c> uh</c>
+
+00:07:17.830 --> 00:07:17.840 align:start position:0%
+now my transmit power is around 100 m uh
+ 
+
+00:07:17.840 --> 00:07:19.270 align:start position:0%
+now my transmit power is around 100 m uh
+and<00:07:17.960><c> here's</c><00:07:18.160><c> what</c><00:07:18.280><c> that</c><00:07:18.400><c> looks</c>
+
+00:07:19.270 --> 00:07:19.280 align:start position:0%
+and here's what that looks
+ 
+
+00:07:19.280 --> 00:07:21.589 align:start position:0%
+and here's what that looks
+like<00:07:20.280><c> you</c><00:07:20.400><c> can</c><00:07:20.520><c> see</c><00:07:20.720><c> that</c><00:07:20.840><c> the</c><00:07:21.080><c> return</c><00:07:21.360><c> is</c><00:07:21.479><c> a</c>
+
+00:07:21.589 --> 00:07:21.599 align:start position:0%
+like you can see that the return is a
+ 
+
+00:07:21.599 --> 00:07:23.390 align:start position:0%
+like you can see that the return is a
+bit<00:07:21.800><c> better</c><00:07:22.520><c> though</c><00:07:22.680><c> when</c><00:07:22.800><c> the</c><00:07:22.919><c> target</c><00:07:23.240><c> is</c>
+
+00:07:23.390 --> 00:07:23.400 align:start position:0%
+bit better though when the target is
+ 
+
+00:07:23.400 --> 00:07:25.230 align:start position:0%
+bit better though when the target is
+close<00:07:23.720><c> to</c><00:07:23.840><c> the</c><00:07:23.919><c> radar</c><00:07:24.360><c> there</c><00:07:24.599><c> is</c><00:07:24.840><c> quite</c><00:07:25.000><c> a</c><00:07:25.120><c> bit</c>
+
+00:07:25.230 --> 00:07:25.240 align:start position:0%
+close to the radar there is quite a bit
+ 
+
+00:07:25.240 --> 00:07:27.710 align:start position:0%
+close to the radar there is quite a bit
+of<00:07:25.360><c> saturation</c><00:07:26.280><c> I</c><00:07:26.479><c> I</c><00:07:26.639><c> just</c><00:07:26.840><c> have</c><00:07:26.960><c> a</c><00:07:27.160><c> fixed</c><00:07:27.520><c> gain</c>
+
+00:07:27.710 --> 00:07:27.720 align:start position:0%
+of saturation I I just have a fixed gain
+ 
+
+00:07:27.720 --> 00:07:29.230 align:start position:0%
+of saturation I I just have a fixed gain
+on<00:07:27.840><c> the</c><00:07:28.160><c> receiver</c><00:07:28.759><c> I</c><00:07:28.840><c> could</c><00:07:29.000><c> probably</c><00:07:29.160><c> do</c>
+
+00:07:29.230 --> 00:07:29.240 align:start position:0%
+on the receiver I could probably do
+ 
+
+00:07:29.240 --> 00:07:31.070 align:start position:0%
+on the receiver I could probably do
+something<00:07:29.639><c> smarter</c><00:07:29.919><c> to</c><00:07:30.039><c> avoid</c><00:07:30.360><c> this</c><00:07:30.680><c> but</c><00:07:30.879><c> it's</c>
+
+00:07:31.070 --> 00:07:31.080 align:start position:0%
+something smarter to avoid this but it's
+ 
+
+00:07:31.080 --> 00:07:33.350 align:start position:0%
+something smarter to avoid this but it's
+good<00:07:31.280><c> enough</c><00:07:31.440><c> for</c><00:07:31.639><c> now</c><00:07:32.639><c> so</c><00:07:32.840><c> overall</c><00:07:33.160><c> I</c><00:07:33.240><c> was</c>
+
+00:07:33.350 --> 00:07:33.360 align:start position:0%
+good enough for now so overall I was
+ 
+
+00:07:33.360 --> 00:07:34.710 align:start position:0%
+good enough for now so overall I was
+pretty<00:07:33.520><c> pleased</c><00:07:33.759><c> with</c><00:07:33.879><c> that</c><00:07:34.000><c> performance</c><00:07:34.639><c> I</c>
+
+00:07:34.710 --> 00:07:34.720 align:start position:0%
+pretty pleased with that performance I
+ 
+
+00:07:34.720 --> 00:07:36.670 align:start position:0%
+pretty pleased with that performance I
+can<00:07:34.840><c> see</c><00:07:35.080><c> this</c><00:07:35.319><c> small</c><00:07:35.720><c> plastic</c><00:07:36.080><c> drone</c><00:07:36.479><c> from</c>
+
+00:07:36.670 --> 00:07:36.680 align:start position:0%
+can see this small plastic drone from
+ 
+
+00:07:36.680 --> 00:07:38.990 align:start position:0%
+can see this small plastic drone from
+about<00:07:36.960><c> 100</c><00:07:37.160><c> met</c><00:07:37.479><c> away</c><00:07:38.360><c> and</c><00:07:38.479><c> certainly</c><00:07:38.840><c> the</c>
+
+00:07:38.990 --> 00:07:39.000 align:start position:0%
+about 100 met away and certainly the
+ 
+
+00:07:39.000 --> 00:07:41.270 align:start position:0%
+about 100 met away and certainly the
+amplifier<00:07:39.520><c> and</c><00:07:39.680><c> MTI</c><00:07:40.199><c> processing</c><00:07:40.759><c> help</c><00:07:41.000><c> a</c><00:07:41.080><c> lot</c>
+
+00:07:41.270 --> 00:07:41.280 align:start position:0%
+amplifier and MTI processing help a lot
+ 
+
+00:07:41.280 --> 00:07:44.230 align:start position:0%
+amplifier and MTI processing help a lot
+with<00:07:41.680><c> that</c><00:07:42.680><c> but</c><00:07:42.879><c> as</c><00:07:43.000><c> a</c><00:07:43.160><c> bonus</c><00:07:43.599><c> I've</c><00:07:43.759><c> saved</c><00:07:44.120><c> all</c>
+
+00:07:44.230 --> 00:07:44.240 align:start position:0%
+with that but as a bonus I've saved all
+ 
+
+00:07:44.240 --> 00:07:46.390 align:start position:0%
+with that but as a bonus I've saved all
+of<00:07:44.360><c> this</c><00:07:44.520><c> data</c><00:07:44.840><c> so</c><00:07:45.000><c> the</c><00:07:45.120><c> raw</c><00:07:45.520><c> IQ</c><00:07:45.879><c> Data</c><00:07:46.159><c> coming</c>
+
+00:07:46.390 --> 00:07:46.400 align:start position:0%
+of this data so the raw IQ Data coming
+ 
+
+00:07:46.400 --> 00:07:48.390 align:start position:0%
+of this data so the raw IQ Data coming
+out<00:07:46.520><c> of</c><00:07:46.680><c> phaser</c><00:07:47.120><c> is</c><00:07:47.280><c> all</c><00:07:47.479><c> saved</c><00:07:48.199><c> and</c><00:07:48.319><c> that</c>
+
+00:07:48.390 --> 00:07:48.400 align:start position:0%
+out of phaser is all saved and that
+ 
+
+00:07:48.400 --> 00:07:49.909 align:start position:0%
+out of phaser is all saved and that
+means<00:07:48.680><c> that</c><00:07:48.840><c> even</c><00:07:49.000><c> if</c><00:07:49.120><c> you</c><00:07:49.240><c> don't</c><00:07:49.599><c> have</c><00:07:49.759><c> a</c>
+
+00:07:49.909 --> 00:07:49.919 align:start position:0%
+means that even if you don't have a
+ 
+
+00:07:49.919 --> 00:07:52.309 align:start position:0%
+means that even if you don't have a
+phaser<00:07:50.400><c> or</c><00:07:50.639><c> Pluto</c><00:07:51.039><c> or</c><00:07:51.159><c> any</c><00:07:51.319><c> radar</c><00:07:51.680><c> Hardware</c>
+
+00:07:52.309 --> 00:07:52.319 align:start position:0%
+phaser or Pluto or any radar Hardware
+ 
+
+00:07:52.319 --> 00:07:53.550 align:start position:0%
+phaser or Pluto or any radar Hardware
+you<00:07:52.440><c> can</c><00:07:52.560><c> still</c><00:07:52.759><c> play</c><00:07:52.960><c> around</c><00:07:53.120><c> with</c><00:07:53.240><c> trying</c>
+
+00:07:53.550 --> 00:07:53.560 align:start position:0%
+you can still play around with trying
+ 
+
+00:07:53.560 --> 00:07:55.029 align:start position:0%
+you can still play around with trying
+out<00:07:53.759><c> some</c><00:07:53.919><c> of</c><00:07:54.080><c> these</c><00:07:54.240><c> radar</c><00:07:54.599><c> processing</c>
+
+00:07:55.029 --> 00:07:55.039 align:start position:0%
+out some of these radar processing
+ 
+
+00:07:55.039 --> 00:07:56.869 align:start position:0%
+out some of these radar processing
+algorithms<00:07:55.720><c> and</c><00:07:55.840><c> I</c><00:07:55.919><c> really</c><00:07:56.120><c> hope</c><00:07:56.280><c> that</c><00:07:56.360><c> you</c><00:07:56.639><c> do</c>
+
+00:07:56.869 --> 00:07:56.879 align:start position:0%
+algorithms and I really hope that you do
+ 
+
+00:07:56.879 --> 00:07:59.230 align:start position:0%
+algorithms and I really hope that you do
+that<00:07:57.159><c> there's</c><00:07:57.360><c> a</c><00:07:57.479><c> lot</c><00:07:57.680><c> that</c><00:07:57.800><c> you</c><00:07:57.960><c> can</c><00:07:58.199><c> try</c><00:07:58.440><c> out</c>
+
+00:07:59.230 --> 00:07:59.240 align:start position:0%
+that there's a lot that you can try out
+ 
+
+00:07:59.240 --> 00:08:00.950 align:start position:0%
+that there's a lot that you can try out
+um<00:07:59.520><c> and</c><00:07:59.639><c> you</c><00:07:59.759><c> can</c><00:08:00.120><c> try</c><00:08:00.280><c> to</c><00:08:00.479><c> figure</c><00:08:00.759><c> out</c>
+
+00:08:00.950 --> 00:08:00.960 align:start position:0%
+um and you can try to figure out
+ 
+
+00:08:00.960 --> 00:08:02.270 align:start position:0%
+um and you can try to figure out
+something<00:08:01.280><c> that</c><00:08:01.440><c> I</c><00:08:01.560><c> haven't</c><00:08:01.800><c> done</c><00:08:02.120><c> for</c>
+
+00:08:02.270 --> 00:08:02.280 align:start position:0%
+something that I haven't done for
+ 
+
+00:08:02.280 --> 00:08:03.909 align:start position:0%
+something that I haven't done for
+example<00:08:02.720><c> you</c><00:08:02.840><c> could</c><00:08:03.080><c> apply</c><00:08:03.360><c> cifar</c><00:08:03.759><c> to</c><00:08:03.840><c> the</c>
+
+00:08:03.909 --> 00:08:03.919 align:start position:0%
+example you could apply cifar to the
+ 
+
+00:08:03.919 --> 00:08:05.909 align:start position:0%
+example you could apply cifar to the
+range<00:08:04.159><c> stopper</c><00:08:04.520><c> plot</c><00:08:04.879><c> or</c><00:08:05.400><c> you</c><00:08:05.520><c> could</c><00:08:05.680><c> do</c><00:08:05.800><c> a</c>
+
+00:08:05.909 --> 00:08:05.919 align:start position:0%
+range stopper plot or you could do a
+ 
+
+00:08:05.919 --> 00:08:08.149 align:start position:0%
+range stopper plot or you could do a
+range<00:08:06.240><c> normalization</c><00:08:06.919><c> scheme</c><00:08:07.400><c> um</c><00:08:07.680><c> that</c><00:08:07.800><c> would</c>
+
+00:08:08.149 --> 00:08:08.159 align:start position:0%
+range normalization scheme um that would
+ 
+
+00:08:08.159 --> 00:08:09.390 align:start position:0%
+range normalization scheme um that would
+that<00:08:08.240><c> would</c><00:08:08.400><c> probably</c><00:08:08.599><c> be</c><00:08:08.720><c> an</c><00:08:08.840><c> easy</c><00:08:09.120><c> one</c><00:08:09.280><c> if</c>
+
+00:08:09.390 --> 00:08:09.400 align:start position:0%
+that would probably be an easy one if
+ 
+
+00:08:09.400 --> 00:08:11.270 align:start position:0%
+that would probably be an easy one if
+you<00:08:09.479><c> want</c><00:08:09.599><c> to</c><00:08:09.720><c> try</c><00:08:09.960><c> that</c><00:08:10.080><c> out</c><00:08:10.280><c> first</c><00:08:11.039><c> or</c><00:08:11.199><c> you</c>
+
+00:08:11.270 --> 00:08:11.280 align:start position:0%
+you want to try that out first or you
+ 
+
+00:08:11.280 --> 00:08:12.670 align:start position:0%
+you want to try that out first or you
+could<00:08:11.400><c> do</c><00:08:11.560><c> some</c><00:08:11.720><c> other</c><00:08:11.960><c> kind</c><00:08:12.120><c> of</c><00:08:12.280><c> clutter</c>
+
+00:08:12.670 --> 00:08:12.680 align:start position:0%
+could do some other kind of clutter
+ 
+
+00:08:12.680 --> 00:08:14.149 align:start position:0%
+could do some other kind of clutter
+suppression<00:08:13.240><c> algorithm</c><00:08:13.840><c> there's</c><00:08:14.039><c> there's</c>
+
+00:08:14.149 --> 00:08:14.159 align:start position:0%
+suppression algorithm there's there's
+ 
+
+00:08:14.159 --> 00:08:15.270 align:start position:0%
+suppression algorithm there's there's
+just<00:08:14.319><c> a</c><00:08:14.440><c> whole</c><00:08:14.599><c> bunch</c><00:08:14.759><c> of</c><00:08:14.919><c> stuff</c><00:08:15.120><c> that</c><00:08:15.199><c> you</c>
+
+00:08:15.270 --> 00:08:15.280 align:start position:0%
+just a whole bunch of stuff that you
+ 
+
+00:08:15.280 --> 00:08:17.270 align:start position:0%
+just a whole bunch of stuff that you
+could<00:08:15.520><c> do</c><00:08:16.159><c> uh</c><00:08:16.280><c> or</c><00:08:16.400><c> maybe</c><00:08:16.599><c> you're</c><00:08:16.759><c> a</c><00:08:16.879><c> teacher</c>
+
+00:08:17.270 --> 00:08:17.280 align:start position:0%
+could do uh or maybe you're a teacher
+ 
+
+00:08:17.280 --> 00:08:19.149 align:start position:0%
+could do uh or maybe you're a teacher
+and<00:08:17.400><c> you</c><00:08:17.560><c> want</c><00:08:17.960><c> an</c><00:08:18.199><c> exercise</c><00:08:18.759><c> that</c><00:08:18.879><c> you</c><00:08:19.000><c> could</c>
+
+00:08:19.149 --> 00:08:19.159 align:start position:0%
+and you want an exercise that you could
+ 
+
+00:08:19.159 --> 00:08:20.869 align:start position:0%
+and you want an exercise that you could
+do<00:08:19.360><c> with</c><00:08:19.479><c> your</c><00:08:19.680><c> class</c><00:08:20.199><c> uh</c><00:08:20.360><c> this</c><00:08:20.520><c> could</c><00:08:20.720><c> make</c>
+
+00:08:20.869 --> 00:08:20.879 align:start position:0%
+do with your class uh this could make
+ 
+
+00:08:20.879 --> 00:08:23.469 align:start position:0%
+do with your class uh this could make
+for<00:08:21.120><c> a</c><00:08:21.240><c> fun</c><00:08:21.599><c> project</c><00:08:22.440><c> so</c><00:08:22.639><c> I'll</c><00:08:22.800><c> put</c><00:08:22.919><c> a</c><00:08:23.039><c> link</c><00:08:23.240><c> to</c>
+
+00:08:23.469 --> 00:08:23.479 align:start position:0%
+for a fun project so I'll put a link to
+ 
+
+00:08:23.479 --> 00:08:25.230 align:start position:0%
+for a fun project so I'll put a link to
+where<00:08:23.599><c> I've</c><00:08:23.759><c> uploaded</c><00:08:24.159><c> that</c><00:08:24.319><c> data</c><00:08:25.039><c> and</c><00:08:25.120><c> then</c>
+
+00:08:25.230 --> 00:08:25.240 align:start position:0%
+where I've uploaded that data and then
+ 
+
+00:08:25.240 --> 00:08:26.830 align:start position:0%
+where I've uploaded that data and then
+if<00:08:25.319><c> you</c><00:08:25.400><c> go</c><00:08:25.520><c> to</c><00:08:25.639><c> my</c><00:08:25.800><c> GitHub</c><00:08:26.120><c> link</c><00:08:26.360><c> you'll</c><00:08:26.560><c> see</c><00:08:26.720><c> a</c>
+
+00:08:26.830 --> 00:08:26.840 align:start position:0%
+if you go to my GitHub link you'll see a
+ 
+
+00:08:26.840 --> 00:08:28.909 align:start position:0%
+if you go to my GitHub link you'll see a
+new<00:08:27.080><c> python</c><00:08:27.520><c> file</c><00:08:27.840><c> called</c><00:08:28.080><c> range</c><00:08:28.479><c> Doppler</c>
+
+00:08:28.909 --> 00:08:28.919 align:start position:0%
+new python file called range Doppler
+ 
+
+00:08:28.919 --> 00:08:29.950 align:start position:0%
+new python file called range Doppler
+processing
+
+00:08:29.950 --> 00:08:29.960 align:start position:0%
+processing
+ 
+
+00:08:29.960 --> 00:08:31.589 align:start position:0%
+processing
+so<00:08:30.159><c> just</c><00:08:30.319><c> put</c><00:08:30.440><c> in</c><00:08:30.599><c> the</c><00:08:30.720><c> name</c><00:08:30.960><c> of</c><00:08:31.080><c> the</c><00:08:31.199><c> data</c><00:08:31.479><c> you</c>
+
+00:08:31.589 --> 00:08:31.599 align:start position:0%
+so just put in the name of the data you
+ 
+
+00:08:31.599 --> 00:08:33.269 align:start position:0%
+so just put in the name of the data you
+downloaded<00:08:32.200><c> and</c><00:08:32.320><c> then</c><00:08:32.479><c> this</c><00:08:32.640><c> script</c><00:08:33.000><c> will</c><00:08:33.120><c> do</c>
+
+00:08:33.269 --> 00:08:33.279 align:start position:0%
+downloaded and then this script will do
+ 
+
+00:08:33.279 --> 00:08:35.990 align:start position:0%
+downloaded and then this script will do
+the<00:08:33.399><c> range</c><00:08:33.760><c> Doppler</c><00:08:34.279><c> and</c><00:08:34.399><c> MTI</c><00:08:34.959><c> processing</c><00:08:35.839><c> but</c>
+
+00:08:35.990 --> 00:08:36.000 align:start position:0%
+the range Doppler and MTI processing but
+ 
+
+00:08:36.000 --> 00:08:37.630 align:start position:0%
+the range Doppler and MTI processing but
+from<00:08:36.200><c> there</c><00:08:36.399><c> please</c><00:08:36.680><c> edit</c><00:08:37.000><c> and</c><00:08:37.159><c> Implement</c>
+
+00:08:37.630 --> 00:08:37.640 align:start position:0%
+from there please edit and Implement
+ 
+
+00:08:37.640 --> 00:08:39.149 align:start position:0%
+from there please edit and Implement
+something<00:08:37.919><c> new</c><00:08:38.279><c> or</c><00:08:38.479><c> correct</c><00:08:38.839><c> something</c><00:08:39.039><c> that</c>
+
+00:08:39.149 --> 00:08:39.159 align:start position:0%
+something new or correct something that
+ 
+
+00:08:39.159 --> 00:08:41.230 align:start position:0%
+something new or correct something that
+I've<00:08:39.320><c> done</c><00:08:39.519><c> wrong</c><00:08:39.880><c> I</c><00:08:40.039><c> would</c><00:08:40.240><c> not</c><00:08:40.479><c> be</c><00:08:40.680><c> surprised</c>
+
+00:08:41.230 --> 00:08:41.240 align:start position:0%
+I've done wrong I would not be surprised
+ 
+
+00:08:41.240 --> 00:08:43.110 align:start position:0%
+I've done wrong I would not be surprised
+if<00:08:41.399><c> there</c><00:08:41.599><c> are</c><00:08:41.839><c> a</c><00:08:41.919><c> few</c><00:08:42.200><c> mistakes</c><00:08:42.680><c> in</c><00:08:42.839><c> some</c><00:08:42.959><c> of</c>
+
+00:08:43.110 --> 00:08:43.120 align:start position:0%
+if there are a few mistakes in some of
+ 
+
+00:08:43.120 --> 00:08:45.590 align:start position:0%
+if there are a few mistakes in some of
+these<00:08:43.320><c> files</c><00:08:44.200><c> and</c><00:08:44.320><c> if</c><00:08:44.399><c> you</c><00:08:44.519><c> do</c><00:08:44.680><c> find</c><00:08:44.920><c> something</c>
+
+00:08:45.590 --> 00:08:45.600 align:start position:0%
+these files and if you do find something
+ 
+
+00:08:45.600 --> 00:08:47.829 align:start position:0%
+these files and if you do find something
+reach<00:08:45.880><c> out</c><00:08:46.080><c> to</c><00:08:46.200><c> me</c><00:08:46.440><c> and</c><00:08:46.600><c> let</c><00:08:46.760><c> me</c><00:08:46.920><c> know</c><00:08:47.440><c> if</c><00:08:47.560><c> I</c><00:08:47.680><c> get</c>
+
+00:08:47.829 --> 00:08:47.839 align:start position:0%
+reach out to me and let me know if I get
+ 
+
+00:08:47.839 --> 00:08:50.190 align:start position:0%
+reach out to me and let me know if I get
+enough<00:08:48.040><c> replies</c><00:08:48.480><c> I'll</c><00:08:48.640><c> do</c><00:08:48.760><c> a</c><00:08:48.880><c> new</c><00:08:49.120><c> video</c><00:08:50.040><c> with</c>
+
+00:08:50.190 --> 00:08:50.200 align:start position:0%
+enough replies I'll do a new video with
+ 
+
+00:08:50.200 --> 00:08:51.790 align:start position:0%
+enough replies I'll do a new video with
+all<00:08:50.360><c> that</c><00:08:50.519><c> feedback</c><00:08:51.000><c> and</c><00:08:51.120><c> I'll</c><00:08:51.279><c> give</c><00:08:51.480><c> credit</c>
+
+00:08:51.790 --> 00:08:51.800 align:start position:0%
+all that feedback and I'll give credit
+ 
+
+00:08:51.800 --> 00:08:53.470 align:start position:0%
+all that feedback and I'll give credit
+and<00:08:51.920><c> shout</c><00:08:52.120><c> outs</c><00:08:52.399><c> to</c><00:08:52.720><c> uh</c><00:08:52.800><c> to</c><00:08:52.959><c> those</c><00:08:53.080><c> that</c><00:08:53.240><c> sent</c>
+
+00:08:53.470 --> 00:08:53.480 align:start position:0%
+and shout outs to uh to those that sent
+ 
+
+00:08:53.480 --> 00:08:55.190 align:start position:0%
+and shout outs to uh to those that sent
+me<00:08:53.640><c> those</c><00:08:54.000><c> those</c><00:08:54.160><c> improvements</c><00:08:54.720><c> or</c><00:08:54.880><c> or</c><00:08:55.040><c> those</c>
+
+00:08:55.190 --> 00:08:55.200 align:start position:0%
+me those those improvements or or those
+ 
+
+00:08:55.200 --> 00:08:57.350 align:start position:0%
+me those those improvements or or those
+new<00:08:55.360><c> ideas</c><00:08:56.360><c> uh</c><00:08:56.480><c> and</c><00:08:56.560><c> then</c><00:08:56.680><c> we</c><00:08:56.760><c> can</c><00:08:56.880><c> all</c><00:08:57.080><c> learn</c>
+
+00:08:57.350 --> 00:08:57.360 align:start position:0%
+new ideas uh and then we can all learn
+ 
+
+00:08:57.360 --> 00:08:59.110 align:start position:0%
+new ideas uh and then we can all learn
+this<00:08:57.600><c> new</c><00:08:57.800><c> stuff</c><00:08:58.200><c> together</c><00:08:58.519><c> so</c><00:08:58.720><c> please</c><00:08:58.920><c> check</c>
+
+00:08:59.110 --> 00:08:59.120 align:start position:0%
+this new stuff together so please check
+ 
+
+00:08:59.120 --> 00:09:00.069 align:start position:0%
+this new stuff together so please check
+that<00:08:59.240><c> out</c>
+
+00:09:00.069 --> 00:09:00.079 align:start position:0%
+that out
+ 
+
+00:09:00.079 --> 00:09:01.389 align:start position:0%
+that out
+and<00:09:00.360><c> let</c><00:09:00.480><c> me</c><00:09:00.600><c> know</c><00:09:00.760><c> if</c><00:09:00.839><c> you</c><00:09:00.959><c> figure</c><00:09:01.200><c> out</c>
+
+00:09:01.389 --> 00:09:01.399 align:start position:0%
+and let me know if you figure out
+ 
+
+00:09:01.399 --> 00:09:03.750 align:start position:0%
+and let me know if you figure out
+something<00:09:01.839><c> that's</c><00:09:02.079><c> cool</c><00:09:03.040><c> but</c><00:09:03.320><c> uh</c><00:09:03.480><c> that's</c><00:09:03.640><c> it</c>
+
+00:09:03.750 --> 00:09:03.760 align:start position:0%
+something that's cool but uh that's it
+ 
+
+00:09:03.760 --> 00:09:05.350 align:start position:0%
+something that's cool but uh that's it
+for<00:09:03.920><c> this</c><00:09:04.120><c> video</c><00:09:04.680><c> uh</c><00:09:04.800><c> thanks</c><00:09:05.040><c> again</c><00:09:05.200><c> for</c>
+
+00:09:05.350 --> 00:09:05.360 align:start position:0%
+for this video uh thanks again for
+ 
+
+00:09:05.360 --> 00:09:08.360 align:start position:0%
+for this video uh thanks again for
+watching
+

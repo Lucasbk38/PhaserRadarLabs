@@ -1,0 +1,32 @@
+How to get started with phased array beamforming rapid prototyping using the ADAR1000 and the X-Microwave phased array cube.  RF blocks can be bolted together to quickly provide a complete solution from 8-16GHz.  This video walks through the entire construction, including software library setup, and with a simple Python script to generate a 2D scan.  
+
+Here's the links used in the video:
+https://youtu.be/0hnWfTvETcU
+www.analog.com/adar1000
+www.analog.com/adalm-pluto
+https://www.xmicrowave.com/product/xm-b933-1919d/
+https://www.digikey.com/en/products/detail/dfrobot/SEN0192/6588486
+https://wiki.analog.com/resources/tools-software/linux-software/adi-kuiper_images
+https://analogdevicesinc.github.io/pyadi-iio/
+https://wiki.analog.com/resources/tools-software/linux-drivers/iio-transceiver/adar1000
+https://github.com/analogdevicesinc/linux/blob/rpi-5.4.y/arch/arm/boot/dts/overlays/rpi-adar1000-overlay.dts
+https://github.com/analogdevicesinc/pyadi-iio/tree/master/examples
+
+Parts list used in the demonstration:
+4 of https://www.xmicrowave.com/product/xm-b933-1919d/
+1 of https://www.xmicrowave.com/product/xm-a9v7-0404d/
+1 of https://www.xmicrowave.com/product/xm-c6a1-0404d/
+1 of https://www.xmicrowave.com/product/XM-B2D1-0419D/
+Antenna (available from X-Microwave):  it is the same as used here:  https://www.analog.com/en/design-center/evaluation-hardware-and-software/evaluation-boards-kits/x-band-development-platform.html#eb-overview
+1 of www.analog.com/adalm-pluto
+1 of Raspberry Pi 4
+1 of Breakout board:  https://www.electronics-salon.com/products/electronics-salon-solderable-breadboard-proto-board-pcb-diy-kit-for-raspberry-pi-2-3-model-a-b-a-b-zero
+
+
+Chapters:
+0:00 Introduction to the phased array prototyping
+1:30 Issues with Current Attempts to Prototype Beamformers
+3:17 Overview of the X-Microwave Phased Array Module
+6:00 Phased Array Test Setup
+8:29 Software Installation
+13:10 Live 2D Scan with Python Example
