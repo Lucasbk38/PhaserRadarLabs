@@ -112,9 +112,8 @@ PAGE unique ↔ SERVEUR unique → MOTEUR : angle → **Source** → **Trame** �
   même niveau en montée et en descente, non synchronisée avec la rampe → en distance-vitesse à 11,2 m, +2,7 m/s
   (harmonique à 24,9 m, +7 m/s), le MTI ne l'efface pas. Le fond fixe l'efface. Source à trouver (alimentation,
   horloge, USB ?) ; test terrain : changer la bande, elle doit changer de distance. Voir `rapports/dev/kraft-decoupage.md`.
-- **Humain vu à 10, 20 et 40 m en traitement cohérent** (chirps + phase alignée + fond complexe, `rapports/dev/humain-coherent.md`) ; le serveur (FFT longue, fond en puissance) ne le voit pas au-delà de 10 m. **Drone pas au-dessus du champ vide dans les enregistrements du 2026-12-18** (à refaire en cohérent) :
-  il faut plus de signal (descentes + lectures multiples, faisceau fixe et captures longues, ampli, forme d'onde de
-  Kraft), pas seulement un meilleur traitement.
+- **Humain vu à 10, 20 et 40 m en traitement cohérent** (chirps + phase alignée + fond complexe, `rapports/dev/humain-coherent.md`) ; le serveur (FFT longue, fond en puissance) ne le voit pas au-delà de 10 m. **Drone pas au-dessus du champ vide dans les enregistrements du 2026-12-18** en FFT longue : à refaire en cohérent avant
+  de conclure qu'il manque du signal.
 - Calibration à 100 MHz : pas sous ~8 m ; objet à 10 m mesuré à 10,35 m, −2,7° : correction distance 1,05 m à
   confirmer.
 - Recaler le simulateur sur les niveaux mesurés (humain 10/20/40 m, drone 20/30 m) ; plaque métallique au prochain
