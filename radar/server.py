@@ -129,8 +129,9 @@ AUTO_TARGET_DBFS = -9.0      # auto gain aims the sweep's ADC peak here
 AUTO_WINDOW_DBFS = (-3.0, -18.0)  # and only acts outside this window (hysteresis)
 AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
 CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.json, outside the copied radar/
+# --rejeu: settings of the measurement itself, taken from the recording and frozen (the data cannot change)
 REPLAY_ACQ_KEYS = {"scan_start", "scan_stop", "scan_step", "n_samples", "avg_reads", "bw_mhz", "rx_gain", "tx_gain",
-                   "elem_gain", "auto_gain", "settle_reads", "scan_mode", "stare", "stare_angle"}  # --rejeu --config
+                   "elem_gain", "auto_gain", "settle_reads", "scan_mode", "stare", "stare_angle", "taper"}
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
 GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples",
@@ -955,6 +956,14 @@ def choose_bias_err(err: np.ndarray, counts: np.ndarray, biases: np.ndarray) -> 
     return float(biases[(a + b) // 2]), float(biases[b] - biases[a] + step), float(best), a, b
 
 
+def _same(a: Any, b: Any) -> bool:
+    """Same setting value (12 == 12.0)."""
+    try:
+        return abs(float(a) - float(b)) < 1e-9
+    except (TypeError, ValueError):
+        return a == b
+
+
 class Scanner(threading.Thread):
     """The only thread that touches the hardware. HTTP handlers queue changes; they are
     applied between two angles."""
@@ -1008,6 +1017,7 @@ class Scanner(threading.Thread):
         self.fb_epoch = 0                        # bumped when fin_balayage is switched off: queued results are dropped
         self.config_file = CONFIG_FILE
         self.recorder: Recorder | None = None  # --record: raw IQ of every step
+        self.fixed: dict[str, Any] = {}  # --rejeu: settings frozen by the recording (REPLAY_ACQ_KEYS), key -> value
         self.config_lock = threading.Lock()
         self.force_config = False  # publish a config event after the next pending changes (a loaded config)
         # --- diagnostics (read by diag.Watchdog)
@@ -1066,7 +1076,8 @@ class Scanner(threading.Thread):
                 # configurations saved before n_samples / scan_mode / coarse_step / aim_* / fin_balayage + fb_* existed: defaults
                 err = self.update({**{k: DEFAULTS[k] for k in ("n_samples", "scan_mode", "coarse_step", "aim_width",
                                                                "aim_persist", "range_corr") + FB_KEYS},
-                                   **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}})
+                                   **{k: v for k, v in cfg.items() if k in DEFAULTS and k not in CONFIG_SKIP}},
+                                  keep_fixed=True)
                 if err:
                     return err
                 with self.lock:
@@ -1090,7 +1101,9 @@ class Scanner(threading.Thread):
         return None
 
     # ---------------------------------------------------------------- control (HTTP threads)
-    def update(self, changes: dict) -> str | None:
+    def update(self, changes: dict, keep_fixed: bool = False) -> str | None:
+        """Queue setting changes. --rejeu: a setting of the measurement (self.fixed) cannot change; the same value
+        passes, another one is refused (keep_fixed: dropped silently, for a loaded configuration)."""
         clean: dict[str, Any] = {}
         for k, v in changes.items():
             if k not in DEFAULTS:
@@ -1116,6 +1129,12 @@ class Scanner(threading.Thread):
                     clean[k] = float(v)
             except (TypeError, ValueError):
                 return f"valeur invalide pour {k} : {v!r}"
+        fixed = getattr(self, "fixed", {})  # (tests build a bare Scanner)
+        moved = [k for k in clean if k in fixed and not _same(clean[k], fixed[k])]
+        if moved and not keep_fixed:
+            return ("figé par l'enregistrement (rejeu) : " + ", ".join(f"{k} = {fixed[k]}" for k in moved))
+        for k in moved:
+            del clean[k]
         if "bw_mhz" in clean and not 100 <= clean["bw_mhz"] <= 500:
             return "bande hors de 100..500 MHz"
         for k in ("bscan_lo", "bscan_hi"):
@@ -1776,13 +1795,23 @@ class Scanner(threading.Thread):
     def run(self) -> None:
         self.proc.start()
         try:
+            replay = getattr(self.radar.sdr, "begin_sweep", None) and self.radar.sdr  # --rejeu (sources/rejeu.py)
             while not self.stop_flag.is_set():
                 self._at("réglages")
+                changed = bool(self.pending)
                 self._apply_pending()
+                if changed and replay:
+                    replay.refresh()  # paused replay: show the same sweep with the new settings
                 if self.settings["paused"]:
                     self._at("pause")
                     time.sleep(0.05)
                     continue
+                if replay and (self.settings["stare"] or self.plan is None or (self.pos == 0 and self.phase != "fine")):
+                    # start of a sweep: the replay bar decides (next recorded sweep, pause, end, seek)
+                    if not replay.begin_sweep():
+                        self._at("pause")
+                        time.sleep(0.02)
+                        continue
                 self._step()
         except Exception as e:  # noqa: BLE001  report, then let main() clean up
             import traceback
@@ -2271,7 +2300,7 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 self._send(200, f.read_bytes(), MIME[f.suffix])
             elif path == "/api/replay":  # --rejeu: position, marks (radar/sources/rejeu.py); {} otherwise
                 sdr = scanner.radar.sdr
-                self._json(sdr.state() if hasattr(sdr, "state") else {})
+                self._json({**sdr.state(), "fixed": scanner.fixed} if hasattr(sdr, "state") else {})
             elif path == "/api/config":
                 self._json(scanner._config())
             elif path == "/api/configs":
@@ -2330,7 +2359,7 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 return
             if self.path == "/api/settings":
                 err = scanner.update(body)
-            elif self.path == "/api/replay":  # {action: play|pause|seek|all, k}
+            elif self.path == "/api/replay":  # {action: play|pause|seek|sequence, k}
                 sdr = scanner.radar.sdr
                 err = sdr.control(str(body.get("action")), body.get("k")) if hasattr(sdr, "control") else "pas de rejeu"
             elif self.path == "/api/background":
@@ -2455,7 +2484,8 @@ def main() -> None:
         # without --config: every setting of the recording (as on the field); with --config: its processing
         # settings, but the acquisition stays the recording's (the data cannot change)
         keys = REPLAY_ACQ_KEYS if args.config else set(DEFAULTS) - CONFIG_SKIP
-        err = scanner.update({k: v for k, v in rec_settings.items() if k in keys and k in DEFAULTS})
+        err = scanner.update({k: v for k, v in rec_settings.items() if k in keys and k in DEFAULTS}, keep_fixed=True)
+        scanner.fixed = {k: v for k, v in rec_settings.items() if k in REPLAY_ACQ_KEYS and k in DEFAULTS}
         what = "acquisition" if args.config else "tous les réglages"
         print(f"rejeu : {what} de l'enregistrement appliqués{' (' + err + ')' if err else ''}", flush=True)
         scanner._status(f"REJEU : {rec_label}")

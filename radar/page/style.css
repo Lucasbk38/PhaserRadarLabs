@@ -103,3 +103,8 @@ details[open] summary{margin-bottom:3px}
 .rpTick:hover{color:var(--txt)}
 #rpInfo{white-space:nowrap}
 #rpMark{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}
+#rpSeq{max-width:22em;font-family:var(--mono)}
+.rpnote{margin:4px 0 8px;padding:6px 8px;border:1px solid var(--warn);border-radius:4px;color:var(--txt);font-size:12px;line-height:1.35}
+.rpnote b{color:var(--warn)}
+label.fige{opacity:.5}
+label.fige::after,button.fige::after{content:" \1F512";font-size:10px}
