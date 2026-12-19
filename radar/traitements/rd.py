@@ -92,17 +92,25 @@ def range_doppler(y: np.ndarray, p: RDParams, start: int) -> tuple[np.ndarray, n
         ramps = np.stack([y[s + guard:s + guard + L] for s in starts])  # (n_ramps, L)
         R = np.fft.fft(ramps * w_r, p.nfft_r, axis=1)  # range: positive frequencies = targets
         ramp_dt = 2 * p.ramp_s
+    P, fd = mti_rampes(R, ramp_dt, p, float(np.sum(w_r)))
+    ranges = f_r * 3e8 / (2 * p.slope) - p.range_offset
+    return P, ranges, fd
+
+
+def mti_rampes(R: np.ndarray, ramp_dt: float, p: RDParams, w_sum: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+    """Cœur du MTI sur une matrice de rampes déjà passées en distance (rampes x cases, complexe) : moyenne des rampes
+    retirée (mti "mean"), FFT en vitesse (Hann), vitesses sous notch_mps mises à zéro. Sert au serveur (range_doppler)
+    et, tel quel, aux chirps de Kraft (kraft/bis/comparaison_kraft.py). Renvoie (puissance (Doppler, cases), Hz)."""
     if p.mti == "mean":
         R = R - R.mean(0, keepdims=True)
     nr = R.shape[0]
     w_d = np.hanning(nr)[:, None]
     D = np.fft.fftshift(np.fft.fft(R * w_d, p.nfft_d, axis=0), axes=0)
-    P = np.abs(D) ** 2 / (np.sum(w_r) ** 2 * np.sum(w_d) ** 2)
-    ranges = f_r * 3e8 / (2 * p.slope) - p.range_offset
+    P = np.abs(D) ** 2 / (w_sum ** 2 * np.sum(w_d) ** 2)
     fd = np.fft.fftshift(np.fft.fftfreq(p.nfft_d, ramp_dt))
     if p.notch_mps > 0 and p.mti != "none":
         P[np.abs(fd) <= max(2 * p.notch_mps / p.lam, 0.5 * abs(fd[1] - fd[0])), :] = 0.0
-    return P, ranges, fd
+    return P, fd
 
 
 def mti_profile(x: np.ndarray, p: RDParams, i0: int = 0) -> tuple[np.ndarray, np.ndarray, dict]:
