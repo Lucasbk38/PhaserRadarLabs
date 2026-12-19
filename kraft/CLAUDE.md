@@ -20,7 +20,7 @@ les recopier (le cœur doit rester strictement le sien).
 |---|---|
 | `origine/` | Ses 8 scripts + README, tels quels. |
 | `equipe/` | Les mêmes scripts **modifiés par Lucas** (anciennement à la racine du dépôt), plus `FMCW_Radar_CFAR.py`, `FMCW_Radar_Scan.py` (appli Qt abandonnée) et `utils.py` (adresses, copie de `radar/utils.py`). |
-| `bis/` | Nos adaptations (étape 4 : rejeu de nos enregistrements, intégration au serveur). |
+| `bis/` | Nos adaptations : `kraft_coeur.py` (son traitement, tel quel), `decoupeur.py` (nos captures → chirps). |
 | `videos/` | `SYNTHESE.md` (ce qu'il faut retenir, tableau Kraft contre nous), `transcriptions/` (21 vidéos, parties 1–7 de « Drone Tracking Radar »), `raw/` (sous-titres, descriptions ; les `.info.json` restent en local). |
 
 Écarts `equipe/` contre `origine/` (lignes ajoutées/supprimées, hors espaces et fins de ligne) :
@@ -74,12 +74,14 @@ les recopier (le cœur doit rester strictement le sien).
 | Émission | cornet seul : drone à ~100 m ; puis +22 dB d'ampli (données publiées) | cornet, aucun ampli |
 | Faisceau | fixe | balayage |
 
-**Découpage de nos captures en chirps** (étape 4, mesuré sur `sweep_00100.npz` du 2026-12-18, faisceau 0°) : la
-fréquence instantanée repliée de la fuite forme un carré net d'environ ±600 Hz, bascules franches toutes les 300
-échantillons (période 600 = 1 ms), écart entre périodes 20 Hz. Proposition : repérer chaque début de montée sur la
-fuite, sauter 10 % de la rampe (comme Kraft), garder le reste de la montée, soit ~54 chirps × 270 points par angle.
-Vérifier en simulation (vérité connue), par la netteté des bascules sur chaque capture, puis au banc (capture TDD
-contre capture continue).
+**Découpage de nos captures en chirps : fait** (`bis/decoupeur.py`, détails et résultats dans
+`rapports/dev/kraft-decoupage.md`). Demi-période fixe de 300,000 échantillons (PLL), décalage trouvé par moyenne
+circulaire des bascules de la fuite (110/110 bascules, écart RMS < 2 échantillons) ; montées seulement, 10 % sautés :
+54 chirps × 264 points par faisceau. Les montées donnent les distances positives de sa formule.
+
+**Son cœur** : `bis/kraft_coeur.py` exécute `pulse_canceller` et `freq_process` extraits de `origine/` par l'AST
+(aucune copie). Ses données reproduites (drone à ~89 m, trame 36). Son `pulse_canceller` laisse la dernière ligne
+(2 impulsions) non initialisée (`np.empty`) : mise à zéro entre ses deux fonctions, sinon des NaN.
 
 ## Les 4 façons de faire tourner son code (validé le 2026-12-19)
 

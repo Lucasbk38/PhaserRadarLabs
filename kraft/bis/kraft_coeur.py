@@ -96,6 +96,11 @@ class Kraft:
         data = np.asarray(self.all_data[i])
         if mti != "none":
             Chirp2P, Chirp3P = self.ns["pulse_canceller"](data)
+            # Sa fonction crée ses matrices avec np.empty et ne remplit pas la dernière ligne (2 impulsions) ni les
+            # deux dernières (3 impulsions) : mémoire non initialisée, parfois des NaN qui envahissent toute la FFT
+            # (vu sur nos données). On les met à zéro entre ses deux fonctions, sans toucher à son code.
+            Chirp2P[-1:, :] = 0
+            Chirp3P[-2:, :] = 0
             return self.ns["freq_process"](Chirp3P if mti == "3pulse" else Chirp2P)
         return self.ns["freq_process"](data)
 

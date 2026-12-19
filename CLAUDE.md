@@ -108,9 +108,13 @@ PAGE unique ↔ SERVEUR unique → MOTEUR : angle → **Source** → **Trame** �
 
 ## 8. À faire / points ouverts
 
-- **MTI sur le matériel** : pic parasite fixe à 12,3 m sur tous les enregistrements du 2026-12-18. **La synchro
-  des rampes marche** (qualité 0,50 = maximum de `sync_offset`, carré de fuite net ±600 Hz) : chercher la cause
-  dans la suite du traitement (`radar/traitements/rd.py`).
+- **Raie parasite à ±18,3 kHz du ton** (le « 12,3 m » de tous les enregistrements du 2026-12-18) : fréquence fixe,
+  même niveau en montée et en descente, non synchronisée avec la rampe → en distance-vitesse à 11,2 m, +2,7 m/s
+  (harmonique à 24,9 m, +7 m/s), le MTI ne l'efface pas. Le fond fixe l'efface. Source à trouver (alimentation,
+  horloge, USB ?) ; test terrain : changer la bande, elle doit changer de distance. Voir `rapports/dev/kraft-decoupage.md`.
+- **Drone pas au-dessus du champ vide dans les enregistrements du 2026-12-18** (humain vu à 10–20 m, pas à 40 m) :
+  il faut plus de signal (descentes + lectures multiples, faisceau fixe et captures longues, ampli, forme d'onde de
+  Kraft), pas seulement un meilleur traitement.
 - Calibration à 100 MHz : pas sous ~8 m ; objet à 10 m mesuré à 10,35 m, −2,7° : correction distance 1,05 m à
   confirmer.
 - Recaler le simulateur sur les niveaux mesurés (humain 10/20/40 m, drone 20/30 m) ; plaque métallique au prochain
