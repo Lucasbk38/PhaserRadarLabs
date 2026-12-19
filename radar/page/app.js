@@ -316,6 +316,7 @@ function applySettings(s) {
   if (s.taper != null && $('sTaper') !== act) $('sTaper').value = s.taper;
   if (s.cfar_smallest != null) $('cSmall').checked = !!s.cfar_smallest;
   if (s.mti != null) $('cMti').checked = !!s.mti;
+  if (s.coherent != null) $('cCoh').checked = !!s.coherent;
   if (s.stare != null) $('spStare').checked = !!s.stare;
   if (s.auto_gain != null) $('gAuto').checked = !!s.auto_gain;
   if (s.fin_balayage != null && $('fbOn') !== act) $('fbOn').checked = !!s.fin_balayage;
@@ -610,6 +611,7 @@ function bindControls() {
   $('spStareAng').onchange = postStare;
   $('cSmall').onchange = () => post('/api/settings', { cfar_smallest: $('cSmall').checked });
   $('cMti').onchange = () => post('/api/settings', { mti: $('cMti').checked });
+  $('cCoh').onchange = () => post('/api/settings', { coherent: $('cCoh').checked });
   $('btnAutocal').onclick = () => {
     const txt = $('acPoints').value.trim();
     if (!txt) { showMsg('calibration auto lancée : progression et journal sous le bouton'); post('/api/autocal', {}); return; }

@@ -75,6 +75,7 @@ sys.path.insert(0, str(HERE))
 from sources import phaser as core  # noqa: E402  radar/sources/phaser.py: Pluto + Phaser acquisition
 import diag  # noqa: E402  radar/diag.py: log file + watchdog
 from traitements import rd as rdmod  # noqa: E402  radar/traitements/rd.py: software chirp sync + range-Doppler + MTI
+from traitements import coherent as cohmod  # noqa: E402  radar/traitements/coherent.py: chirps + complex background
 
 # ============================================================================ settings
 TAPERS = {
@@ -117,6 +118,10 @@ DEFAULTS: dict[str, Any] = {
     "mti": False,
     "mti_notch": 0.5,    # m/s: slower radial speeds discarded after the MTI (leaves, grass in the wind)
     "mti_bg_db": 3.0,    # MTI background: a cell must exceed the recorded level (moving leaves) by this much
+    # coherent (radar/traitements/coherent.py, rapports/dev/humain-coherent.md): ramps cut on the leakage, complex profile,
+    # complex background of several empty sweeps with its fluctuation; the profile shown is the change against that
+    # background in units of its fluctuation (0 dB = normal empty field). Takes precedence over mti.
+    "coherent": False,
 }
 N_SAMPLES_CHOICES = (4096, 8192, 16384, 32768, 65536)
 SCAN_MODES = ("full", "adaptive", "aim")
@@ -141,6 +146,7 @@ SETTLE_BAND_M = (0.4, 1.5)  # settle test: the TX -> RX leakage is searched in t
 SETTLE_GAP_DB = 6.0         # settle test: beams A and B must differ by more than this to conclude
 SETTLE_SAME_DB = 1.0        # ... and two buffers closer than this are "the same level"
 BG_READS = 4           # captures averaged per angle for the background sweep
+COH_BG_SWEEPS = 6      # coherent background: sweeps recorded (x BG_READS captures per angle), to measure the fluctuation
 EDGE_MARGIN_M = 1.0    # targets searched up to max range + this, then cut (no false edge targets)
 RAM_SLOTS = 121        # ADAR1000 beam positions 0..120
 PHASE_STEP = 2.8125    # ADAR1000 phase LSB (deg), same rounding as pyadi-iio
@@ -441,6 +447,38 @@ def mti_reads(raw: list, radar: core.Radar, grid: Any, notch: float) -> tuple[li
     return each, np.mean(each, axis=0), float(np.mean(qs))
 
 
+def proc_mode(s: dict) -> str:
+    """Processing of the captures: "coherent" (takes precedence), "mti" or "spectre" (the long FFT)."""
+    return "coherent" if s.get("coherent") else ("mti" if s.get("mti") else "spectre")
+
+
+def coh_params(radar: core.Radar) -> cohmod.Params:
+    return cohmod.Params(fs=core.sample_rate, tone=radar.tone_freq, ramp_s=radar.ramp_time_s, slope=radar.slope,
+                         range_offset=radar.range_offset)
+
+
+def coherent_reads(raw: list, radar: core.Radar, grid: Any, fond: Any = None,
+                   i: int = 0) -> tuple[list, np.ndarray, float, list]:
+    """Coherent profile of each raw buffer (radar/traitements/coherent.py), put on the bins of the usual spectrum
+    like mti_reads. With a coherent background (fond): change against it, in units of its fluctuation (power 1 =
+    normal empty field); without: |profile|^2. Returns (per-read amplitudes, mean amplitude, worst ramp-cut error
+    in samples, complex profiles for a background being recorded). A capture that cannot be cut gives a flat 1."""
+    p = coh_params(radar)
+    each, profs, err = [], [], 0.0
+    for data in raw:
+        try:
+            prof, e = cohmod.profil(np.asarray(data[0]) + np.asarray(data[1]), p)
+        except ValueError:
+            each.append(np.ones(len(grid.bin_range)))
+            err = float("inf")
+            continue
+        profs.append(prof)
+        err = max(err, e)
+        val = fond.changement(prof, i) if fond is not None else np.abs(prof) ** 2
+        each.append(np.sqrt(np.maximum(cohmod.sur_grille(val, p, grid.bin_range), 0.0)))
+    return each, np.mean(each, axis=0), err, profs
+
+
 def mag_and_peak(raw: list) -> tuple[np.ndarray, float]:
     """Mean magnitude spectrum of the raw buffers, and the ADC peak (dBFS, 0 = full scale)
     over both channels, I and Q."""
@@ -457,11 +495,23 @@ class BgState:
     """Recorded background (magnitude per angle). A new object replaces it at every record /
     clear, so an in-flight item keeps writing to the object it was captured under."""
 
-    def __init__(self, arr: np.ndarray | None = None, recording: bool = False, mti: bool = False) -> None:
+    def __init__(self, arr: np.ndarray | None = None, recording: bool = False, mti: bool = False,
+                 kind: str | None = None, coh: Any = None) -> None:
         self.arr = arr
         self.done = np.zeros(len(arr), bool) if arr is not None else np.zeros(0, bool)
         self.recording = recording
         self.mti = mti  # recorded on the MTI profile (moving leaves) or on the plain spectrum: used only in that mode
+        self.kind = kind or ("mti" if mti else "spectre")  # proc_mode it was recorded in: used only in that mode
+        self.coh = coh  # coherent: cohmod.Fond (complex mean + fluctuation per angle)
+        n = len(arr) if arr is not None else 0
+        self.coh_acc: list = [[] for _ in range(n)]  # coherent recording: complex profiles per angle
+        self.coh_cnt = np.zeros(n, int)               # ... and sweeps seen per angle
+
+    def usable(self, s: dict) -> bool:
+        """Recorded in the current processing mode, and complete."""
+        if self.recording or self.kind != proc_mode(s):
+            return False
+        return self.coh is not None if self.kind == "coherent" else self.arr is not None
 
 
 def apply_bg(power: np.ndarray, bg_mag: np.ndarray, s: dict) -> np.ndarray:
@@ -1170,6 +1220,8 @@ class Scanner(threading.Thread):
         if not hasattr(sdr, "iter_sweeps"):
             return "fond d'une séquence : seulement en rejeu"
         s, grid = dict(self.settings), self.grid
+        if proc_mode(s) == "coherent":
+            return self._coherent_background_from(seq, s, grid)
         mti = bool(s.get("mti"))
         acc = np.zeros((len(grid.angles), grid.n_samples))
         cnt = np.zeros(len(grid.angles))
@@ -1198,6 +1250,37 @@ class Scanner(threading.Thread):
             self.bgs = BgState(acc / cnt[:, None], mti=mti)
             self.gen += 1
         self._status(f"fond : moyenne de la séquence {seq} ({n_sw} balayages{', MTI' if mti else ''})")
+        sdr.refresh()
+        return None
+
+    def _coherent_background_from(self, seq: Any, s: dict, grid: Any) -> str | None:
+        """Coherent background from every sweep of a recorded sequence: complex mean + fluctuation per angle."""
+        sdr = self.radar.sdr
+        p = coh_params(self.radar)
+        acc: list = [[] for _ in grid.angles]
+        n_sw = 0
+        try:
+            for ang, iq in sdr.iter_sweeps(str(seq or "")):
+                n_sw += 1
+                for i, a in enumerate(grid.angles):
+                    j = int(np.argmin(np.abs(ang - a)))
+                    if abs(float(ang[j]) - float(a)) > 1e-6:
+                        continue
+                    for x in iq[j]:
+                        x = x.astype(np.float64)
+                        try:
+                            acc[i].append(cohmod.profil(x[0, :, 0] + 1j * x[0, :, 1] + x[1, :, 0] + 1j * x[1, :, 1], p)[0])
+                        except ValueError:
+                            pass
+        except ValueError as e:
+            return str(e)
+        if not n_sw or any(len(v) < 2 for v in acc):
+            return f"séquence {seq} : pas assez de balayages complets pour le fond cohérent"
+        fond = cohmod.Fond(acc, p, float(s["max_range"]))
+        with self.pub_lock:
+            self.bgs = BgState(kind="coherent", coh=fond)
+            self.gen += 1
+        self._status(f"fond cohérent : séquence {seq} ({n_sw} balayages)")
         sdr.refresh()
         return None
 
@@ -1499,12 +1582,16 @@ class Scanner(threading.Thread):
             self._status("fond : impossible en faisceau fixe (il faut un balayage)")
         elif bg_cmd == "record":
             with self.pub_lock:
+                mode = proc_mode(self.settings)
                 self.bgs = BgState(np.zeros((len(self.angles), self.radar.n_samples)), recording=True,
-                                   mti=bool(self.settings.get("mti")))
+                                   mti=mode == "mti", kind=mode)
                 self.gen += 1
             self.plan = None  # a background needs every angle: full cycle whatever scan_mode says
-            self._status("enregistrement du fond" + (" MTI (feuillage)" if self.settings.get("mti") else "")
-                         + " : un balayage, scène vide")
+            if mode == "coherent":
+                self._status(f"enregistrement du fond cohérent : {COH_BG_SWEEPS} balayages, scène vide")
+            else:
+                self._status("enregistrement du fond" + (" MTI (feuillage)" if mode == "mti" else "")
+                             + " : un balayage, scène vide")
         elif bg_cmd == "clear":
             self._drop_bg()
             self._status("fond effacé")
@@ -1525,7 +1612,10 @@ class Scanner(threading.Thread):
                 r.sdr.rx()
             raw = read_raw(r, reads)
             mag, a = mag_and_peak(raw)
-            if self.settings.get("mti"):
+            mode = proc_mode(self.settings)
+            if mode == "coherent":
+                _, mag, _, _ = coherent_reads(raw, r, self.grid, bgs.coh if bgs.usable(self.settings) else None, i)
+            elif mode == "mti":
                 _, mag, _ = mti_reads(raw, r, self.grid, float(self.settings.get("mti_notch", 0.5)))
             adc = max(adc, a)
             if ac is not None and ac["running"]:
@@ -1533,7 +1623,7 @@ class Scanner(threading.Thread):
                 ac["cap_reads"] += nr
                 ac["done_reads"] += nr
                 self._ac_pub()
-            if bgs.arr is not None and not bgs.recording and bgs.mti == bool(self.settings.get("mti")):
+            if mode != "coherent" and bgs.usable(self.settings):
                 out[i] = apply_bg(mag**2, bgs.arr[i], self.settings)
             else:
                 out[i] = mag**2
@@ -2094,13 +2184,25 @@ class Scanner(threading.Thread):
         r = self.radar
         t2 = time.perf_counter()
         each, mag, adc = mag_reads(it["raw"])
-        mti_q = None
-        if s.get("mti"):
-            each, mag, mti_q = mti_reads(it["raw"], r, grid, float(s.get("mti_notch", 0.5)))
+        mti_q = coh_err = None
+        mode = proc_mode(s)
         bgs: BgState = it["bg"]
-        use_bg = bgs.arr is not None and not bgs.recording and bgs.mti == bool(s.get("mti"))
         recorded = False
-        if it["rec"] and bgs.recording and bgs.arr is not None:
+        if mode == "coherent":
+            each, mag, coh_err, profs = coherent_reads(it["raw"], r, grid, bgs.coh if bgs.usable(s) else None, i)
+            if it["rec"] and bgs.recording and bgs.kind == "coherent" and bgs.arr is not None:
+                bgs.coh_acc[i].extend(profs)
+                bgs.coh_cnt[i] += 1
+                bgs.done[i] = bgs.coh_cnt[i] >= COH_BG_SWEEPS
+                if bgs.done.all():
+                    bgs.coh = cohmod.Fond(bgs.coh_acc, coh_params(r), float(s["max_range"]))
+                    bgs.coh_acc = []
+                    bgs.recording = False
+                    recorded = True
+        elif mode == "mti":
+            each, mag, mti_q = mti_reads(it["raw"], r, grid, float(s.get("mti_notch", 0.5)))
+        use_bg = mode != "coherent" and bgs.usable(s)
+        if mode != "coherent" and it["rec"] and bgs.recording and bgs.arr is not None:
             bgs.arr[i], bgs.done[i] = mag, True
             if bgs.done.all():
                 bgs.recording = False
@@ -2156,6 +2258,9 @@ class Scanner(threading.Thread):
         }
         if mti_q is not None:
             step["mti_q"] = round(mti_q, 2)  # quality of the ramp sync on the leakage (0..1)
+        if coh_err is not None:
+            step["coh_err"] = round(coh_err, 2) if np.isfinite(coh_err) else None  # ramp cut error (samples)
+            step["coh_bg"] = bgs.usable(s)  # profile = change against a coherent background
         with self.pub_lock:
             if it["gen"] != self.gen:
                 return  # the grid, the buffer size or the background changed since the capture

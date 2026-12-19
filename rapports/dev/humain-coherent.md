@@ -9,7 +9,7 @@ python kraft/bis/humain_coherent.py donnees/terrain-2026-12-18/20261218-151424 r
 
 ![changement cohérent](img/humain-coherent.png)
 
-## Méthode (`kraft/bis/coherent.py`)
+## Méthode (`radar/traitements/coherent.py`, le même code dans le serveur, en rejeu et sur le terrain)
 
 1. Chaque capture est découpée en montées (`decoupeur.py`), ramenée à 0 Hz avec l'indice **absolu**
    d'échantillon, FFT de chaque montée puis **moyenne cohérente** des 54 montées : un profil complexe par angle.
@@ -25,17 +25,19 @@ moitié) ; la soustraction en puissance (ce que fait le serveur) n'en retire pre
 
 | Séquence | Annoncé | Vu | Changement moyen | Balayages > 6 dB | Témoin f au même endroit |
 |---|---|---|---|---|---|
-| c | 10 m | 8,9 m | +24 dB | 100 % | +2,6 dB, 4 % |
-| d | 20 m | 16,8 m (0° et +8°) | +13 dB | 91 % | +1,9 dB, 13 % |
-| e | 40 m | 37,5 m (0° seulement) | +8 dB | 70 % | +1,0 dB, 9 % |
+| c | 10 m | 10,1 m | +26 dB | 96 % | +1,9 dB, 13 % |
+| d | 20 m | 17,5 m (0° et +8°) | +13 dB | 91 % | +0,4 dB, 4 % |
+| e | 40 m | 38,2 m (0° seulement) | +7 dB | 61 % | +1,0 dB, 9 % |
 
-- Distances mesurées 1 à 3 m plus courtes que les distances annoncées (même écart qu'avec le traitement par
-  chirps de Kraft : constante à étalonner).
-- **Inconnu** : dans c (+10 dB) et surtout d (+15 dB, 100 % des balayages), quelque chose à **39,3–39,7 m, 0°**,
-  absent de f et décalé à 37,5 m dans e. Une deuxième personne vers 40 m pendant c et d ?
-- Peigne 8,9 / 12,5 / 16,0 m dans certains balayages de d (et un de f) : la raie parasite à 18,3 kHz, qui ne se
+- Distances : 10,1 / 17,5 / 38,2 m pour 10 / 20 / 40 m annoncés (mêmes conventions que le serveur :
+  `range_offset` contient déjà `range_corr`). La première version de ce rapport retirait `range_corr` deux fois
+  (0,7 m de trop).
+- **Inconnu** : dans c (+10 dB) et surtout d (+15 dB, 100 % des balayages), quelque chose à **40,0–40,4 m, 0°**,
+  absent de f et décalé à 38,2 m dans e. Rien ne devait s'y trouver (arbres de la clairière sur les côtés) :
+  à surveiller. Une deuxième personne vers 40 m pendant c et d ?
+- Peigne 9,6 / 13,2 / 16,7 m dans certains balayages de d (et un de f) : la raie parasite à 18,3 kHz, qui ne se
   moyenne pas toujours sur les montées.
-- L'écho « fixe » à 20,8 m, -8° / -16° : il **fluctue dans f** (variance 12 à 22 dB au-dessus de c, d, e) ;
+- L'écho « fixe » à 21,5 m, -8° / -16° : il **fluctue dans f** (variance 12 à 22 dB au-dessus de c, d, e) ;
   quelque chose bougeait là pendant f. Ce n'est pas l'humain.
 
 ## Conclusion
@@ -43,3 +45,20 @@ moitié) ; la soustraction en puissance (ce que fait le serveur) n'en retire pre
 L'humain est **mesurable** à 10, 20 et 40 m avec les réglages du 2026-12-18. Ce qui empêchait de le voir, c'est
 le traitement : FFT longue sur des rampes non synchronisées et fond soustrait en puissance. Il faut un traitement
 cohérent (découpage en chirps, alignement de phase, fond complexe).
+
+## Dans le serveur (case « Cohérent », config « humain rejeu »)
+
+Réglage `coherent` (prioritaire sur `mti`) : profil cohérent remis sur les cases de la FFT longue, puis CFAR, affichage
+et fin de balayage inchangés. Fond : « Fond = cette séquence » (rejeu) ou « Enregistrer un fond » (terrain :
+6 balayages × 4 lectures, scène vide). Testé en simulation de scène (fond enregistré, découpage à 0,2–0,6 échantillon).
+
+Rejeu, fond = f, `fin_balayage`, sources de la fin de balayage dans une fenêtre autour de l'humain (±12°) :
+
+| Biais / lissage | c (10 m) | d (20 m) | e (40 m) | f (vide) | Fausses sources / balayage |
+|---|---|---|---|---|---|
+| 6 / 5 | 100 % | 96 % | 74 % | 0 % | ~14 |
+| **10 / 9 (config)** | 100 % | 83 % | 39 % | 0 % | ~1,3 |
+| 12 / 9 | 100 % | 57 % | 17 % | 0 % | ~0,3 |
+
+f est comparé à son propre fond : son taux de fausses sources est optimiste. Changement normalisé ~ loi
+exponentielle : à 6 dB, ~1,8 % des cases passent le seuil, d'où les fausses sources.

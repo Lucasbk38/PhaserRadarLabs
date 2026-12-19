@@ -175,18 +175,18 @@
    "mti_notch": 0.1
   },
   "humain rejeu": {
-   "bscan_lo": -18,
-   "bscan_hi": 20,
+   "bscan_lo": -5,
+   "bscan_hi": 25,
    "aim_persist": 3,
    "aim_width": 20,
    "auto_gain": true,
    "avg_reads": 1,
    "bw_mhz": 100,
-   "cfar_bias": 7,
+   "cfar_bias": 10,
    "cfar_guard": 26,
    "cfar_ref": 45,
    "cfar_smallest": false,
-   "cfar_smooth": 5,
+   "cfar_smooth": 9,
    "coarse_step": 8,
    "elem_gain": 127,
    "fb_bound": 4,
@@ -215,7 +215,8 @@
    "taper": "Uniforme",
    "tx_gain": 0,
    "mti": false,
-   "mti_notch": 0.1
+   "mti_notch": 0.1,
+   "coherent": true
   }
  },
  "default": "drone"
