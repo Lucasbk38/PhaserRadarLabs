@@ -10,7 +10,7 @@ Récupéré le 2026-12-19 (22 vidéos, 21 avec transcription ; les 2 vidéos « 
 |---|---|---|
 | Drone | DJI Mini 3 Pro, 249 g, plastique | drone, alt. 3,7 m |
 | Antenne émission | cornet Pasternack PE9856 (~1000 $) puis cornet X « sat amateur » eBay (~100 $), gain comparable | cornet |
-| Ampli émission | **HMC451, +22 dB → ~100 mW** (sans : −3 dBm ≈ 0,5 mW mesuré) | aucun (TX 0) |
+| Ampli émission | **aucun d'abord : drone déjà vu à ~100 m avec le cornet seul** [06:31] (Phaser seul ≈ −3 dBm ≈ 0,5 mW) ; ensuite HMC451 +22 dB → ~100 mW [07:02] : « return a bit better », saturation de près | aucun (TX 0) |
 | Réception | réseau 8 éléments du Phaser, **faisceau fixe à 0°**, taper Blackman | balayage −24…+24° pas 8° |
 | Fréquence | ~10,3 GHz | 12 GHz |
 | Largeur de bande | **500 MHz** | 100 MHz |
@@ -53,7 +53,12 @@ https://ez.analog.com/adiacademy/university-program/m/file-uploads/3426 (fichier
 1. Son traitement suppose des **chirps synchronisés par le TDD** (début de chirp connu, partie linéaire seule).
    Nos enregistrements du 18/12 sont en rampe **triangulaire continue sans TDD** : son code ne peut pas les lire tel quel,
    il faut un adaptateur qui découpe nos buffers en chirps (c'est exactement ce que `sync_offset` tentait).
-2. Écarts de matériel qui pèsent sur la portée : **ampli +22 dB** (nous : aucun), 500 MHz / 4 MS/s, faisceau fixe
-   (nous balayons 7 angles : moins de temps par angle).
+2. **L'ampli n'est pas la raison de sa portée** : drone vu à ~100 m avec le cornet seul, à une puissance comparable
+   à la nôtre (gain de notre cornet face au sien : non vérifié). Ce qui nous sépare : la forme d'onde (dent de scie
+   300 µs déclenchée, 500 MHz, 4 MS/s), l'intégration cohérente (256 chirps, FFT 2D, ~24 dB) et le MTI, plus le
+   faisceau fixe (nous balayons 7 angles : moins de temps par angle).
+   Attention : son MTI efface un drone **immobile** [05:01–05:22] (reste le micro-Doppler, écarté chez nous) ; notre
+   priorité est le drone stationnaire : à compléter (dérive naturelle, fond fixe sans MTI, intégration longue).
+   Ses données publiées (« amp ») sont **avec** ampli : environ 22 dB d'écho en plus que notre configuration.
 3. Le rejeu de **ses propres données** (si on les obtient) donnerait une référence : son code + ses données = son
    drone à 100 m, à comparer ensuite avec son code + nos données.

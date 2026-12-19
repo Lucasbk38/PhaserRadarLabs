@@ -52,13 +52,17 @@ les recopier (le cœur doit rester strictement le sien).
 
 - 4 MS/s, 500 MHz, **dent de scie unique de 300 µs déclenchée par TDD** (`ramp_mode = "single_sawtooth_burst"`,
   `tx_trig_en = 1`), PRI 0,5 ms, 256 chirps par trame, faisceau fixe 0°, taper Blackman.
-- Matériel : ampli HMC451 +22 dB (~100 mW), cornet. Traitement : range-Doppler + MTI 2 impulsions avec réalignement
-  de phase par corrélation.
+- Matériel : cornet. **Drone déjà vu à ~100 m avec le cornet seul, sans ampli** ([06:31] de la transcription) ;
+  l'ampli HMC451 (+22 dB, ~100 mW) ajouté ensuite améliore un peu l'écho et sature de près. **Ne pas présenter
+  l'ampli comme la raison de sa portée** : ce sont la forme d'onde, l'intégration (256 chirps, ~24 dB) et le MTI.
+- Traitement : range-Doppler + MTI 2 impulsions avec réalignement de phase par corrélation. Son MTI efface un drone
+  **immobile** [05:01] : insuffisant seul pour notre priorité (drone stationnaire).
 - Données : `donnees/kraft-partie7/phaser_amp_4MSPS_500M_300u_256_m3dB.npy` (77 trames × 256 chirps × 1079
   points, complex128, 340 Mo, **non versionné**) et `..._config.npy` =
   `[sample_rate, signal_freq, output_freq, num_chirps, chirp_BW, ramp_time_s, frame_length_ms]`
   = `[4e6, 1e5, 9.9e9, 256, 5e8, 3e-4, 0.5]`. Source : zip « amp_radar_data » d'ez.analog.com (file-uploads 3426,
-  site injoignable depuis FOND015 : téléchargement par navigateur).
+  site injoignable depuis FOND015 : téléchargement par navigateur). Préfixe « amp » : prise **avec** ampli (≈ 22 dB
+  d'écho en plus que nous) ; la prise sans ampli ne semble pas publiée (à vérifier sur la page).
 - Format : `all_data[trame] = rx_bursts` (chirps × points de la partie linéaire, somme ch0 + ch1).
 
 ## Nous contre lui
@@ -67,7 +71,7 @@ les recopier (le cœur doit rester strictement le sien).
 |---|---|---|
 | Rampe | dent de scie 300 µs, déclenchée (TDD) | triangulaire continue 500 µs, non déclenchée (`tx_trig_en = 0`) |
 | Bande, échantillonnage | 500 MHz, 4 MS/s | 100 MHz (cornet 90 m), 0,6 MS/s |
-| Émission | +22 dB d'ampli | aucun ampli |
+| Émission | cornet seul : drone à ~100 m ; puis +22 dB d'ampli (données publiées) | cornet, aucun ampli |
 | Faisceau | fixe | balayage |
 
 **Découpage de nos captures en chirps** (étape 4, mesuré sur `sweep_00100.npz` du 2026-12-18, faisceau 0°) : la

@@ -4,6 +4,8 @@
 #   Sans option : --serveur (copie + radar sur le Pi + page web).
 #   --local --scene NOM [--port N] : tout sur ce PC, sans radar : simulation radar/scenarios/NOM.json,
 #                     meme serveur et meme page, sur http://localhost:8080 (env mamba phaser).
+#   --local --rejeu DOSSIER [--sequence X] : rejoue un enregistrement (--record) en temps reel, en boucle,
+#                     ex. --rejeu terrain-2026-12-18 --sequence g (drone 30 m). Sequences : repères de marks.jsonl.
 #   --forward (alias --relais) [--forward-port N, defaut 8080] : relais pour les autres PC du reseau du PC (Wi-Fi) :
 #                     http://<IP du PC>:N/ affiche la page du Pi. Tunnel ssh -L 0.0.0.0:N:127.0.0.1:8080, relance s'il
 #                     meurt. Avec --serveur, il demarre une fois le serveur pret. --forward seul : tunnel uniquement.
@@ -31,11 +33,11 @@ if (-not $legacy) {
     $k = $a[$i].TrimStart('-').ToLower()
     if ($alias.ContainsKey($k)) { $k = $alias[$k] }
     if ($k -in 'serveur', 'page', 'copie', 'forward', 'local') { $f[$k] = $true }
-    elseif ($k -in 'pi', 'serveur-args', 'forward-port', 'scene', 'port') {
+    elseif ($k -in 'pi', 'serveur-args', 'forward-port', 'scene', 'port', 'rejeu', 'replay', 'sequence') {
       if ($i + 1 -ge $a.Count) { throw "valeur manquante apres $($a[$i])" }
       $i++; $v[$k] = $a[$i]
     }
-    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 15 | Write-Host; return }
+    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 17 | Write-Host; return }
     else { throw "option inconnue : $($a[$i])  (voir --aide)" }
   }
   if (-not ($f.serveur -or $f.page -or $f.copie -or $f.forward -or $f.local)) { $f.serveur = $true }
@@ -43,14 +45,17 @@ if (-not $legacy) {
 
 # --- Mode local (--local) : le meme radar/server.py sur ce PC, source simulee, page sur localhost ---
 if ($f.local) {
-  if (-not $v.scene) { throw '--local demande une source sans radar : --scene NOM (voir radar/scenarios/)' }
+  if ($v.replay -and -not $v.rejeu) { $v.rejeu = $v.replay }
+  if (-not ($v.scene -or $v.rejeu)) { throw '--local demande une source sans radar : --scene NOM (radar/scenarios/) ou --rejeu DOSSIER (donnees/)' }
   $port = if ($v.port) { [int]$v.port } else { 8080 }
   $envDir = Join-Path $env:USERPROFILE 'miniforge3\envs\phaser'
   $py = Join-Path $envDir 'python.exe'
   if (-not (Test-Path $py)) { throw "python de l'env phaser introuvable : $py (voir windows/setup_env.ps1)" }
   $env:PATH = "$envDir;$envDir\Library\bin;$env:PATH"   # libiio.dll, comme 'mamba activate phaser'
   $env:PYTHONIOENCODING = 'utf-8'
-  $srvArgs = @('-u', 'radar/server.py', '--scene', $v.scene, '--port', "$port")
+  $srvArgs = @('-u', 'radar/server.py', '--port', "$port")
+  if ($v.rejeu) { $srvArgs += @('--rejeu', $v.rejeu); if ($v.sequence) { $srvArgs += @('--sequence', $v.sequence) } }
+  else { $srvArgs += @('--scene', $v.scene) }
   if ($v['serveur-args']) { $srvArgs += @($v['serveur-args'] -split '\s+' | Where-Object { $_ }) }
   $p = Start-Process $py -ArgumentList $srvArgs -NoNewWindow -PassThru
   $null = $p.Handle

@@ -2371,6 +2371,9 @@ def main() -> None:
     ap.add_argument("--sim", action="store_true", help="no hardware: simulated targets")
     ap.add_argument("--scene", default=None,
                     help="no hardware: realistic simulator on this scenario (radar/scenarios/*.json, or a name), real time")
+    ap.add_argument("--rejeu", "--replay", default=None,
+                    help="no hardware: replay a --record session (folder, or a name under donnees/), real time, same page")
+    ap.add_argument("--sequence", default=None, help="with --rejeu: only this marked sequence (e.g. g = drone 30 m)")
     ap.add_argument("--sim-stale", action="store_true", help="with --sim: the first buffer after a beam change is stale")
     ap.add_argument("--steer", choices=["ram-seq", "ram-static", "spi"], default="ram-seq")
     ap.add_argument("--port", type=int, default=8080)
@@ -2396,6 +2399,13 @@ def main() -> None:
         radar = make_scene_radar(Scene.load(sc_path), SimClock(), realtime=True)
         steer: Any = SpiSteer(radar.phaser)
         steer.name = "scene"
+    elif args.rejeu:  # replay of a recording (radar/sources/rejeu.py): fake radar under the same engine and page
+        from sources.rejeu import make_replay_radar
+
+        args.sim = True
+        radar, rec_settings, rec_label = make_replay_radar(args.rejeu, args.sequence)
+        steer: Any = SpiSteer(radar.phaser)
+        steer.name = "rejeu"
     elif args.sim:
         from sources.sim import make_sim_radar  # radar/sources/sim.py
 
@@ -2421,6 +2431,10 @@ def main() -> None:
         shutil.copyfile(CONFIG_EXAMPLE, scanner.config_file)
         print(f"{scanner.config_file} créé à partir de {CONFIG_EXAMPLE.name}", flush=True)
     scanner.load_default_config()
+    if args.rejeu:  # the recording's settings (sweep, buffer size, band, gains): the data cannot change anyway
+        err = scanner.update({k: v for k, v in rec_settings.items() if k in DEFAULTS and k not in CONFIG_SKIP})
+        print(f"rejeu : réglages de l'enregistrement appliqués{' (' + err + ')' if err else ''}", flush=True)
+        scanner._status(f"REJEU : {rec_label}")
     server = ThreadingHTTPServer(("0.0.0.0", args.port), make_handler(scanner, hub))
     server.daemon_threads = True
 
