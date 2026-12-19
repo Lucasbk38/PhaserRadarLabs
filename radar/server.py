@@ -1162,6 +1162,45 @@ class Scanner(threading.Thread):
             self.pending.update(clean)
         return None
 
+    def background_from(self, seq: Any) -> str | None:
+        """--rejeu: background = mean spectrum, angle by angle, of every sweep of a recorded sequence (an empty
+        field, e.g. « a vide »), instead of one sweep recorded with the button. Same use as a recorded background
+        (apply_bg); MTI on: MTI profiles, as a background recorded in MTI mode."""
+        sdr = self.radar.sdr
+        if not hasattr(sdr, "iter_sweeps"):
+            return "fond d'une séquence : seulement en rejeu"
+        s, grid = dict(self.settings), self.grid
+        mti = bool(s.get("mti"))
+        acc = np.zeros((len(grid.angles), grid.n_samples))
+        cnt = np.zeros(len(grid.angles))
+        n_sw = 0
+        try:
+            for ang, iq in sdr.iter_sweeps(str(seq or "")):
+                n_sw += 1
+                for i, a in enumerate(grid.angles):
+                    j = int(np.argmin(np.abs(ang - a)))
+                    if abs(float(ang[j]) - float(a)) > 1e-6:
+                        continue  # incomplete sweep (start / end of a background capture)
+                    for x in iq[j]:
+                        x = x.astype(np.float64)
+                        raw = [[x[0, :, 0] + 1j * x[0, :, 1], x[1, :, 0] + 1j * x[1, :, 1]]]
+                        if mti:
+                            _, mag, _ = mti_reads(raw, self.radar, grid, float(s.get("mti_notch", 0.5)))
+                        else:
+                            _, mag, _ = mag_reads(raw)
+                        acc[i] += mag
+                        cnt[i] += 1
+        except ValueError as e:
+            return str(e)
+        if not n_sw or (cnt == 0).any():
+            return f"séquence {seq} : pas de balayage complet pour le fond"
+        with self.pub_lock:
+            self.bgs = BgState(acc / cnt[:, None], mti=mti)
+            self.gen += 1
+        self._status(f"fond : moyenne de la séquence {seq} ({n_sw} balayages{', MTI' if mti else ''})")
+        sdr.refresh()
+        return None
+
     def background(self, action: str) -> str | None:
         if action not in ("record", "clear"):
             return "action inconnue"
@@ -2359,9 +2398,12 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 return
             if self.path == "/api/settings":
                 err = scanner.update(body)
-            elif self.path == "/api/replay":  # {action: play|pause|seek|sequence, k}
+            elif self.path == "/api/replay":  # {action: play|pause|seek|sequence|fond, k}
                 sdr = scanner.radar.sdr
-                err = sdr.control(str(body.get("action")), body.get("k")) if hasattr(sdr, "control") else "pas de rejeu"
+                if body.get("action") == "fond":  # background = mean of a recorded sequence
+                    err = scanner.background_from(body.get("k"))
+                else:
+                    err = sdr.control(str(body.get("action")), body.get("k")) if hasattr(sdr, "control") else "pas de rejeu"
             elif self.path == "/api/background":
                 err = scanner.background(str(body.get("action")))
             elif self.path == "/api/mark":  # field note, saved with the recording (--record)

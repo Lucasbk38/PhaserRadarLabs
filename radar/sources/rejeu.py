@@ -215,6 +215,16 @@ class ReplaySDR:
                     "t": self._t0_of(k), "playing": self.playing, "ended": self.ended, "seq": self.seq,
                     "seqs": self.seqs, "marks": self.marks}
 
+    def iter_sweeps(self, name: str):
+        """Balayages enregistrés d'une séquence (fond fixe) : (angles, iq) par balayage, iq en comptes ADC
+        (angle, lecture, voie, n, I/Q). ValueError si la séquence est inconnue."""
+        sq = next((q for q in self.seqs if q["name"] == name), None)
+        if sq is None:
+            raise ValueError(f"séquence inconnue : {name}")
+        for k in range(sq["lo"], sq["hi"]):
+            with np.load(self.files[k]) as z:
+                yield z["angle"], z["iq"]
+
     # ---------------------------------------------------------------- interface Pluto
     def rx(self) -> list:
         t_start = time.perf_counter()

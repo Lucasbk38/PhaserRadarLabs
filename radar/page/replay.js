@@ -41,6 +41,33 @@
     note.hidden = false;
   }
 
+  // Fond fixe en rejeu : moyenne d'une séquence enregistrée (champ vide), soustraite comme un fond du bouton
+  function addBgFromSeq() {
+    const fs = $('bgRec').closest('fieldset');
+    const row = document.createElement('div'); row.className = 'row';
+    const sel = document.createElement('select'); sel.id = 'rpBgSeq';
+    sel.title = 'Séquence enregistrée utilisée comme fond (de préférence un champ vide, proche dans le temps)';
+    for (const q of st.seqs) {
+      const o = document.createElement('option'); o.value = q.name; o.textContent = q.name + ' — ' + q.text; sel.appendChild(o);
+    }
+    const vides = st.seqs.filter((q) => /^vide/.test(q.text));   // défaut : dernier « vide » avant la séquence rejouée
+    const before = vides.filter((q) => q.lo <= st.lo);
+    const def = before.length ? before[before.length - 1] : vides[0];
+    if (def) sel.value = def.name;
+    const b = document.createElement('button'); b.textContent = 'Fond = cette séquence';
+    b.title = 'Moyenne de tous les balayages de la séquence, angle par angle, soustraite à chaque balayage';
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'calcul du fond...';
+      const r = await fetch('/api/replay', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                             body: JSON.stringify({ action: 'fond', k: sel.value }) });
+      const j = await r.json().catch(() => ({}));
+      b.disabled = false; b.textContent = 'Fond = cette séquence';
+      if (j.ok === false && typeof showMsg === 'function') showMsg('Erreur : ' + (j.error || 'refusé'), true);
+    };
+    row.appendChild(sel); row.appendChild(b);
+    fs.insertBefore(row, $('bgState'));
+  }
+
   function fillSeqs() {
     seqSel.innerHTML = '';
     const all = document.createElement('option'); all.value = ''; all.textContent = 'toute la session';
@@ -82,7 +109,7 @@
     else { let cur = null; for (const m of st.marks) if (m.k <= st.k) cur = m; markTxt.textContent = cur ? 'repère : ' + cur.text : ''; }
     markTxt.title = markTxt.textContent;
     if (drawnFor !== st.lo + ':' + st.hi) drawMarks();
-    if (!fixedDone && st.fixed) { lockFixed(st.fixed); fixedDone = true; }
+    if (!fixedDone && st.fixed) { lockFixed(st.fixed); addBgFromSeq(); fixedDone = true; }
   }
 
   async function poll() {
