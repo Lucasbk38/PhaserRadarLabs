@@ -4,6 +4,7 @@
 #   Sans option : --serveur (copie + radar sur le Pi + page web).
 #   --local --scene NOM [--port N] : tout sur ce PC, sans radar : simulation radar/scenarios/NOM.json,
 #                     meme serveur et meme page, sur http://localhost:8080 (env mamba phaser).
+#   --config NOM : configuration nommee chargee au demarrage (terrain et local ; sinon celle marquee par defaut).
 #   --local --rejeu DOSSIER [--sequence X] : rejoue un enregistrement (--record) en temps reel, en boucle,
 #                     ex. --rejeu terrain-2026-12-18 --sequence g (drone 30 m). Sequences : repères de marks.jsonl.
 #   --forward (alias --relais) [--forward-port N, defaut 8080] : relais pour les autres PC du reseau du PC (Wi-Fi) :
@@ -33,11 +34,11 @@ if (-not $legacy) {
     $k = $a[$i].TrimStart('-').ToLower()
     if ($alias.ContainsKey($k)) { $k = $alias[$k] }
     if ($k -in 'serveur', 'page', 'copie', 'forward', 'local') { $f[$k] = $true }
-    elseif ($k -in 'pi', 'serveur-args', 'forward-port', 'scene', 'port', 'rejeu', 'replay', 'sequence') {
+    elseif ($k -in 'pi', 'serveur-args', 'forward-port', 'scene', 'port', 'rejeu', 'replay', 'sequence', 'config') {
       if ($i + 1 -ge $a.Count) { throw "valeur manquante apres $($a[$i])" }
       $i++; $v[$k] = $a[$i]
     }
-    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 17 | Write-Host; return }
+    elseif ($k -in 'aide', 'help', 'h', '?') { Get-Content $PSCommandPath -TotalCount 18 | Write-Host; return }
     else { throw "option inconnue : $($a[$i])  (voir --aide)" }
   }
   if (-not ($f.serveur -or $f.page -or $f.copie -or $f.forward -or $f.local)) { $f.serveur = $true }
@@ -54,8 +55,10 @@ if ($f.local) {
   $env:PATH = "$envDir;$envDir\Library\bin;$env:PATH"   # libiio.dll, comme 'mamba activate phaser'
   $env:PYTHONIOENCODING = 'utf-8'
   $srvArgs = @('-u', 'radar/server.py', '--port', "$port")
-  if ($v.rejeu) { $srvArgs += @('--rejeu', $v.rejeu); if ($v.sequence) { $srvArgs += @('--sequence', $v.sequence) } }
-  else { $srvArgs += @('--scene', $v.scene) }
+  $q = { param($s) '"' + $s + '"' }   # Start-Process (PowerShell 5.1) ne met pas de guillemets : noms avec espaces
+  if ($v.rejeu) { $srvArgs += @('--rejeu', (& $q $v.rejeu)); if ($v.sequence) { $srvArgs += @('--sequence', $v.sequence) } }
+  else { $srvArgs += @('--scene', (& $q $v.scene)) }
+  if ($v.config) { $srvArgs += @('--config', (& $q $v.config)) }
   if ($v['serveur-args']) { $srvArgs += @($v['serveur-args'] -split '\s+' | Where-Object { $_ }) }
   $p = Start-Process $py -ArgumentList $srvArgs -NoNewWindow -PassThru
   $null = $p.Handle
@@ -181,6 +184,7 @@ try {
   if ($f.serveur) {
     Stop-PiServer
     $srv = "$($v['serveur-args'])"
+    if ($v.config) { $srv = "--config '$($v.config)' $srv" }   # configuration nommee, comme en local
     $cmd = "cd aeris_scan && python3 -u radar/server.py $srv"
     $p = Start-Process ssh -ArgumentList "-n -o BatchMode=yes $PI ""$cmd""" -NoNewWindow -PassThru
     $null = $p.Handle; $procs += @{ nom = 'serveur'; p = $p }

@@ -12,6 +12,14 @@
   <span id="stareBadge" class="badge wait" hidden>FAISCEAU FIXE</span>
   <span id="conn" class="badge off">connexion...</span>
 </header>
+<div id="replayBar" hidden>
+  <span class="rpTag">REJEU</span>
+  <button id="rpPlay" title="Lecture / pause">&#10074;&#10074;</button>
+  <div id="rpTrack"><div id="rpTicks"></div><input type="range" id="rpSlider" min="0" max="0" step="1" value="0"></div>
+  <button id="rpAll" title="Boucler sur tout l'enregistrement au lieu de la seule s&eacute;quence">tout</button>
+  <span id="rpInfo"></span>
+  <span id="rpMark"></span>
+</div>
 <main>
 <aside id="panel">
 
@@ -227,5 +235,6 @@
 </div>
 <div id="tip" hidden></div>
 <script src="app.js"></script>
+<script src="replay.js"></script>
 </body>
 </html>

@@ -128,6 +128,8 @@ AUTO_TARGET_DBFS = -9.0      # auto gain aims the sweep's ADC peak here
 AUTO_WINDOW_DBFS = (-3.0, -18.0)  # and only acts outside this window (hysteresis)
 AUTO_STARE_STEPS = 20        # in stare mode, decide every this many captures
 CONFIG_FILE = HERE.parent / "configs.json"  # on the Pi: ~/aeris_scan/configs.json, outside the copied radar/
+REPLAY_ACQ_KEYS = {"scan_start", "scan_stop", "scan_step", "n_samples", "avg_reads", "bw_mhz", "rx_gain", "tx_gain",
+                   "elem_gain", "auto_gain", "settle_reads", "scan_mode", "stare", "stare_angle"}  # --rejeu --config
 CONFIG_SKIP = {"paused", "show_all"}         # not saved in named configurations
 CONFIG_EXAMPLE = HERE / "configs.example.json"  # copied to the configs file on first run ("drone" = default)
 GRID_KEYS = {"scan_start", "scan_stop", "scan_step", "max_range", "taper", "bw_mhz", "elem_gain", "n_samples",
@@ -2239,7 +2241,8 @@ class Scanner(threading.Thread):
 
 
 # ============================================================================ HTTP
-STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css",
+          "/replay.js": "replay.js"}
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
 def make_handler(scanner: Scanner, hub: Hub) -> type:
     class Handler(BaseHTTPRequestHandler):
@@ -2262,6 +2265,9 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
             if path in STATIC:
                 f = HERE / "page" / STATIC[path]
                 self._send(200, f.read_bytes(), MIME[f.suffix])
+            elif path == "/api/replay":  # --rejeu: position, marks (radar/sources/rejeu.py); {} otherwise
+                sdr = scanner.radar.sdr
+                self._json(sdr.state() if hasattr(sdr, "state") else {})
             elif path == "/api/config":
                 self._json(scanner._config())
             elif path == "/api/configs":
@@ -2320,6 +2326,9 @@ def make_handler(scanner: Scanner, hub: Hub) -> type:
                 return
             if self.path == "/api/settings":
                 err = scanner.update(body)
+            elif self.path == "/api/replay":  # {action: play|pause|seek|all, k}
+                sdr = scanner.radar.sdr
+                err = sdr.control(str(body.get("action")), body.get("k")) if hasattr(sdr, "control") else "pas de rejeu"
             elif self.path == "/api/background":
                 err = scanner.background(str(body.get("action")))
             elif self.path == "/api/mark":  # field note, saved with the recording (--record)
@@ -2373,6 +2382,7 @@ def main() -> None:
                     help="no hardware: realistic simulator on this scenario (radar/scenarios/*.json, or a name), real time")
     ap.add_argument("--rejeu", "--replay", default=None,
                     help="no hardware: replay a --record session (folder, or a name under donnees/), real time, same page")
+    ap.add_argument("--config", default=None, help="named configuration to load at start-up (instead of the default one)")
     ap.add_argument("--sequence", default=None, help="with --rejeu: only this marked sequence (e.g. g = drone 30 m)")
     ap.add_argument("--sim-stale", action="store_true", help="with --sim: the first buffer after a beam change is stale")
     ap.add_argument("--steer", choices=["ram-seq", "ram-static", "spi"], default="ram-seq")
@@ -2430,10 +2440,20 @@ def main() -> None:
     if not scanner.config_file.exists() and CONFIG_EXAMPLE.exists():
         shutil.copyfile(CONFIG_EXAMPLE, scanner.config_file)
         print(f"{scanner.config_file} créé à partir de {CONFIG_EXAMPLE.name}", flush=True)
-    scanner.load_default_config()
-    if args.rejeu:  # the recording's settings (sweep, buffer size, band, gains): the data cannot change anyway
-        err = scanner.update({k: v for k, v in rec_settings.items() if k in DEFAULTS and k not in CONFIG_SKIP})
-        print(f"rejeu : réglages de l'enregistrement appliqués{' (' + err + ')' if err else ''}", flush=True)
+    if args.config:
+        err = scanner.config_action("load", args.config)
+        if err:
+            raise SystemExit(f"--config : {err} (configurations : {', '.join(scanner.configs()['configs'])})")
+        print(f"configuration « {args.config} » : chargée", flush=True)
+    else:
+        scanner.load_default_config()
+    if args.rejeu:
+        # without --config: every setting of the recording (as on the field); with --config: its processing
+        # settings, but the acquisition stays the recording's (the data cannot change)
+        keys = REPLAY_ACQ_KEYS if args.config else set(DEFAULTS) - CONFIG_SKIP
+        err = scanner.update({k: v for k, v in rec_settings.items() if k in keys and k in DEFAULTS})
+        what = "acquisition" if args.config else "tous les réglages"
+        print(f"rejeu : {what} de l'enregistrement appliqués{' (' + err + ')' if err else ''}", flush=True)
         scanner._status(f"REJEU : {rec_label}")
     server = ThreadingHTTPServer(("0.0.0.0", args.port), make_handler(scanner, hub))
     server.daemon_threads = True
