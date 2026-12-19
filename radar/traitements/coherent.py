@@ -27,7 +27,7 @@ C = 3e8
 NFFT = 1024          # FFT d'une montée (264 points à 0,6 MS/s et 500 µs) : cases de ~0,44 m à 100 MHz
 SKIP_FRAC = 0.1      # début de chaque montée sauté (comme Kraft)
 MARGE = 6            # points gardés loin de la bascule suivante
-MAX_CHIRPS = 54
+MAX_CHIRPS = None    # toutes les montées de la capture (65536 points : ~109) ; un nombre pour limiter
 VAR_SMOOTH = 9       # cases : lissage de la fluctuation du fond (estimation plus stable)
 REF_PERCENTILE = 80  # cases fortes du fond qui servent de repère de phase
 
@@ -58,14 +58,6 @@ def _box(x: np.ndarray, n: int) -> np.ndarray:
     return np.convolve(np.pad(x, n // 2, mode="edge"), k, mode="valid")[: len(x)]
 
 
-def _median_filter(x: np.ndarray, n: int) -> np.ndarray:
-    n |= 1
-    h = n // 2
-    xp = np.pad(x, h, mode="edge")
-    w = np.lib.stride_tricks.sliding_window_view(xp, n)
-    return np.median(w, axis=1)
-
-
 def debuts_montees(x: np.ndarray, p: Params) -> Tuple[np.ndarray, int, float]:
     """Indices de début des montées (après SKIP_FRAC), longueur gardée, écart RMS des bascules à la grille
     (échantillons : qualité). Même méthode que kraft/bis/decoupeur.py (validée sur le terrain du 2026-12-18)."""
@@ -73,11 +65,14 @@ def debuts_montees(x: np.ndarray, p: Params) -> Tuple[np.ndarray, int, float]:
     n = np.arange(len(x))
     y = x * np.exp(-2j * np.pi * p.tone * n / p.fs)
     lis = max(5, int(demi / 12))
-    yl = _box(y.real, lis) + 1j * _box(y.imag, lis)
-    fi = np.diff(np.unwrap(np.angle(yl))) * p.fs / (2 * np.pi)
-    fm = _median_filter(fi, int(demi / 6))
+    # fréquence instantanée lissée = angle de la somme glissante de y[k+1] conj(y[k]) sur W points (pondérée par
+    # l'amplitude, sans dépliage de phase) : même bascules que l'ancien filtre médian (écart <= 1 échantillon sur
+    # 1050 captures du 2026-12-18), 9 fois plus rapide (le Pi doit suivre le rythme des lectures)
+    W = int(demi / 6)
+    cs = np.concatenate(([0], np.cumsum(y[1:] * np.conj(y[:-1]))))
+    fm = np.angle(cs[W:] - cs[:-W])
     s = np.sign(fm - np.median(fm))
-    e = np.flatnonzero(np.diff(s) != 0) + 1
+    e = np.flatnonzero(np.diff(s) != 0) + 1 + (W - 1) // 2
     e = e[(e > lis) & (e < len(x) - lis)]
     if len(e) < 4:
         raise ValueError("découpage impossible : moins de 4 bascules de la rampe dans la capture")
@@ -89,7 +84,9 @@ def debuts_montees(x: np.ndarray, p: Params) -> Tuple[np.ndarray, int, float]:
         r = (e - t0 + demi / 2) % demi - demi / 2
         ok = np.abs(r) < demi / 10
     ecart = float(np.sqrt(np.mean(r[ok] ** 2))) if ok.any() else float("inf")
-    signe0 = int(np.sign(np.median(fm[int(t0) + 5:int(t0 + demi) - 5]) - np.median(fm))) or 1
+    h = (W - 1) // 2   # fm[k] est centré sur l'échantillon k + h
+    a0 = max(0, int(t0) + 5 - h)
+    signe0 = int(np.sign(np.median(fm[a0:max(a0 + 1, int(t0 + demi) - 5 - h)]) - np.median(fm))) or 1
     skip = int(round(SKIP_FRAC * demi))
     long = int(np.floor(demi)) - skip - MARGE
     t = t0 if signe0 == 1 else t0 + demi   # montées : créneau de fuite positif
@@ -103,7 +100,7 @@ def debuts_montees(x: np.ndarray, p: Params) -> Tuple[np.ndarray, int, float]:
         if d >= 0:
             deb.append(d)
         t += 2 * demi
-    return np.asarray(deb[:MAX_CHIRPS], dtype=int), long, ecart
+    return np.asarray(deb[:MAX_CHIRPS] if MAX_CHIRPS else deb, dtype=int), long, ecart
 
 
 def profil(x: np.ndarray, p: Params) -> Tuple[np.ndarray, float]:
