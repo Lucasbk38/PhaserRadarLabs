@@ -1,6 +1,7 @@
 """Étape 3 : notre post-traitement sur les données de Kraft (partie 7), comparé au sien, trame par trame.
 
     python kraft/bis/comparaison_kraft.py [rapports/dev/img/kraft-comparaison.png]
+    KRAFT_NPY=chemin/NOM_..._256.npy python kraft/bis/comparaison_kraft.py   (autre enregistrement à son format)
 
 Trois traitements d'une trame (256 chirps x 1079 points, faisceau fixe) :
   K   : le sien (kraft_coeur : pulse_canceller 2 impulsions + freq_process, sans écrêtage) ; le pic hors de la
@@ -31,7 +32,8 @@ from kraft_coeur import Kraft  # noqa: E402
 from traitements import coherent as co  # noqa: E402
 from traitements import rd  # noqa: E402
 
-DONNEES = ICI.parents[1] / "donnees" / "kraft-partie7" / "phaser_amp_4MSPS_500M_300u_256_m3dB.npy"
+# KRAFT_NPY : autre fichier au même format (ex. un enregistrement de kraft/bis/acquisition_kraft.py, phases B et C)
+DONNEES = Path(os.environ.get("KRAFT_NPY") or ICI.parents[1] / "donnees" / "kraft-partie7" / "phaser_amp_4MSPS_500M_300u_256_m3dB.npy")
 R_MIN, R_MAX = 5.0, 120.0
 BIAIS_DB = 10.0
 TOL_NIVEAU, TOL_DET = 1.0, 1.5

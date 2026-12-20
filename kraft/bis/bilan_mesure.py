@@ -1,6 +1,7 @@
 """A3 : bilan de mesure, Kraft (partie 7) contre nous (terrain du 2026-12-18), faisceau 0°.
 
     python kraft/bis/bilan_mesure.py donnees/terrain-2026-12-18/20261218-151424 [rapports/dev/img/bilan-mesure.png]
+    SEQ=G60 KRAFT_NPY=chemin/NOM_..._256.npy python kraft/bis/bilan_mesure.py DOSSIER   (banc : autre séquence, autre fichier)
 
 Mesures sur les données (aucune hypothèse) :
   1. niveaux ADC : crête, bruit par case (loin, sans écho), fuite émission -> réception, en dB pleine échelle d'un
@@ -65,7 +66,7 @@ def main() -> None:
     nck = allk.shape[1]
     # ---------------- nous (séquence f, faisceau 0°)
     marks = [json.loads(l) for l in open(os.path.join(dossier, "marks.jsonl"), encoding="utf-8")]
-    a, b = fenetres(marks)["f"]
+    a, b = fenetres(marks)[os.environ.get("SEQ", "f")]  # SEQ : autre séquence (ex. banc, un gain RX par séquence)
     files = [f for f in sorted(glob.glob(os.path.join(dossier, "sweep_*.npz")))]
     meta = json.loads(str(np.load(files[0])["meta"]))
     fs, tone, ramp, bw, off = meta["sample_rate"], meta["tone_freq"], meta["ramp_time_s"], meta["bw"], meta["range_offset"]

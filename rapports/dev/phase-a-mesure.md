@@ -13,7 +13,7 @@ Scripts (dans `kraft/bis/`, aucun changement dans `radar/` ni dans `kraft/origin
 
 ```bash
 python kraft/bis/nos_donnees.py donnees/terrain-2026-12-18/20261218-151424 CACHE.npz rapports/dev/img
-python kraft/bis/bilan_mesure.py
+python kraft/bis/bilan_mesure.py donnees/terrain-2026-12-18/20261218-151424 rapports/dev/img/bilan-mesure.png
 ```
 
 ## Traitements comparés
