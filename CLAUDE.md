@@ -114,6 +114,13 @@ PAGE unique ↔ SERVEUR unique → MOTEUR : angle → **Source** → **Trame** �
   horloge, USB ?) ; test terrain : changer la bande, elle doit changer de distance. Voir `rapports/dev/kraft-decoupage.md`.
 - **Humain vu à 10, 20 et 40 m en traitement cohérent** (chirps + phase alignée + fond complexe, `rapports/dev/humain-coherent.md`) ; le serveur (FFT longue, fond en puissance) ne le voit pas au-delà de 10 m. **Drone pas au-dessus du champ vide dans les enregistrements du 2026-12-18** en FFT longue : à refaire en cohérent avant
   de conclure qu'il manque du signal.
+- **Plan « mesure contre traitement » (2026-12-20)** : phase A faite (`rapports/dev/phase-a-mesure.md`) : au-delà
+  de 25 m nos mesures sont **limitées par le bruit** (fond à 0,8–2 dB du bruit attendu ; Kraft > 20 dB) → il faut
+  plus de signal à la mesure ; le cohérent reste notre meilleur traitement (seul à voir l'humain à 20 m). Premier
+  suspect : **gain RX 45 dB contre 60 chez lui**. Phase B (banc, balayage du gain) : `rapports/protocole-banc-kraft.md` ;
+  phase C (terrain, sa mesure puis la nôtre) : `rapports/protocole-terrain-kraft.md` ; tous deux bloqués matériel.
+  Phase D (source « Phaser déclenché ») : options dans `rapports/dev/options-source-tdd.md`, **en attente d'accord,
+  rien de codé**. Sa forme d'onde sur notre matériel, hors serveur : `kraft/bis/acquisition_kraft.py` (sur le Pi).
 - Calibration à 100 MHz : pas sous ~8 m ; objet à 10 m mesuré à 10,35 m, −2,7° : correction distance 1,05 m à
   confirmer.
 - Recaler le simulateur sur les niveaux mesurés (humain 10/20/40 m, drone 20/30 m) ; plaque métallique au prochain
