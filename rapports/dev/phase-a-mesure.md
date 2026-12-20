@@ -102,9 +102,12 @@ Ce n'est **pas** le traitement : nos traitements font presque aussi bien que le 
 
 **À changer en matériel, dans cet ordre :**
 
-1. **Isoler l'émission de la réception** : cornet TX à quelques dizaines de cm de l'antenne RX, sur le côté, mousse
-   absorbante RF entre les deux. But : baisser la fuite pour monter le gain RX vers 60 dB. Pas cher, et c'est ce qui
-   débloque le reste.
+1. **Isoler mieux l'émission de la réception.** Attention : le 2026-12-18, des mousses isolantes étaient **déjà**
+   posées entre le cornet et le réseau pendant tout l'enregistrement (`rapports/terrain-2026-12-18.md` § 1) ; la fuite
+   mesurée ici est donc celle **avec** ces mousses. Il faut plus : cornet TX écarté de plusieurs dizaines de cm de
+   l'antenne RX (support séparé, sur le côté), et un vrai absorbant hyperfréquence bande X à la place des mousses
+   isolantes (leur effet à 10 GHz n'a pas été mesuré, à confirmer). But : baisser la fuite pour monter le gain RX
+   vers 60 dB. C'est ce qui débloque le reste.
 2. **Ampli d'émission** type HMC451 (+22 dB, ~100 mW). Sans l'isolation, il sert peu : la fuite monte de 22 dB aussi
    et oblige à baisser le gain RX d'autant. Vérifier la réglementation d'émission.
 3. **Supprimer la raie parasite** : alimentation séparée et propre du Phaser, câble USB court blindé avec ferrites.

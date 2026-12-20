@@ -110,7 +110,7 @@ PAGE unique ↔ SERVEUR unique → MOTEUR : angle → **Source** → **Trame** �
 
 - **Pas de matériel pour l'instant (2026-12-20)** : on travaille en simulation et sur les enregistrements ; ne pas
   demander de brancher le Pi. Tout se montre sur localhost (`--local --rejeu` ou `--scene`).
-- **Matériel à changer** (`rapports/dev/phase-a-mesure.md`, dernière section) : isolation TX/RX d'abord (la fuite
+- **Matériel à changer** (`rapports/dev/phase-a-mesure.md`, dernière section) : isolation TX/RX meilleure que les mousses du 18/12 d'abord (la fuite
   bloque le gain RX à 45 dB), puis ampli d'émission type HMC451, puis raie parasite. Résultats données × traitements :
   `python -m http.server 8094 -d rapports/dev` → http://localhost:8094/resultats.html.
 - **Raie parasite à ±18,3 kHz du ton** (le « 12,3 m » de tous les enregistrements du 2026-12-18) : fréquence fixe,
