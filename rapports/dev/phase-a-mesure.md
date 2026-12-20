@@ -78,3 +78,37 @@ Même matériel que lui : GPIO `tx_sw=0`, `vctrl` 1/1, TX2 à 0 dB, amplitude 2�
   (45 contre 60 dB)**, puis la forme d'onde (sa dent de scie TDD), puis la bande.
 - Phase B (banc, matériel requis) : `rapports/protocole-banc-kraft.md`. Phase C (terrain) :
   `rapports/protocole-terrain-kraft.md`. Phase D (architecture, accord requis) : `rapports/dev/options-source-tdd.md`.
+
+## Pourquoi des résultats si différents, et quoi changer en matériel (2026-12-20)
+
+Par ordre d'importance :
+
+1. **Ses données publiées sont prises avec l'ampli HMC451 (≈ +22 dB à l'émission).** Chez lui, le décor ressort de
+   20 à 40 dB au-dessus du plancher jusqu'à 180 m ; chez nous, bruit dès 30 m. C'est la plus grosse différence
+   chiffrée entre ses données et les nôtres. Ce n'est **pas** la raison de sa portée (sans ampli, il voit déjà un
+   drone **en mouvement** à ~100 m), mais nos comparaisons sont faites contre ses données avec ampli.
+2. **Sa cible bouge, les nôtres non.** Son MTI sépare le drone du décor par la vitesse. Un humain debout ou un drone
+   stationnaire doit sortir du bruit tout seul, par différence avec un fond enregistré : c'est de la physique, pas du
+   traitement, et c'est notre priorité.
+3. **La fuite TX → RX fixe notre gain.** La fuite seule met déjà la crête ADC à −3,7 dBFS : le gain RX est bloqué à
+   45 dB (lui 60) ; plus haut, l'ADC sature sur la fuite, pas sur les échos (l'équipe avait déjà vu, avec son
+   `Range_Doppler_Plot.py` en intérieur, ~70 % des échantillons saturés à 60 dB). À vérifier au banc : si à 45 dB le
+   bruit propre de la Pluto domine, la fuite nous coûte directement des dB.
+4. **Raie parasite à 18,3 kHz** : notre chaîne (alimentation, horloge ou USB), masque 11 et 25 m partout.
+5. Mineur, réglage : ~24 ms de signal utile intégré par faisceau contre 69 ms chez lui (≈ 4,6 dB) ; montées seules.
+
+Ce n'est **pas** le traitement : nos traitements font presque aussi bien que le sien sur ses données (MTI 93 % contre
+100 %) ; aucun, le sien compris, n'y arrive sur nos données au-delà de 25 m.
+
+**À changer en matériel, dans cet ordre :**
+
+1. **Isoler l'émission de la réception** : cornet TX à quelques dizaines de cm de l'antenne RX, sur le côté, mousse
+   absorbante RF entre les deux. But : baisser la fuite pour monter le gain RX vers 60 dB. Pas cher, et c'est ce qui
+   débloque le reste.
+2. **Ampli d'émission** type HMC451 (+22 dB, ~100 mW). Sans l'isolation, il sert peu : la fuite monte de 22 dB aussi
+   et oblige à baisser le gain RX d'autant. Vérifier la réglementation d'émission.
+3. **Supprimer la raie parasite** : alimentation séparée et propre du Phaser, câble USB court blindé avec ferrites.
+   Critère : 11 et 25 m disparaissent sur un champ vide.
+
+Limites : le classement « ampli » contre « gain bloqué par la fuite » est déduit des données, pas mesuré ; et même
+avec tout ça, un drone stationnaire restera plus dur à voir que son drone en mouvement.

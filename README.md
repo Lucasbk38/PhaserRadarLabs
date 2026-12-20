@@ -145,6 +145,8 @@ Du plus ancien au plus récent, depuis `73f318a` (dernier commit upstream) :
 16. **Pont ZR30** : envoi de la cible à la caméra (retiré le 2026-12-18 avec tout le code caméra : la ZR30 n'est plus utilisée).
 17. Rapports et objectifs.
 18. **Réorganisation (2026-12-19)** : `web_scan/` et les fichiers communs deviennent `radar/` ; les scripts de Jon Kraft vont dans `kraft/` (`origine/` exacte, `equipe/` modifiée).
+19. **Traitement cohérent (2026-12-19)** : chirps alignés en phase + fond complexe (`radar/traitements/coherent.py`, case « Cohérent », config « cornet coherent ») : humain vu à 10 et 20 m dans les enregistrements du 2026-12-18.
+20. **Kraft contre nous (2026-12-20)** : son code sur ses données, nos traitements sur ses données, tous les traitements sur nos données (`kraft/bis/`, page `rapports/dev/resultats.html`). Conclusion : au-delà de 25 m, nos mesures sont limitées par le bruit ; à changer en matériel : isolation TX/RX, puis ampli, puis raie parasite (`rapports/dev/phase-a-mesure.md`).
 
 ## Notes pour un agent (Claude)
 
