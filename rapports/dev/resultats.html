@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aeris : jeux de données × traitements</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1400px; color: #222; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 36px; border-bottom: 1px solid #ccc; }
+  table { border-collapse: collapse; margin: 12px 0; } td, th { border: 1px solid #bbb; padding: 6px 10px; text-align: center; }
+  th { background: #f2f2f2; } td.ok { background: #d8f0d8; } td.ko { background: #f6dcdc; } td.mid { background: #fbf0cc; }
+  img { max-width: 100%; border: 1px solid #ddd; margin: 8px 0; }
+  code { background: #f4f4f4; padding: 1px 4px; } .note { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Jeux de données × traitements : ce qui sort et ce qui ne sort pas</h1>
+<p class="note">Figures produites par les scripts de <code>kraft/bis/</code> (<code>comparaison_kraft.py</code>,
+<code>nos_donnees.py</code>, <code>bilan_mesure.py</code>). Niveau = dB au-dessus du bruit CFAR ; % = trames ou
+balayages au-dessus de 10 dB. Détails : <code>rapports/dev/phase-a-mesure.md</code>, <code>kraft-comparaison.md</code>.</p>
+
+<table>
+<tr><th>Jeu de données</th><th>Kraft (son code)</th><th>notre MTI</th><th>spectre (serveur actuel)</th><th>cohérent</th></tr>
+<tr><th>Kraft, drone en mouvement jusqu'à ~100 m (avec ampli)</th><td class="ok">100 %, 22,5 dB</td><td class="ok">93 %, 20 dB</td><td class="ko">20 % (0 % au-delà de 50 m)</td><td class="ko">2 %</td></tr>
+<tr><th>Nous, humain 10 m (c)</th><td class="mid">raie parasite à 11 m</td><td class="mid">idem</td><td class="ok">vu</td><td class="ok">100 %</td></tr>
+<tr><th>Nous, humain 20 m (d)</th><td class="ko">rien</td><td class="ko">rien</td><td class="ko">rien</td><td class="ok">13 dB, 87 % (vide : 0 %)</td></tr>
+<tr><th>Nous, humain 40 m (e)</th><td class="ko">rien</td><td class="ko">rien</td><td class="ko">rien</td><td class="mid">faible (39 % dans la page)</td></tr>
+<tr><th>Nous, drone 20/30/45/60 m (k, g, h, i2)</th><td class="ko">rien</td><td class="ko">rien (60 m : 6 dB, non concluant)</td><td class="ko">rien</td><td class="ko">rien (pic à 21,5 m = fond pollué)</td></tr>
+</table>
+
+<h2>1. Données de Kraft × 4 traitements (trame par trame)</h2>
+<p class="note">À gauche : distance du drone (pic de son image distance-vitesse). À droite : niveau du drone pour chaque
+traitement ; cercles = détecté. Rouge = lui, violet = notre MTI, bleu = notre spectre, vert = notre cohérent.</p>
+<img src="img/kraft-comparaison.png" alt="Kraft : 4 traitements">
+<p class="note">Son rendu, avec son code, sur ses données :</p>
+<img src="img/kraft-partie7-son-code.png" alt="Kraft partie 7, son code">
+
+<h2>2. Nos données humain (18/12) × 6 traitements</h2>
+<p class="note">Colonnes : séquences c (10 m), d (20 m), e (40 m), f (vide). Lignes : traitements. Chaque image :
+distance (x) × balayage (y), faisceau 0° ; pointillés = distance annoncée. Une cible = une ligne verticale sur le
+pointillé, absente dans f.</p>
+<img src="img/nos-donnees-humain.png" alt="nos données humain">
+
+<h2>3. Nos données drone (18/12) × 6 traitements</h2>
+<img src="img/nos-donnees-drone.png" alt="nos données drone">
+
+<h2>4. Pourquoi : la mesure (bilan Kraft contre nous)</h2>
+<p class="note">Au-delà de 25 m, notre fond ne fluctue pas plus que le bruit attendu (0,8–2 dB ; Kraft &gt; 20 dB) : nos
+mesures sont limitées par le bruit, aucun traitement ne peut sortir ce qui n'y est pas.</p>
+<img src="img/bilan-mesure.png" alt="bilan de mesure">
+
+<h2>5. Humain en cohérent, analyse détaillée</h2>
+<img src="img/humain-coherent.png" alt="humain cohérent">
+</body>
+</html>
